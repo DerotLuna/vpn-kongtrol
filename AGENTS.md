@@ -586,6 +586,12 @@ changing the port from the page serving that request would cut the connection mi
 ### Privileged helper internals
 
 - All privileged ops go through `privops.Default()` (`Local` when elevated, `Client` to the helper otherwise; `ErrHelperNotInstalled` → `GuidanceKey`). Installed once with `kongtrol service install`.
+- Linux `wg-quick` receives a 0600 per-invocation copy under a root-owned
+  `/etc/wireguard/.kongtrol-*` directory, removed after the command; the authoritative
+  helper copy remains in `/run`. This respects Ubuntu's AppArmor profile without
+  changing it. An abrupt helper termination can leave the root-only staging copy.
+  Linux iptables/ip6tables run their validated resolved binary with the correct
+  multicall argv[0] (ADR-0133).
 - GUI install (always one OS permission prompt, never silent elevation): tray item "Instalar ayudante (una vez)" ("Actualizar ayudante (una vez)" when `helper/status` says `outdated`) on every OS, also in the first-run menu; after success the tray notifies "Ayudante listo" and hides the item at once; with no daemon answering the tray pings the helper itself, and tells the user once (`tray.helper_first_run`). The dashboard's Diagnóstico card offers "Reparar" for checks with `fix: helper_install`; both use `POST /api/v1/helper/install`.
 - Direct WireGuard on Linux supports opt-in `app_route_mode`: `prefer_destinations` or `all`. The helper leases executable routes, keeps peer defaults in a private copy, and uses `Table = off`. Keep app-only rules separate from destination policies. See ADR-0114.
 - The protocol is versioned (`privops.ProtocolVersion`; bump it on any wire change). With the network helper task selected, Windows Setup runs `service install --if-needed` on upgrades before resuming tunnels. A compatible helper needs no elevation. A missing, unhealthy or incompatible helper takes the existing installation path. The per-process lease (renew 5s, expire 20s) undoes OpenVPN, DNS, hosts, blocked destinations and the kill switch on expiry. Ordinary WireGuard and its route lifecycle stay independent of leases. Opt-in executable egress is leased.

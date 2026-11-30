@@ -174,7 +174,7 @@ func sysKillSwitchEnable(ctx context.Context, req KillSwitchRequest) error {
 	}
 	rules = append(rules, []string{"-A", ksChain, "-j", "DROP"}, []string{"-I", "OUTPUT", "1", "-j", ksChain})
 	for _, r := range rules {
-		if _, err := run(ctx, ipt, r...); err != nil {
+		if _, err := runNamed(ctx, ipt, "iptables", r...); err != nil {
 			_ = sysKillSwitchDisable(ctx)
 			return err
 		}
@@ -188,12 +188,12 @@ func sysKillSwitchDisable(ctx context.Context) error {
 		return err
 	}
 	for i := 0; i < 4; i++ { // remove every jump we may have inserted
-		if _, err := run(ctx, ipt, "-D", "OUTPUT", "-j", ksChain); err != nil {
+		if _, err := runNamed(ctx, ipt, "iptables", "-D", "OUTPUT", "-j", ksChain); err != nil {
 			break
 		}
 	}
-	_, _ = run(ctx, ipt, "-F", ksChain)
-	_, _ = run(ctx, ipt, "-X", ksChain)
+	_, _ = runNamed(ctx, ipt, "iptables", "-F", ksChain)
+	_, _ = runNamed(ctx, ipt, "iptables", "-X", ksChain)
 	return nil
 }
 

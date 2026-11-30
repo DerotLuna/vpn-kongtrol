@@ -133,11 +133,16 @@ func safeEnv() []string {
 }
 
 func run(ctx context.Context, exe string, args ...string) (string, error) {
+	return runNamed(ctx, exe, exe, args...)
+}
+
+func runNamed(ctx context.Context, exe, name string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, exe, args...)
+	cmd.Args[0] = name
 	cmd.Env = safeEnv()
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return string(out), fmt.Errorf("%s %s: %w: %s", filepath.Base(exe), strings.Join(args, " "), err, strings.TrimSpace(string(out)))
+		return string(out), fmt.Errorf("%s %s: %w: %s", filepath.Base(name), strings.Join(args, " "), err, strings.TrimSpace(string(out)))
 	}
 	return string(out), nil
 }
@@ -153,7 +158,12 @@ func sysWGUp(ctx context.Context, _ string, confPath string) error {
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrNotFound, err)
 	}
-	_, err = run(ctx, exe, "up", confPath)
+	path, cleanup, err := wgQuickConfig(confPath)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	_, err = run(ctx, exe, "up", path)
 	return err
 }
 
@@ -162,7 +172,12 @@ func sysWGDown(ctx context.Context, _ string, confPath string) error {
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrNotFound, err)
 	}
-	_, err = run(ctx, exe, "down", confPath)
+	path, cleanup, err := wgQuickConfig(confPath)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	_, err = run(ctx, exe, "down", path)
 	return err
 }
 

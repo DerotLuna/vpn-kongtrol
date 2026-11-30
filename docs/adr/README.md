@@ -13,6 +13,7 @@ decision live in [`docs/research/`](../research/README.md).
 
 | ADR | Title | Status | Date |
 |---|---|---|---|
+| [0133](0133-linux-wireguard-apparmor-and-iptables.md) | Linux WireGuard AppArmor and iptables multicall | Accepted | 2026-11-26 |
 | [0001](0001-record-decisions-with-madr.md) | Record decisions as MADR ADRs, research as dated notes | Accepted | 2026-11-17 |
 | [0002](0002-agents-md-cross-vendor-instructions.md) | `AGENTS.md` as the cross-vendor agent instructions | Accepted | 2026-11-17 |
 | [0003](0003-product-model-gui-first-cli-complete.md) | One product, GUI-first, CLI-complete | Accepted | 2026-11-17 |

@@ -281,6 +281,11 @@ no dice qué línea falla (corre como administrador y no muestra nada del archiv
 sin las líneas dudosas en tu carpeta e impórtala para ver el detalle. (ADR-0063) Sin terminal en macOS:
 `sudo install -m 600 -o $USER /ruta/al/archivo ~/` y luego impórtalo. (ADR-0058)
 
+En Linux, para conectar WireGuard no necesitas mover tu archivo a `/etc/wireguard` ni
+ejecutar `kongtrol up` o `down` con `sudo`: instala o actualiza el ayudante una vez
+desde Diagnóstico o con `kongtrol service install`. El ayudante prepara la copia que
+necesita `wg-quick` y la elimina al terminar (ADR-0133).
+
 ---
 
 <!-- feature:wizard -->

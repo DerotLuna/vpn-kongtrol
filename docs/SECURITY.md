@@ -535,6 +535,12 @@ reachable ([ADR-0063](adr/0063-kill-switch-lan-protected-read-and-release-harden
 
 ## Root-only profile files
 
+On Linux the helper stages its validated WireGuard configuration in a root-only
+temporary directory under `/etc/wireguard` for each `wg-quick` invocation, so
+Ubuntu's AppArmor profile can read it without weakening the profile. It removes
+the copy after the command; an abrupt helper termination can leave a root-only
+copy there. The helper's managed state remains under `/run` (ADR-0133).
+
 A profile file only root can read (`/etc/wireguard/wg0.conf`) is never read through the helper:
 that would hand root-only keys to any process of the user without asking. Instead the user gives
 one OS permission prompt (`sudo` in a terminal, `pkexec` from the dashboard) to a short-lived

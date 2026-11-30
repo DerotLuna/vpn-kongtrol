@@ -13,6 +13,7 @@ reasoned but unverified.
 
 | Note | Topic | Used by |
 |---|---|---|
+| [Linux WireGuard confinement and firewall multicall](2026-11-26-linux-wireguard-apparmor-iptables.md) | wg-quick AppArmor paths and iptables argv[0] dispatch | ADR-0133 |
 | [2026-11-17-adr-templates](2026-11-17-adr-templates.md) | ADR formats: Nygard vs MADR | ADR-0001 |
 | [2026-11-17-kill-switch-mechanisms](2026-11-17-kill-switch-mechanisms.md) | VPN kill switch mechanisms and semantics | ADR-0005, ADR-0009 |
 | [2026-11-17-provider-clis](2026-11-17-provider-clis.md) | NordVPN, Proton, Surfshark and Cloudflare WARP CLIs and manual configs | ADR-0006 |

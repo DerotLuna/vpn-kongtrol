@@ -15,14 +15,14 @@ func ip6tables() (string, error) {
 	return trustedBinary("/usr/sbin/ip6tables", "/sbin/ip6tables", "/usr/bin/ip6tables")
 }
 
-func blockClear(ctx context.Context, ipt string) {
+func blockClear(ctx context.Context, ipt, name string) {
 	for i := 0; i < 4; i++ { // remove every jump we may have inserted
-		if _, err := run(ctx, ipt, "-D", "OUTPUT", "-j", blockChain); err != nil {
+		if _, err := runNamed(ctx, ipt, name, "-D", "OUTPUT", "-j", blockChain); err != nil {
 			break
 		}
 	}
-	_, _ = run(ctx, ipt, "-F", blockChain)
-	_, _ = run(ctx, ipt, "-X", blockChain)
+	_, _ = runNamed(ctx, ipt, name, "-F", blockChain)
+	_, _ = runNamed(ctx, ipt, name, "-X", blockChain)
 }
 
 // sysBlockSet replaces the blocked set: REJECT rules (apps fail fast
@@ -38,8 +38,9 @@ func sysBlockSet(ctx context.Context, dsts []netip.Prefix) error {
 	}
 	for _, fam := range []struct {
 		bin  func() (string, error)
+		name string
 		dsts []netip.Prefix
-	}{{iptables, v4}, {ip6tables, v6}} {
+	}{{iptables, "iptables", v4}, {ip6tables, "ip6tables", v6}} {
 		ipt, err := fam.bin()
 		if err != nil {
 			if len(fam.dsts) == 0 {
@@ -47,19 +48,19 @@ func sysBlockSet(ctx context.Context, dsts []netip.Prefix) error {
 			}
 			return err
 		}
-		blockClear(ctx, ipt)
+		blockClear(ctx, ipt, fam.name)
 		if len(fam.dsts) == 0 {
 			continue
 		}
-		if _, err := run(ctx, ipt, "-N", blockChain); err != nil {
+		if _, err := runNamed(ctx, ipt, fam.name, "-N", blockChain); err != nil {
 			return err
 		}
 		for _, list := range chunkPrefixes(fam.dsts, 64, ",") {
-			if _, err := run(ctx, ipt, "-A", blockChain, "-d", list, "-j", "REJECT"); err != nil {
+			if _, err := runNamed(ctx, ipt, fam.name, "-A", blockChain, "-d", list, "-j", "REJECT"); err != nil {
 				return err
 			}
 		}
-		if _, err := run(ctx, ipt, "-I", "OUTPUT", "1", "-j", blockChain); err != nil {
+		if _, err := runNamed(ctx, ipt, fam.name, "-I", "OUTPUT", "1", "-j", blockChain); err != nil {
 			return err
 		}
 	}
