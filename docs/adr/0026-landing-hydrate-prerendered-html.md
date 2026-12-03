@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-11-18
 
-Status: Accepted · Date: 2026-11-18 · Decision-makers: project maintainer
+Status: Partially superseded by ADR-0136 (Astro islands/browser tooling; SSR consistency retained) · Date: 2026-11-18 · Decision-makers: project maintainer
 
 Supersedes the boot-timeline part of [ADR-0024](0024-landing-motion-a11y-performance.md)
 (option 3, `getAnimations()` resume); the rest of ADR-0024 stands.

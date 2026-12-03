@@ -6,19 +6,20 @@
 <meta name="robots" content="noindex" />
 <title>404 — signal lost | Kongtrol</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="stylesheet" href="/fonts/fonts.css" />
 <style>
-  /* one designed tone: Ink, like the landing hero (ADR-0060) */
+  /* FONT_FACES */
+  /* Raw-development fallback; the build appends the shared palette below. */
   :root {
     color-scheme: dark;
-    --bg: #0a0c10; --surface: #12151b; --surface-2: #171b23;
-    --border: #232833; --border-2: #313847;
-    --signal: #ffb020; --signal-hi: #ffc456; --signal-soft: rgba(255,176,32,0.12); --signal-glow: rgba(255,176,32,0.28);
-    --steel: #7fb4d4;
-    --text: #eef1f5; --text-muted: #99a3b3; --text-dim: #8e98a8; --danger: #ff5a52;
+    --bg: #0b2538; --surface: #103044; --surface-2: #153b4f;
+    --border: #285469; --border-2: #6d94a4;
+    --signal: #42d6ac; --signal-hi: #79e4c3; --signal-soft: rgba(66,214,172,0.12); --signal-glow: rgba(66,214,172,0.28);
+    --steel: #9dc9da;
+    --text: #f4f7f5; --text-muted: #b6cbd1; --text-dim: #b2cbd3; --danger: #ff9387;
     --font-display: 'Space Grotesk', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   }
+  /* PALETTE */
   * { box-sizing: border-box; }
   html, body {
     margin: 0; height: 100%; background: var(--bg); color: var(--text);
@@ -42,7 +43,7 @@
     position: absolute; z-index: 0; pointer-events: none;
     top: 50%; left: 50%; translate: -50% -50%;
     width: min(720px, 130vw); height: min(720px, 130vw);
-    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 15px, rgba(255,176,32,0.06) 15px 16px);
+    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 15px, rgba(66,214,172,0.06) 15px 16px);
     -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 72%);
             mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 72%);
     opacity: 0.9;
@@ -106,7 +107,7 @@
   .term {
     position: relative; z-index: 1;
     background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,176,32,0.04);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(66,214,172,0.04);
     overflow: hidden;
   }
   .term-head {

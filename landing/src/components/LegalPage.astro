@@ -1,0 +1,27 @@
+---
+import type { Lang } from '../i18n'
+import type { PageId } from '../site'
+import terms from '../content/legal/terminos'
+import privacy from '../content/legal/privacidad'
+import security from '../content/legal/seguridad'
+import LegalDoc, { LegalMeta } from './sections/LegalDoc'
+import LegalNavigation from './LegalNavigation'
+import TmuxBar from './ui/TmuxBar'
+import './sections/guide.css'
+interface Props { page: PageId; lang: Lang }
+const { page, lang } = Astro.props
+const docs = { terminos: terms, privacidad: privacy, seguridad: security }
+const doc = docs[page as keyof typeof docs][lang]
+const sections = doc.sections.map(({ id, num, label }) => ({ id, num, label }))
+---
+<header class="guide-hero legal-hero"><div class="container">
+  <div class="section-label cmd-label">{doc.label}</div>
+  <h1 class="section-title">{doc.title}</h1>
+  <p class="section-sub">{doc.sub}</p>
+  <LegalMeta doc={doc} />
+</div></header>
+<LegalDoc doc={doc}>
+  <LegalNavigation sections={sections} label={doc.goto} client:load />
+</LegalDoc>
+<TmuxBar lang={lang} session={doc.session} windows={doc.sections.map((s, n) => ({ n, name: s.tmux, id: s.id }))}
+  showStatus={false} client:load />

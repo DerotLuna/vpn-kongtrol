@@ -1,8 +1,8 @@
 /* Download section — version 2.2.0 · 2026-11-20 (ADR-0027, ADR-0060, ADR-0066, ADR-0070).
-   The one gold Signal band of the page (.tone-signal, index.css) holds only
+   The one jade Signal band of the page (.tone-signal, index.css) holds only
    the call to action: heading + the visitor's best file (the band's only
    filled button). It ends on a contour edge (ring) echoed by two contour
-   lines; then, on the Bone page, ONE "Otras formas de instalar" row: every
+   lines; then, on the Mineral page, ONE "Otras formas de instalar" row: every
    other file once, grouped by system, plus the install script with a tab and
    its own copy button per shell. Header + featured + other ways fit one
    laptop screen. */
@@ -29,7 +29,7 @@
 .dl-lead-text .section-sub { max-width: 44ch; }
 
 /* the recommended file: no box — a terminal comment with the detected
-   system, the filled button, the file line; an Ink hairline sets it off from
+   system, the filled button, the file line; an Petroleum hairline sets it off from
    the heading (left on laptops, top when stacked) */
 .dl-featured {
   margin-top: 24px; padding: 20px 0 0;

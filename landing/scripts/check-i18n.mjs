@@ -60,7 +60,9 @@ function compare(name, es, en, path = '') {
 }
 
 const vite = await createServer({
+  configFile: false,
   root, appType: 'custom', logLevel: 'warn', server: { middlewareMode: true },
+  esbuild: { jsx: 'automatic' },
   optimizeDeps: { noDiscovery: true, include: [] },
 })
 try {

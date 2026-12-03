@@ -6,81 +6,61 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
-	"image/color"
+	"image/draw"
 	"image/png"
 )
 
-// trayMaskFS holds the tray / menu bar masks rasterized by brand/generate.go
-// from the solid glyph brand/source/logo-kong-solid.svg (ADR-0044): black,
-// transparent background, the face as negative space, one file per size
-// (MaskSizes).
+// trayIconFS holds native-size color derivatives of the primary logo.
 //
 //go:embed brand/tray-*.png
-var trayMaskFS embed.FS
+var trayIconFS embed.FS
 
-// MaskSizes are the sizes generate.go renders (traySizes there).
-var MaskSizes = []int{16, 20, 24, 32, 48, 64}
+// TraySizes are the sizes generate.go renders (traySizes there).
+var TraySizes = []int{16, 20, 24, 32, 48, 64}
 
-// Ink colors for the tray mark (DESIGN.md text tokens): light ink on dark
-// taskbars / panels, dark ink on light ones. InkTemplate is plain black for
-// macOS template images, where only the alpha channel counts.
-var (
-	InkOnDark   = color.RGBA{0xee, 0xf1, 0xf5, 0xff} // text
-	InkOnLight  = color.RGBA{0x1b, 0x18, 0x13, 0xff} // text-light
-	InkTemplate = color.RGBA{0, 0, 0, 0xff}
-)
-
-// TrayMark returns the mark at size×size (size must be one of MaskSizes)
-// tinted with ink, with the state badge drawn in the bottom-right corner.
-func TrayMark(size int, ink color.RGBA, badge TrayBadge) (*image.RGBA, error) {
-	b, err := trayMaskFS.ReadFile(fmt.Sprintf("brand/tray-%d.png", size))
+// TrayMark returns the mark at size×size (size must be one of TraySizes)
+// in its original colors, with the state badge in the bottom-right corner.
+func TrayMark(size int, badge TrayBadge) (*image.RGBA, error) {
+	b, err := trayIconFS.ReadFile(fmt.Sprintf("brand/tray-%d.png", size))
 	if err != nil {
-		return nil, fmt.Errorf("assets: no tray mask for %dpx: %w", size, err)
+		return nil, fmt.Errorf("assets: no tray icon for %dpx: %w", size, err)
 	}
-	mask, err := png.Decode(bytes.NewReader(b))
+	mark, err := png.Decode(bytes.NewReader(b))
 	if err != nil {
 		return nil, err
 	}
 	dst := image.NewRGBA(image.Rect(0, 0, size, size))
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
-			_, _, _, a := mask.At(x, y).RGBA()
-			if a == 0 {
-				continue
-			}
-			blend(dst, x, y, ink, float64(a)/0xffff)
-		}
-	}
+	draw.Draw(dst, dst.Bounds(), mark, mark.Bounds().Min, draw.Src)
 	drawBadge(dst, badge)
 	return dst, nil
 }
 
 // TrayPNG is TrayMark encoded as PNG (macOS, Linux and menu items).
-func TrayPNG(size int, ink color.RGBA, badge TrayBadge) ([]byte, error) {
-	img, err := TrayMark(size, ink, badge)
+func TrayPNG(size int, badge TrayBadge) ([]byte, error) {
+	img, err := TrayMark(size, badge)
 	if err != nil {
 		return nil, err
 	}
 	return encodePNG(img), nil
 }
 
-// TrayICO renders every size in MaskSizes into one .ico, so Windows picks
+// TrayICO renders every size in TraySizes into one .ico, so Windows picks
 // a rendered frame for the current DPI instead of scaling one.
 //
 // The .ico container matters on Windows: systray's Windows backend loads
 // icons with LoadImage(IMAGE_ICON, LR_LOADFROMFILE|LR_DEFAULTSIZE), which
 // needs a real ICO; a bare PNG fails there (LoadImage returns 0 and the
 // tray icon stays blank). PNG-compressed ICO frames are valid since Vista.
-func TrayICO(ink color.RGBA, badge TrayBadge) ([]byte, error) {
-	frames := make([][]byte, 0, len(MaskSizes))
-	for _, s := range MaskSizes {
-		p, err := TrayPNG(s, ink, badge)
+func TrayICO(badge TrayBadge) ([]byte, error) {
+	frames := make([][]byte, 0, len(TraySizes))
+	for _, s := range TraySizes {
+		p, err := TrayPNG(s, badge)
 		if err != nil {
 			return nil, err
 		}
 		frames = append(frames, p)
 	}
-	return wrapICO(frames, MaskSizes), nil
+	return wrapICO(frames, TraySizes), nil
 }
 
 // wrapICO wraps square PNG images in an ICONDIR with one ICONDIRENTRY per

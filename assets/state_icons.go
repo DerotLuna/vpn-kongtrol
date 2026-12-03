@@ -8,15 +8,14 @@ import (
 	"math"
 )
 
-// State colors from DESIGN.md (dark-theme tokens): green means up, steel
-// is connecting, caution orange is "no answer" / degraded, red is error,
-// dim grey is off. Amber is the brand, never a state, so it is not here.
+// State colors match the dark roles in brand/palette.css. Native menus also
+// carry words; jade alone never distinguishes an action from a live state.
 var (
-	ColorLive    = color.RGBA{0x3e, 0xcf, 0x72, 0xff} // live
-	ColorSteel   = color.RGBA{0x7f, 0xb4, 0xd4, 0xff} // steel
-	ColorCaution = color.RGBA{0xff, 0x8a, 0x3d, 0xff} // caution
-	ColorDanger  = color.RGBA{0xff, 0x5a, 0x52, 0xff} // danger
-	ColorDim     = color.RGBA{0x8e, 0x98, 0xa8, 0xff} // text-dim
+	ColorLive    = color.RGBA{0x42, 0xd6, 0xac, 0xff}
+	ColorSteel   = color.RGBA{0x9d, 0xc9, 0xda, 0xff}
+	ColorCaution = color.RGBA{0xf5, 0xc4, 0x77, 0xff}
+	ColorDanger  = color.RGBA{0xff, 0x93, 0x87, 0xff}
+	ColorDim     = color.RGBA{0xa9, 0xc2, 0xcb, 0xff}
 )
 
 // StateDotPNG draws a size×size status dot on a transparent background
@@ -55,13 +54,13 @@ const (
 )
 
 // BadgeGeometry is the status dot on a size×size tray icon: center (cx, cy)
-// tucked into the bottom-right corner, radius r = 15 % of the icon (at least
-// 2.5 px) and a transparent gap ring of size/16 (at least 1 px) cut out of
-// the glyph around it. Sized so the dot and its gap stay off the face of
-// the solid mark at every MaskSizes size (ADR-0044; TestBadgeOffFace).
+// tucked into the bottom-right corner, radius r = 12 % of the icon (at least
+// 2 px) and a transparent gap ring of size/16 (at least 1 px) cut out of
+// the logo around it. The dot and its gap stay off the light face at every
+// TraySizes size (TestBadgeOffFace).
 func BadgeGeometry(size int) (cx, cy, r, gap float64) {
 	s := float64(size)
-	r = math.Max(2.5, s*0.15)
+	r = math.Max(2, s*0.12)
 	gap = math.Max(1, s/16)
 	return s - r - 0.5, s - r - 0.5, r, gap
 }

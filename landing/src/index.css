@@ -1,84 +1,9 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   KONGTROL CLI — "Signal Contour" design system
-   v2.11 · 2026-11-20
-   v2.11: style "Terminal de instrumentos" (ADR-0070): tone bands end on
-   contour-line edges (.edge), the gold band holds only the download call.
-   Visual language borrowed from the brand mark: concentric contour rings
-   (radar / topographic signal). Cool instrument room; gold = the live signal.
-   v2: multi-page (landing + /guia), amber-phosphor terminal aesthetic,
-   scroll-driven reveals, CRT easter egg (↑↑↓↓←→←→BA).
-   v2.3: CSS boot timeline (no layout shift), spacing/type scale, 44px CTAs,
-   reveal fallback, theme wipe from the toggle, a11y fixes (ADR-0024).
-   v2.4: HIG + Material 3 pass — 11px text floor, M3 motion/state tokens,
-   hover only on what is interactive, underlined prose links, stacked
-   tables and 44px targets on phones (ADR-0028).
-   v2.4.1: hero contour anchored in px, not % of the hero height (CLS, ADR-0029).
-   v2.5: fonts bundled (hashed, immutable cache), demos animate only on
-   screen and only transform/opacity (ADR-0031).
-   v2.6: "Sesión en la Torre" palette (DESIGN.md) — green (--live) only for
-   "connected / up", new --caution, deeper light amber/steel/green.
-   v2.8: full-height footer (header steps aside while it shows), code blocks
-   without sideways scroll (comments drop under the command, one-liners
-   wrap), hero → attach demo without a visible section cut.
-   v2.9: one designed theme (ADR-0060) — Bone page, .tone-ink bands, one
-   .tone-signal band; tighter rhythm; key sections fit a laptop screen;
-   back-to-top button; page changes cross-fade (@view-transition).
-   v2.9.1: guide-only rules (quickstart, flow diagram) live in
-   components/sections/guide.css (ADR-0061).
-   v2.10: one gold accent (#ffb020) on every tone (ADR-0066): gold fills with
-   Ink text, Ink accent text with gold marks on Bone, a gold download band.
-   v2.7: disclosures open/close with a height transition (::details-content),
-   drawn +/− marker, tab panels and copy feedback fade in.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Petroleum + jade; shared color roles live in assets/brand/palette.css. */
+@import '@brand/palette.css';
 
-/* self-hosted fonts (single source: assets/brand, alias @brand) — bundled with
-   hashed names so they are cached as immutable (public/_headers) */
 @import '@brand/fonts/fonts.css';
 
-/* ── Tokens ─────────────────────────────────────────────────────────────────── */
 :root {
-  /* Bone Paper — the page base tone (one designed theme, ADR-0060). Ink
-     bands (.tone-ink) redefine every colour token below for their subtree. */
-  --bg:          #f1ede4;   /* bone paper — matches ink-on-paper line art */
-  --surface:     #fbf9f4;
-  --surface-2:   #f4f0e6;
-  --surface-3:   #ece6d8;
-  --border:      #ddd5c4;
-  --border-2:    #c9bfa8;
-
-  /* Gold — the one brand accent, the same #ffb020 on every tone (ADR-0066).
-     Gold as text fails on Bone (1.57:1), so the accent splits in roles:
-     --signal       accent text / lines / focus: Ink here (15.15:1 on bg)
-     --signal-fill  solid fills (primary button, active tab): gold, with Ink
-                    text on it (--on-signal, 10.70:1)
-     --signal-mark  decorative gold only (underlines, rings, dots, washes) —
-                    never the only carrier of meaning */
-  --signal:      #1b1813;
-  --signal-fill: #ffb020;
-  --signal-hi:   #ffc456;   /* fill hover */
-  --signal-mark: #ffb020;
-  --signal-soft: rgba(255,176,32,0.20);   /* Ink text on it 13.78:1 */
-  --signal-glow: rgba(255,176,32,0.45);
-  --signal-line: #ffb020;
-
-  --steel:       #2f6a8f;
-  --steel-soft:  rgba(47,106,143,0.12);
-
-  --text:        #1b1813;
-  --text-muted:  #4c4638;
-  --text-dim:    #635c4b;   /* ≥4.5:1 on every surface incl. --signal-soft (4.84) */
-  --danger:      #b3261e;
-  --live:        #126f39;
-  --live-soft:   rgba(18,111,57,0.14);
-  --caution:      #a54006;
-  --caution-soft: rgba(165,64,6,0.12);
-  --on-signal:   #0a0c10;
-  --ok:          var(--live);
-
-  --contour: repeating-radial-gradient(circle at var(--cx, 50%) var(--cy, 50%),
-    transparent 0 15px, rgba(27,24,19,0.05) 15px 16px);
-  --contour-steel: repeating-radial-gradient(circle at 50% 50%,
-    transparent 0 15px, rgba(27,24,19,0.04) 15px 16px);
 
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-body:    'Inter', system-ui, sans-serif;
@@ -91,132 +16,45 @@
   --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
   --quart-out: cubic-bezier(0.25, 1, 0.5, 1);
 
-  /* spacing scale (4px base) + fluid section rhythm — v2.3 */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
-  /* v2.9: tighter, so key sections fit one laptop screen (ADR-0060) */
+
   --section-y: clamp(48px, 2.5vw + 32px, 88px);
-  --edge-h: clamp(28px, 4.5vw, 72px);   /* contour edge depth (ADR-0070) */
+  --edge-h: clamp(28px, 4.5vw, 72px);
   --gutter: clamp(16px, 3vw, 24px);
 
-  /* fluid type scale (1.25 ratio, clamped; display ≤ 6rem) */
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
   --step-0:  clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
   --step-1:  clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
   --step-2:  clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
   --step-3:  clamp(2rem, 1.5rem + 2.4vw, 3rem);
   --measure: 65ch;
-  /* smallest text anywhere: 11px = Apple HIG iOS minimum (11 pt) and
-     Material 3 label-small (0.6875rem) — v2.4, ADR-0028 */
+
   --text-min: 0.6875rem;
 
-  /* touch target floor (WCAG 2.5.8 asks 24px; Apple HIG 44×44 pt) */
   --tap: 44px;
 
-  /* motion + state tokens from Material 3 (md.sys.motion / md.sys.state) */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --dur-short: 150ms;   /* short3: hover, color, small state changes */
-  --dur-medium: 250ms;  /* medium1: open/close, expand */
-  --state-hover: 8%;    /* hover-state-layer-opacity 0.08 */
-  --state-press: 10%;   /* pressed-state-layer-opacity 0.10 */
+  --dur-short: 150ms;
+  --dur-medium: 250ms;
+  --state-hover: 8%;
+  --state-press: 10%;
 
 }
 
-/* Ink — the dark band tone: header, tmux bar and alternating sections
-   (ADR-0060). Every colour token is redefined here, so anything inside reads
-   the ink palette; the contrast pairs are the ones the old dark theme verified. */
 .tone-ink, .tone-signal .code-block, .dl-rest .code-block {
-  /* surfaces — cool ink so the one warm accent reads as "signal" */
-  --bg:          #0a0c10;
-  --surface:     #12151b;
-  --surface-2:   #171b23;
-  --surface-3:   #1d222c;
-  --border:      #232833;
-  --border-2:    #313847;
 
-  /* signal — gold is the only warm hue; means "active / controlled" */
-  --signal:      #ffb020;
-  --signal-fill: #ffb020;
-  --signal-hi:   #ffc456;
-  --signal-mark: #ffb020;
-  --signal-soft: rgba(255,176,32,0.12);
-  --signal-glow: rgba(255,176,32,0.28);
-  --signal-line: rgba(255,176,32,0.30);
-
-  /* steel — cool secondary for idle / routes / monitoring */
-  --steel:       #7fb4d4;
-  --steel-soft:  rgba(127,180,212,0.14);
-
-  --text:        #eef1f5;
-  --text-muted:  #99a3b3;
-  --text-dim:    #8e98a8;   /* ≥4.5:1 on every surface incl. --surface-3 and --signal-soft */
-  --danger:      #ff5a52;
-  /* live = connected / healthy / check passed (a tunnel that is up, the ✔ of
-     a terminal line, the attach demo). Never a group, category, support
-     level or decoration (DESIGN.md "Sesión en la Torre"). */
-  --live:        #3ecf72;
-  --live-soft:   rgba(62,207,114,0.16);
-  --ok:          var(--live);
-  /* caution = needs attention, not broken (e.g. the server stopped answering) */
-  --caution:      #ff8a3d;
-  --caution-soft: rgba(255,138,61,0.14);
-  /* text placed on a solid --signal fill */
-  --on-signal:   #0a0c10;
-
-  /* the signature: a contour-ring paint reusable anywhere */
-  --contour: repeating-radial-gradient(circle at var(--cx, 50%) var(--cy, 50%),
-    transparent 0 15px, rgba(255,176,32,0.05) 15px 16px);
-  --contour-steel: repeating-radial-gradient(circle at 50% 50%,
-    transparent 0 15px, rgba(110,168,201,0.045) 15px 16px);
   color-scheme: dark;
   background-color: var(--bg);
   color: var(--text);
 }
 
-/* Signal — ONE band only: the download section, a GOLD band (ADR-0066,
-   refining ADR-0060). Gold surface, Ink text, cards a lighter gold, the
-   primary button inverted (Ink fill, gold text) and code blocks inset in Ink
-   (selector above). Contrast (WCAG 2.x, computed): text #0a0c10 10.70:1 on
-   #ffb020 and 12.38:1 on the #ffc456 cards; muted Ink 82% 7.67 / 8.57;
-   dim Ink 70% 5.59 / 6.02 (5.10 on the soft wash); button text #ffb020 on
-   #0a0c10 10.70:1 (8.72 on the #1d222c hover); outlines Ink 55% 3.65 / 3.82
-   (UI >= 3:1); live #0b5a2c 4.57 / 5.29. */
 .tone-signal {
-  --bg:          #ffb020;
-  --surface:     #ffc456;
-  --surface-2:   #ffc456;
-  --surface-3:   #ffc456;
-  --border:      rgba(10,12,16,0.18);
-  --border-2:    rgba(10,12,16,0.55);
-  --signal:      #0a0c10;
-  --signal-fill: #0a0c10;
-  --signal-hi:   #1d222c;
-  --signal-mark: #0a0c10;
-  --signal-soft: rgba(10,12,16,0.08);
-  --signal-glow: rgba(10,12,16,0.35);
-  --signal-line: rgba(10,12,16,0.45);
-  --steel:       rgba(10,12,16,0.82);
-  --steel-soft:  rgba(10,12,16,0.06);
-  --text:        #0a0c10;
-  --text-muted:  rgba(10,12,16,0.82);
-  --text-dim:    rgba(10,12,16,0.70);
-  --danger:      #0a0c10;
-  --live:        #0b5a2c;
-  --live-soft:   rgba(11,90,44,0.12);
-  --ok:          var(--live);
-  --caution:      #0a0c10;
-  --caution-soft: rgba(10,12,16,0.08);
-  --on-signal:   #ffb020;
-  --contour: repeating-radial-gradient(circle at var(--cx, 50%) var(--cy, 50%),
-    transparent 0 15px, rgba(10,12,16,0.06) 15px 16px);
+
   color-scheme: light;
   background-color: var(--bg);
   color: var(--text);
 }
-/* every logo <img>/<image> is black line art or the black solid mark: on an
-   Ink band it turns Bone; on Bone and on the gold band it stays black */
-.tone-ink .logo-mark { filter: invert(1); }
-
 
 /* ── Reset ──────────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -289,7 +127,7 @@ body::before {
 
 a { color: var(--signal); text-decoration: none; transition: color 0.15s, text-decoration-color 0.15s; }
 a:hover { text-decoration: underline; }
-/* links inside running text: on Bone the accent text is Ink, so a gold
+/* links inside running text: on Mineral the accent text is Petroleum, so a jade
    underline marks them (WCAG 1.4.1: not colour alone) — ADR-0066 */
 :where(p, li, dd, td, blockquote, figcaption) > a:not([class]) {
   text-decoration: underline; text-decoration-color: var(--signal-mark);
@@ -333,8 +171,8 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
   position: sticky; top: 0; z-index: 100;
   height: var(--nav-h);
   display: flex; align-items: center;
-  /* always Ink (.tone-ink on the element): it reads the same over Bone and
-     Ink sections; over the Ink hero it simply blends in (ADR-0060) */
+  /* always Petroleum (.tone-ink on the element): it reads the same over Mineral and
+     Petroleum sections; over the Petroleum hero it simply blends in (ADR-0060) */
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(14px) saturate(1.2);
   border-bottom: 1px solid transparent;
@@ -349,7 +187,7 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 
 .nav-logo { display: flex; align-items: center; gap: 11px; text-decoration: none; }
 .nav-logo:hover { text-decoration: none; }
-/* the line-art original, large enough for its concentric lines to read
+/* the primary mark, large enough for its concentric lines to read
    (ADR-0060 refines ADR-0051 for the header) */
 .nav-logo img {
   width: 54px; height: 54px;
@@ -474,7 +312,7 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
   outline: 1px solid var(--signal-line); outline-offset: 4px;
   animation: corePulse 3.4s ease-in-out infinite;
 }
-/* on Bone the gold sweep reads faint at its glow alpha: push it */
+/* on Mineral the jade sweep reads faint at its glow alpha: push it */
 .hero-contour::before {
   background: conic-gradient(from 0deg, transparent 0 78%, color-mix(in srgb, var(--signal-mark) 70%, transparent) 92%, transparent 100%);
 }
@@ -520,9 +358,9 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 .terminal {
   position: relative; background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-lg); overflow: hidden;
-  box-shadow: 0 18px 44px rgba(60,50,25,0.12);
+  box-shadow: 0 18px 44px rgba(11,37,56,0.12);
 }
-.tone-ink .terminal { box-shadow: 0 0 0 1px rgba(255,176,32,0.05), 0 30px 70px rgba(0,0,0,0.45); }
+.tone-ink .terminal { box-shadow: 0 0 0 1px rgba(66,214,172,0.05), 0 30px 70px rgba(0,0,0,0.45); }
 .terminal-bar {
   display: flex; align-items: center; gap: 8px;
   padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
@@ -552,16 +390,16 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 /* Anchors land on the section CONTENT, not on its top padding: html already adds
    scroll-padding-top (nav + 12px), so pull the target up by the section padding. */
 .section[id] { scroll-margin-top: calc(12px - var(--section-y)); }
-/* Rhythm (ADR-0060): sections alternate Bone (the page) and Ink bands
+/* Rhythm (ADR-0060): sections alternate Mineral (the page) and Petroleum bands
    (.tone-ink), so the change of tone is the divider — no hairlines. The hero
-   and the attach demo share one Ink band (the demo continues the hero). */
+   and the attach demo share one Petroleum band (the demo continues the hero). */
 .section.tone-ink { isolation: isolate; }
 
-/* Contour edges (ADR-0070, "Terminal de instrumentos"): a tone band (Ink or
-   gold) ends on a line of a topographic map instead of a ruler line — the
-   rings of the mark, cut. Bone is the page itself (transparent sections), so
+/* Contour edges (ADR-0070, "Terminal de instrumentos"): a tone band (Petroleum or
+   jade) ends on a line of a topographic map instead of a ruler line — the
+   rings of the mark, cut. Mineral is the page itself (transparent sections), so
    only the band is shaped: a mask makes the part past the curve transparent
-   and the Bone page shows through. One family, varied per boundary (swell,
+   and the Mineral page shows through. One family, varied per boundary (swell,
    dune, drift, ring; some mirrored) and some boundaries stay straight on
    purpose, as rests. Static: no motion, nothing to reduce. */
 .edge {
@@ -590,7 +428,7 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
   font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.18em;
   text-transform: uppercase; color: var(--signal); margin-bottom: 14px;
 }
-/* section labels rendered as real commands — no ring glyph, prompt-gold */
+/* section labels rendered as real commands — no ring glyph, prompt-jade */
 .section-label.cmd-label { text-transform: none; letter-spacing: 0.05em; font-size: 0.8rem; }
 .section-label.cmd-label::before { content: none; }
 .section-title {
@@ -606,7 +444,6 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
     radial-gradient(ellipse at 84% 26%, color-mix(in srgb, var(--signal-mark) 10%, transparent), transparent 56%),
     radial-gradient(ellipse at 0% 78%, color-mix(in srgb, var(--steel) 8%, transparent), transparent 48%);
 }
-
 
 .source-install {
   margin-top: 40px; padding: 26px 30px; border: 1px solid var(--border);
@@ -717,8 +554,8 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 .guide-section h3 { font-family: var(--font-display); color: var(--text); font-size: 1.15rem; }
 
 /* ── Legal (/privacidad, /seguridad, /terminos) ─────────────────────────────
-   Bone page; the plain-language summary is the page's one Ink block
-   (ADR-0060). No hairline under the title: the Ink block divides. */
+   Mineral page; the plain-language summary is the page's one Petroleum block
+   (ADR-0060). No hairline under the title: the Petroleum block divides. */
 .legal-meta { margin-top: 14px; font-size: 0.78rem; color: var(--text-dim); letter-spacing: 0.02em; }
 .legal-summary {
   border-radius: var(--radius-lg); padding: clamp(20px, 3vw, 32px);
@@ -874,7 +711,7 @@ body:has(.tmux-bar) { --tmux-h: 34px; }
 }
 
 .footer-hero { display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); }
-/* the line-art original, never under 128 px (DESIGN.md Logo) */
+/* the primary mark, never under 128 px (DESIGN.md Logo) */
 .footer-mark { width: clamp(128px, 20svh, 208px); height: auto; flex-shrink: 0; opacity: 0.92; }
 .footer-hero-text { display: grid; gap: clamp(6px, 1.2svh, 12px); min-width: 0; }
 .footer-claim {
@@ -951,7 +788,7 @@ body:has(.tmux-bar) { --tmux-h: 34px; }
   }
 }
 
-/* back to top: round Ink icon button, fixed bottom-right above the tmux bar
+/* back to top: round Petroleum icon button, fixed bottom-right above the tmux bar
    (BackToTop.tsx); hidden until the visitor scrolls past about one screen */
 .to-top {
   position: fixed; z-index: 95; right: clamp(16px, 2vw, 24px);
@@ -1113,7 +950,7 @@ body:has(.nav.is-away) .home-jump { transform: translateY(calc(-100% - var(--nav
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30;
   list-style: none; margin: 0; padding: 6px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  box-shadow: 0 14px 34px rgba(60,50,25,0.16);
+  box-shadow: 0 14px 34px rgba(11,37,56,0.16);
   max-height: 60vh; overflow-y: auto;
   opacity: 0; transform-origin: top center; transform: translateY(-6px) scale(0.98);
   pointer-events: none;
@@ -1250,7 +1087,7 @@ body:has(.nav.is-away) .home-jump { transform: translateY(calc(-100% - var(--nav
 
 /* ── CRT easter egg — ↑↑↓↓←→←→BA flips the signal to green phosphor ── */
 :root[data-crt] {
-  --on-signal:   #0a0c10;
+  --on-signal:   #0b2538;
   --signal:      #33ff66;
   --signal-fill: #33ff66;
   --signal-mark: #33ff66;
@@ -1302,7 +1139,7 @@ body:has(.nav.is-away) .home-jump { transform: translateY(calc(-100% - var(--nav
   pointer-events: none; background: linear-gradient(to bottom, transparent, var(--bg));
 }
 .th-terminal { position: relative; z-index: 1; max-width: 100%; min-width: 0; }
-/* v2.9 (ADR-0060): an Ink window on the Bone hero; v2.10 (ADR-0066): its
+/* v2.9 (ADR-0060): an Petroleum window on the Mineral hero; v2.10 (ADR-0066): its
    size never changes — the log (.th-scroll) has a fixed height and scrolls
    inside, the prompt stays pinned below it. 14 px mono, full-opacity text (every colour clears 4.5:1
    on --surface). From 1024 px the body is two columns under the h1, so the
@@ -1453,7 +1290,7 @@ body:has(.nav.is-away) .home-jump { transform: translateY(calc(-100% - var(--nav
    goes on the prompt line instead, so keyboard focus is always visible */
 .th-prompt:focus-within { outline: 2px solid var(--signal); outline-offset: 4px; }
 .th-prompt .t-prompt { white-space: pre; }
-/* one caret only: the input's own (gold), never a drawn block in front of
+/* one caret only: the input's own (jade), never a drawn block in front of
    the placeholder (ADR-0066) */
 .th-input {
   flex: 1; min-width: 0; background: transparent; border: none; outline: none;
@@ -1657,7 +1494,6 @@ html { accent-color: var(--signal-fill); color-scheme: light; }
 /* nav: current page also marked for assistive tech (aria-current) */
 .nav-mobile-menu a { min-height: var(--tap); display: flex; align-items: center; }
 .nav-hamburger { touch-action: manipulation; }
-
 
 /* cards: hover lifts on transform only */
 .path { transition: background-color 0.25s; }

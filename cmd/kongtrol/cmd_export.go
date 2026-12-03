@@ -24,7 +24,7 @@ var exportCmd = &cobra.Command{
 		style := configexport.Style{}
 		if isTerminal() && !outputPlain && !outputQuiet {
 			style = configexport.Style{
-				Section: func(s string) string { return styleGold.Render(s) },
+				Section: func(s string) string { return styleAccent.Render(s) },
 				Key:     func(s string) string { return styleMapVia.Render(s) },
 				Value:   func(s string) string { return styleStatusIP.Render(s) },
 				Comment: func(s string) string { return styleDim.Render(s) },

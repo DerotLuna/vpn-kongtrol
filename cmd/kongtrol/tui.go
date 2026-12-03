@@ -125,10 +125,10 @@ var kongBannerLines = []string{
 	`╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚══════╝`,
 }
 
-// bannerRamp is the vertical amber gradient — brightest at the base, like the
+// bannerRamp is the vertical jade gradient — brightest at the base, like the
 // site's phosphor glow.
 var bannerRamp = []lipgloss.Color{
-	colEmber2, colEmber3, colSignal, colSignal, colSignalHi, colEmber3,
+	colJadeDeep, colJadeMid, colSignal, colSignal, colSignalHi, colJadeMid,
 }
 
 func renderBannerLines(ramp func(i int) lipgloss.Color) []string {
@@ -147,7 +147,7 @@ func redrawLines(n int, lines []string) {
 }
 
 // AnimateBanner prints the block wordmark with a CRT power-on: lines reveal
-// top to bottom, flash bright once, then settle on the amber ramp. Falls back
+// top to bottom, flash bright once, then settle on the jade ramp. Falls back
 // to the compact wordmark on narrow terminals and in --plain mode.
 func AnimateBanner(subtitle, ver string) {
 	if outputPlain || lipgloss.Width(kongBannerLines[0])+2 > terminalWidth() {
@@ -250,7 +250,7 @@ func NextStepsPanel(title string, entries []string) string {
 	}
 
 	var b strings.Builder
-	b.WriteString(stylePrompt.Render(sym("◎", "#")) + "  " + styleGold.Render(strings.Trim(strings.TrimSpace(title), ":")))
+	b.WriteString(stylePrompt.Render(sym("◎", "#")) + "  " + styleAccent.Render(strings.Trim(strings.TrimSpace(title), ":")))
 	b.WriteString("\n")
 	for _, r := range rows {
 		b.WriteString("\n" + stylePrompt.Render("$ ") + styleBright.Render(r.cmd))
@@ -262,7 +262,7 @@ func NextStepsPanel(title string, entries []string) string {
 
 	box := lipgloss.NewStyle().
 		BorderStyle(lipgloss.RoundedBorder()).
-		BorderForeground(colEmber2).
+		BorderForeground(colJadeDeep).
 		Padding(0, 2).
 		Render(b.String())
 	return "  " + strings.ReplaceAll(box, "\n", "\n  ")

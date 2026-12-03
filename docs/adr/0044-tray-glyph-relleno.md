@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-11-18
 
-Status: Accepted · Date: 2026-11-18 · Decision-makers: project maintainer
+Status: Superseded by ADR-0140 (artwork, tint and badge geometry) · Date: 2026-11-18 · Decision-makers: project maintainer
 
 Refines point 3 of [ADR-0037](0037-native-tray-menu-states-and-installer-upgrade.md) (which glyph
 the tray icon is rendered from, and the badge size). The rest of ADR-0037 stands, so it is not

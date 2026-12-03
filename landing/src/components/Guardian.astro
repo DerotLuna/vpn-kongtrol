@@ -1,0 +1,39 @@
+---
+import { Picture } from 'astro:assets'
+import guardian from '@brand/guardian.png'
+import NetworkStage from './NetworkStage'
+import type { Lang } from '../i18n'
+interface Props { lang: Lang }
+const { lang } = Astro.props
+const es = lang === 'es'
+---
+<!-- feature:brand_motion -->
+<section id="guardian" class="section guardian-section tone-ink edge edge-t edge-b">
+  <div class="container guardian-layout">
+    <div class="guardian-copy">
+      <p class="section-label cmd-label">$ kongtrol policy explain</p>
+      <h2 class="section-title">{es ? 'Cada conexión, en su lugar.' : 'Every connection, in its place.'}</h2>
+      <p class="section-sub">{es ? 'Tú eliges el camino. Kongtrol mantiene el control.' : 'You choose the path. Kongtrol keeps control.'}</p>
+      <p class="guardian-note">{es
+        ? 'Un perfil para trabajar, otro para navegar. Tus reglas deciden por dónde van los destinos; el panel te muestra qué está conectado. Todo desde tu equipo.'
+        : 'One profile for work, another for browsing. Your rules decide where destinations go; the dashboard shows what is connected. All on your computer.'}</p>
+      <p class="guardian-signature">{es ? 'LOCAL · SIN CUENTA · BAJO TU CONTROL' : 'LOCAL · NO ACCOUNT · UNDER YOUR CONTROL'}</p>
+    </div>
+    <NetworkStage mode="guardian" lang={lang} client:visible={{ rootMargin: '100px' }}>
+      <div class="guardian-art" data-breathe>
+        <Picture src={guardian} formats={['avif','webp']} fallbackFormat="png" quality={90} widths={[guardian.width]} sizes="(max-width:700px) 90vw, 335px"
+          alt={es ? 'Kongtrol sosteniendo una red de conexiones jade' : 'Kongtrol holding a network of jade connections'}
+          loading="lazy" decoding="async" />
+        <svg class="guardian-connections" viewBox="0 0 335 187" aria-hidden="true">
+          <path d="M111 82 Q162 74 203 109 Q236 101 264 109 M111 82 Q151 139 146 160 Q168 136 203 109" />
+          <path data-pulse d="M111 82 Q162 74 203 109 Q236 101 264 109" />
+          <path data-pulse d="M146 160 Q168 136 203 109 Q162 74 111 82" />
+          <circle data-node cx="111" cy="82" r="7" />
+          <circle data-node cx="203" cy="109" r="7" />
+          <circle data-node cx="264" cy="109" r="7" />
+          <circle data-node cx="146" cy="160" r="7" />
+        </svg>
+      </div>
+    </NetworkStage>
+  </div>
+</section>

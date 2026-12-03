@@ -7,7 +7,7 @@
 // a compact status view whose "Abrir panel" is a plain link.
 // The solid mark (28 px is below the line art's minimum size, ADR-0047) is a
 // transparent SVG, so the dark theme's invert filter leaves only the head.
-import logoUrl from '@brand/source/logo-kong-solid.svg'
+import logoUrl from '@brand/logo-kong-on-dark.png'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuthState } from '../api/auth'
 import { ApiError, api } from '../api/client'

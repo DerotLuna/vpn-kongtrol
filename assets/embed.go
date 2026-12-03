@@ -4,9 +4,4 @@
 // build time (Vite alias @brand), so the server embeds no copy of its own.
 package assets
 
-import (
-	_ "embed"
-)
-
-// The tray / menu bar icon is not here: icon.go renders it from the
-// tray-<px>.png masks (rasterized from the vector mark by generate.go).
+// icon.go embeds color tray-<px>.png derivatives of the primary mark.

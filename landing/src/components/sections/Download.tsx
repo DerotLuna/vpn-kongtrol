@@ -5,7 +5,7 @@ import { Lang } from '../../i18n'
 import { GITHUB_RELEASES, GITHUB_REPO, MACOS_APP_FILE, MACOS_APP_URL, RELEASE_ASSETS, ReleaseAssetKey, releaseAsset, WINDOWS_INSTALLER_FILE, WINDOWS_INSTALLER_URL } from '../../links'
 import CodeBlock from '../ui/CodeBlock'
 import DevInstall from './DevInstall'
-import { DOWNLOAD_SECTION_ID, DownloadIcon, DownloadNote, OTHER_WAYS_ID, PRIMARY_COPY } from '../ui/downloadCta'
+import { DownloadIcon, DownloadNote, OTHER_WAYS_ID, PRIMARY_COPY } from '../ui/downloadCta'
 import SendToComputer from '../ui/SendToComputer'
 import { pathFor } from '../../site'
 import './download.css'
@@ -225,10 +225,10 @@ shasum -a 256 -c --ignore-missing checksums.txt`,
     }
 
   return (
-    <section id={DOWNLOAD_SECTION_ID} className="section dl-section">
-      {/* ADR-0070: gold only for the call to action (heading + the visitor's
+    <section className="section dl-section">
+      {/* ADR-0070: jade only for the call to action (heading + the visitor's
           file); it ends on a contour edge and everything after it is
-          reference on the Bone page. Two contour lines echo the edge. */}
+          reference on the Mineral page. Two contour lines echo the edge. */}
       <div className="dl-band tone-signal edge edge-b-ring">
         <div className="container">
           {/* laptops: heading left, the recommended file right (one row) */}

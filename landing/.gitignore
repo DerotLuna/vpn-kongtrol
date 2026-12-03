@@ -1,14 +1,12 @@
 node_modules/
 dist/
+.astro/
 
 # Brand assets copied from ../assets/brand by scripts/copy-brand.mjs
-public/favicon.svg
-public/logo.svg
-public/logo-kong.svg
-public/logo-kong-on-dark.svg
-public/logo-kong-solid.svg
+public/logo-kong-on-dark.png
 public/logo.png
 public/logo-kong.png
 public/logo-kong-32.png
 public/apple-touch-icon.png
 public/og-1200x630.jpg
+public/og-1200x630.en.jpg

@@ -1,0 +1,31 @@
+---
+import type { Lang } from '../i18n'
+import type { PageId } from '../site'
+import { headFor } from '../seo'
+import Nav from '../components/ui/Nav'
+import SkipLink from '../components/ui/SkipLink'
+import Footer from '../components/ui/Footer'
+import PageEffects from '../components/PageEffects'
+import mono from '@brand/fonts/ibm-plex-mono-latin-400.woff2?url'
+import inter from '@brand/fonts/inter-latin-var.woff2?url'
+import '../index.css'
+
+interface Props { page: PageId; lang: Lang }
+const { page, lang } = Astro.props
+---
+<!doctype html>
+<html lang={lang} class="k-palette-light">
+  <head>
+    <Fragment set:html={headFor(page, lang)} />
+    <link rel="preload" href={mono} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <SkipLink lang={lang} />
+    <Nav page={page} lang={lang} client:load />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer page={page} lang={lang} client:visible={{ rootMargin: '300px' }} />
+    <slot name="navigation" />
+    <PageEffects page={page} lang={lang} client:load />
+  </body>
+</html>

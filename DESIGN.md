@@ -2,41 +2,40 @@
 name: Kongtrol
 description: "Sesión en la Torre" — the site is a guest terminal session inside Kongtrol's control tower.
 colors:
-  bg: "#0a0c10"
-  surface: "#12151b"
-  surface-2: "#171b23"
-  surface-3: "#1d222c"
-  border: "#232833"
-  border-2: "#313847"
-  signal: "#ffb020"
-  signal-hi: "#ffc456"
-  on-signal: "#0a0c10"
-  steel: "#7fb4d4"
-  live: "#3ecf72"
-  caution: "#ff8a3d"
-  danger: "#ff5a52"
-  text: "#eef1f5"
-  text-muted: "#99a3b3"
-  text-dim: "#8e98a8"
-  bg-light: "#f1ede4"
-  surface-light: "#fbf9f4"
-  surface-2-light: "#f4f0e6"
-  border-light: "#ddd5c4"
-  border-2-light: "#c9bfa8"
-  signal-light: "#1b1813"
-  signal-fill-light: "#ffb020"
-  landing-gold: "#ffb020"
-  landing-gold-hi: "#ffc456"
-  on-landing-gold: "#0a0c10"
-  signal-hi-light: "#ffc456"
-  on-signal-light: "#0a0c10"
-  steel-light: "#2f6a8f"
-  live-light: "#126f39"
-  caution-light: "#a54006"
-  danger-light: "#b3261e"
-  text-light: "#1b1813"
-  text-muted-light: "#4c4638"
-  text-dim-light: "#635c4b"
+  bg: "#0b2538"
+  surface: "#103044"
+  surface-2: "#153b4f"
+  surface-3: "#1b4558"
+  border: "#285469"
+  border-2: "#6d94a4"
+  signal: "#42d6ac"
+  signal-hi: "#79e4c3"
+  on-signal: "#0b2538"
+  steel: "#9dc9da"
+  live: "#42d6ac"
+  caution: "#f5c477"
+  danger: "#ff9387"
+  text: "#f4f7f5"
+  text-muted: "#b6cbd1"
+  text-dim: "#b2cbd3"
+  bg-light: "#f4f7f5"
+  surface-light: "#ffffff"
+  surface-2-light: "#edf3f1"
+  surface-3-light: "#e2ece8"
+  border-light: "#c7d8d4"
+  border-2-light: "#64877e"
+  signal-light: "#006b57"
+  signal-fill-light: "#006b57"
+  signal-hi-light: "#005747"
+  on-signal-light: "#f4f7f5"
+  jade: "#009f82"
+  steel-light: "#285b72"
+  live-light: "#006b57"
+  caution-light: "#805100"
+  danger-light: "#a4312a"
+  text-light: "#0b2538"
+  text-muted-light: "#35535f"
+  text-dim-light: "#3c5b66"
 typography:
   display:
     fontFamily: "Space Grotesk, system-ui, sans-serif"
@@ -139,59 +138,62 @@ components:
 
 # Design System: Kongtrol
 
-Versión 1.7.0 · 2026-11-25
+Versión 2.3.0 · 2026-12-02
+
+<!-- feature:brand_identity -->
+## Primary identity
+
+Owner-approved on 2026-12-02: **petroleum + jade**, recorded in
+[ADR-0134](docs/adr/0134-petroleum-jade-brand-direction.md). The panel examples and
+small-size primary-face variants are approved; the washed-out large dark logo and
+flat jade silhouette are rejected. Every icon derives from the same primary Kong.
+Implementation: [ADR-0135](docs/adr/0135-petroleum-jade-brand-implementation.md),
+with artwork/format corrections in [ADR-0138](docs/adr/0138-raster-fidelity-and-banner-social-cards.md).
+`assets/brand/palette.css` is the shared color source. The current full-color logo
+preserves the supplied PNG; both automatic tracing and the later manual vector
+proposal were rejected. Do not claim a true vector master or recovered resolution.
 
 ## Overview
 
 **Creative North Star: "Sesión en la Torre"**
 
-**Style: "Terminal de instrumentos" (ADR-0070).** Terminal/CLI UI (the page is a session) plus an instrument-panel layer (radar, routing patch panel), warm (Bone paper, one gold), with the topographic contour lines of the monkey mark as its structural signature. It is neither neubrutalism (no thick borders, no hard offset shadows) nor a "hacker" look (no green Matrix clichés outside the CRT easter egg). The landing is where this style is expressive; the dashboard and tray share its tokens and gold but stay plain product UI: an admin panel any non-technical person can run.
+**Style: "Terminal de instrumentos" (ADR-0070, palette refined by ADR-0135).** A terminal session and instrument-panel diagrams, now in petroleum, jade and mineral. The primary Kong and its network arc identify the product; expressive guardian and network artwork give that identity life. The dashboard and tray share the palette but remain calm, approachable product UI. No thick borders, hard offset shadows or Matrix clichés outside the existing CRT easter egg.
 
 The site is not a page about Kongtrol; it is a guest session inside Kongtrol's control tower (window title `kongtrol — terminal`). Everything a visitor reads arrives as terminal output: a "Last login" line, a block-letter ASCII banner, `#` comments, commands with `$`, tunnel rows with `✔`, navigation written as CLI flags (`--inicio`, `--guia`) and a tmux status bar pinned to the bottom with numbered windows (`0:motd`, `1:empezar`…), the kill-switch state (`armed`) and a clock. Plain-language sentences (Inter) sit inside that session so non-technical visitors are never left decoding jargon; the terminal is the frame, not a test.
 
-The landing has **one designed theme** (ADR-0060): bone paper for the page, Tower Night (Ink) bands that alternate with it section by section, and one short gold Signal band for the download call to action (ADR-0070); terminal windows are always Ink. The landing has one accent, gold `#ffb020`, on every tone (ADR-0066). A faint field of concentric contour rings echoes the monkey mark's line art. Density is calm: one terminal window per screen, each key section fits one laptop screen, no decorative imagery. Motion is reserved for things that explain: the boot timeline, the routing diagram, the attach demo, and the cross-fade of a page change. Components themselves stay precise and quiet.
+The landing has **one designed theme**: mineral sections alternate with petroleum, with a short luminous-jade download band; terminals remain petroleum. The guardian and download network are progressive enhancements, not prerequisites for reading or downloading. Components stay precise and quiet; expressive motion belongs to illustrations and demos.
 
 **Key Characteristics:**
 - Terminal session as the page frame (window chrome, ASCII banner, tmux bar, CLI-flag navigation).
-- One brand accent, gold `#ffb020`, on the landing, the dashboard and the tray flyout; every other color is a state.
+- Petroleum + jade across the landing, dashboard, tray and installers; state meaning also comes from words and icons.
 - Three type voices: Space Grotesk headings, Inter prose, IBM Plex Mono for everything machine-like.
 - Precise components, expressive demos.
-- Landing: one theme, sections in bands (Bone, Ink, one Signal band), no theme switch; plus a hidden green-phosphor CRT mode (↑↑↓↓←→←→BA). The dashboard (`web/ui`) keeps two complete themes that follow the OS until the user picks one.
+- Landing: one theme, sections in bands (Mineral, Petroleum, one Jade band), no theme switch; the hidden CRT mode remains. The dashboard keeps complete light and dark themes.
 
 ## Colors
 
-One warm accent against warm Bone neutrals and cool Ink neutrals; color carries meaning, never decoration. On the landing the `-light` neutrals are the Bone tone (`:root`) and the plain values the Ink tone (`.tone-ink`), set per section.
+One shared palette, with accessible derivatives rather than the same hex on every background.
+The YAML above summarizes it; `assets/brand/palette.css` defines the actual roles and alpha washes.
 
-**Landing accent (ADR-0066, refines ADR-0060).** One gold, `landing-gold` `#ffb020` (hover `landing-gold-hi` `#ffc456`), on every tone; no deep amber anywhere on the landing. The accent has three roles in `landing/src/index.css`: `--signal-fill` (solid fills: primary buttons, active tmux window and tabs; gold with Ink text `on-landing-gold`, 10.70:1), `--signal` (accent text, lines and focus rings: gold on Ink 10.70:1; on Bone it is Ink `#1b1813`, 15.15:1, because gold text on Bone is 1.57:1) and `--signal-mark` (decorative gold only: link underlines in running text, rings, dots, washes, the footer wordmark; never the only carrier of meaning). The one `.tone-signal` band (the download section) is gold: Ink text (10.70:1; 12.38:1 on the `#ffc456` cards), muted Ink 82 % (7.67 / 8.57), dim Ink 70 % (5.59 / 6.02), card borders Ink 18 %, outlines Ink 55 % (3.65 / 3.82), an inverted primary button (Ink fill, gold text, 10.70:1) and Ink-inset code blocks.
+| Role | Petroleum surfaces | Mineral surfaces |
+|---|---|---|
+| Action, link, focus | Luminous jade `#42D6AC` | Deep jade `#006B57` |
+| Action hover | `#79E4C3` | `#005747` |
+| Text on filled action | Petroleum | Mineral |
+| Connecting / secondary | `#9DC9DA` | `#285B72` |
+| Connected / passed | Luminous jade | Deep jade |
+| Caution | `#F5C477` | `#805100` |
+| Error / blocked | `#FF9387` | `#A4312A` |
 
-**Dashboard and tray accent (ADR-0069, refines ADR-0066).** `web/ui` (and so the tray flyout `/tray`) uses the same gold and the same roles on both themes in `web/ui/src/theme/tokens.css`: `--signal` (gold on Ink, Ink on Bone), `--signal-fill` (gold, Ink text `--on-signal`), `--signal-mark` (decorative gold) and `--signal-edge`, the 1px edge and the mark of a filled control (switch on, checked check box or radio): gold on Ink, Ink on Bone, because there the fill alone is the state and gold on Bone is 1.57:1. Light-theme focus is a 2px Ink ring; text hovers keep `--signal` and add a gold underline. The dark theme is unchanged.
+Brand jade `#009F82` is decorative: 3.34:1 on white is not enough for normal text.
+Luminous jade on petroleum is 8.57:1; deep jade on mineral is 6.01:1.
+The download band uses petroleum text and controls on luminous jade. Every state has
+a word or icon: a jade primary action is not evidence that a VPN is connected.
+`pnpm run check:palette` checks normal text, filled actions, focus, interactive outlines
+and text on composited soft states. Decorative separators need not look like controls.
 
-### Primary
-- **Signal Gold in the dashboard** (`signal`, `signal-fill`; light `signal-light` Ink, `signal-fill-light` gold): the single brand accent of the dashboard and tray flyout (ADR-0069). Gold fills with Ink text for primary actions; accent text, links and focus are gold on Ink and Ink on Bone. Hover brightens to `signal-hi`.
-- **Landing Gold** (`landing-gold`): the single brand accent of the landing (ADR-0066). Primary buttons (gold fill, Ink text) on every surface, the active tmux window and tabs, the ASCII banner, the `$` prompt on Ink, the "se adjunta" provider group and "auto" OS chips (gold border and wash, Ink text on Bone). On Bone, accent text is Ink with a gold mark.
-
-### Secondary
-- **Instrument Steel** (`steel`; light `steel-light`): secondary information and the "conecta directo" provider group; also the "connecting" state. Never used for primary actions.
-
-### Tertiary (states)
-- **Live Green** (`live`; light `live-light`): a tunnel that is up and healthy, or a check that passed. Nothing else.
-- **Caution Orange** (`caution`; light `caution-light`): a tunnel that is up but not answering ("Sin respuesta", WireGuard liveness, ADR-0030) or any degraded state.
-- **Fault Red** (`danger`; light `danger-light`): error, dropped, blocked.
-
-### Neutral
-- **Tower Night** (`bg`, `surface`, `surface-2`, `surface-3`): page, terminal body, title bars and raised rows, stepped by tonal lightness.
-- **Bone Paper** (`bg-light`, `surface-light`, `surface-2-light`): the landing's base tone and the dashboard's light theme, matched to the ink-on-paper line art of the logo.
-- **Hairlines** (`border`, `border-2` and light pairs): 1px dividers and outlines; `border-2` for interactive outlines.
-- **Ink** (`text`, `text-muted`, `text-dim` and light pairs): primary, secondary and tertiary text. `text-dim` keeps ≥ 4.5:1 on every surface.
-
-### Named Rules
-**The One Accent Rule.** The accent (gold, on the landing, the dashboard and the tray) is the only brand color. If something is the accent color, it is the brand or the action; it is never a state. Gold is a dose, not a background: on the landing only one short band is gold (ADR-0070).
-
-**The Contour Edge Rule.** A tone band never ends on a ruler line by default: it ends on a contour line from the mark (ADR-0070), never the same shape twice in a row, with an occasional straight edge as a rest. Edges are decoration: no meaning, no motion.
-
-**The Green Means Up Rule.** Green means up or OK: a connected or healthy tunnel, a passed check (`✔` in terminal output), the attach demo's "Conectado". Groups, categories, "auto" support and decoration never use green.
-
-**The Four States Rule.** Connected = green, connecting = steel, no response = caution orange, error = red. Each state also carries a word or icon; color is never the only signal.
+**Contour edges:** retained static band boundaries, with occasional straight rests.
+**One primary:** one filled action per row or step; disconnect and cancel remain neutral.
 
 ## Typography
 
@@ -217,14 +219,14 @@ One warm accent against warm Bone neutrals and cool Ink neutrals; color carries 
 
 ## Layout
 
-Single column, max width 1160px, fluid gutter `clamp(16px, 3vw, 24px)`, section rhythm `clamp(48px, 2.5vw + 32px, 88px)`; sections alternate Bone and Ink bands with no hairline between them (the tone change divides; ADR-0060). Bands end on contour-line edges (ADR-0070, `.edge` in `landing/src/index.css`): a CSS mask cuts the band along one line of a topographic map (swell, dune, drift, ring; mirrored where it helps), a different shape at each boundary, depth `clamp(28px, 4.5vw, 72px)`, and some boundaries stay straight on purpose as rests. Static, no motion. On laptops (1366×768, 1440×900, 1920×1080) each key section fits one screen under the header and above the tmux bar: the hero terminal (two columns from 1024px; a fixed-height scrollback with the prompt pinned below it, so commands never grow the window, ADR-0066), the attach demo, the routing map (heading beside the board from 1200px) and the download section (heading beside the recommended file from 1080px); phones keep the natural flow. Spacing follows a 4px base scale (4 → 64). A fixed 66px header and a fixed 32px tmux bar frame the scroll; anchored sections offset for both. Main breakpoints: 1080, 960, 720, 640, 520 and 420px. Grids collapse 4 → 3 → 2 → 1; the routing patch panel stacks under 768px (destinations, a text-free panel strip, exits) so text never scales below the floor. Interactive targets are 44px (24px minimum for dense inline controls).
+Single column, max width 1160px, fluid gutter `clamp(16px, 3vw, 24px)` and a 4px spacing scale. Mineral and petroleum bands retain static contour edges (ADR-0070), with straight boundaries as rests. The terminal keeps a fixed-height scrollback; illustrations and downloads take their natural height. A 66px header and 32px desktop tmux bar frame scrolling, with offsets for section anchors. Grids collapse progressively; the routing patch panel stacks under 768px. Targets are 44px (24px minimum for dense inline controls).
 
 ## Elevation & Depth
 
 Depth is tonal, not shadowed: `bg` → `surface` → `surface-2` → `surface-3` and 1px hairlines separate layers. Shadows appear in exactly two places — the terminal window, which floats above the page, and the primary button's accent glow on hover. The ambient contour field and two soft radial washes (accent top-right, steel bottom-left) give the page atmosphere without lifting any element.
 
 ### Shadow Vocabulary
-- **Terminal float** (`box-shadow: 0 0 0 1px rgba(255,176,32,0.05), 0 30px 70px rgba(0,0,0,0.45)`; light `0 18px 44px rgba(60,50,25,0.12)`): the hero terminal window only.
+- **Terminal float:** the hero terminal only; a faint jade edge and soft petroleum shadow.
 - **Signal glow** (`box-shadow: 0 10px 28px -6px var(--signal-glow)`): primary button hover only.
 
 ### Named Rules
@@ -232,34 +234,34 @@ Depth is tonal, not shadowed: `bg` → `surface` → `surface-2` → `surface-3`
 
 ## Shapes
 
-Mostly squared and technical: 6px corners on buttons, cards and code blocks; 12px on the terminal window and large panels; 11px on the 44px provider monogram tiles; 3px on tmux windows; full pills only for OS chips and status chips. Borders are 1px hairlines; focus is a 2px outline in `--signal` (gold on Ink, Ink on Bone and on the gold band) offset 3px. Circles belong to the brand: contour rings, status dots, the macOS-style window dots, and the tiny contour-ring glyph (11px) that opens every section label.
+Mostly squared and technical: 6px controls, 12px panels, 11px provider tiles, 3px tmux windows and pill-shaped chips. Borders are 1px; focus is a 2px `--signal` outline offset 3px (luminous jade on petroleum, deep jade on mineral, petroleum on the jade band). Circles belong to the network arc, contours and instrument indicators.
 
 ## Components
 
 ### Buttons
 - **Shape:** gently squared (6px).
-- **Primary:** solid accent (gold on the landing on every tone, inverted to Ink with gold text on the gold band), ink text, IBM Plex Mono 600 uppercase, 12px × 22px, 44px tall, download icon on the left.
-- **Hover / Focus:** the fill brightens (`landing-gold-hi`; `signal-hi` in the dashboard), lifts 1px, soft accent glow; press scales to 0.98; 2px focus ring in `--signal` (gold on Ink, Ink on Bone and on the gold band).
+- **Primary:** `--signal-fill` with `--on-signal` text, IBM Plex Mono 600 uppercase, 12px × 22px and 44px tall. The jade band inverts to petroleum fill and jade text.
+- **Hover / Focus:** `--signal-hi`, 1px lift, soft glow; press scales to 0.98; 2px `--signal` focus outline.
 - **Secondary:** transparent with a `border-2` hairline and text color; on hover the border, text and a 12% accent wash turn to the accent (`--signal`). One primary per section.
 
 ### Panel controls (dashboard `web/ui`, ADR-0067, ADR-0068)
 - **Behaviour from React Aria Components** (Adobe, Apache-2.0): Select, MultiSelect (search + ListBox + chips), DateRangePicker (RangeCalendar), Tooltip; the look below is ours.
-- **Button ladder:** filled gold = the one primary per row, card or step (Conectar, Guardar, Aplicar); tonal = secondary emphasis (Conectar todas); outlined = neutral (Desconectar, Cancelar, Probar); text = lowest (Volver, Agregar otro, Borrar fechas; "Volver" in muted text at the footer's start). Desconectar and Cancelar are never gold. Small buttons are 36px; icon buttons beside them are 36px too (44px in phone cards).
-- **Row actions (VPN and group rows):** icon-only 36px squares, all the same size, each with a tooltip and an accessible name that carries the row ("Conectar trabajo"); the same icons as "Conectar todas" (plug) / "Desconectar todas" (power), Reconectar = refresh, add rule = plus. Only the state's own action carries weight: Conectar filled gold when it is down, Desconectar with an ink outline on `surface-2` when it is up (never gold; danger red on hover, since it ends the connection); the rest are outlined. Fixed slots, so the main square never moves: [Cancelar while connecting | Reconectar while connected | empty] [main] [＋] (ADR-0078). Tabs slide one selection mark to the chosen tab; status pills blend colours without a leading dot. A group partly up shows both, "Conectar las que faltan" (filled) and "Desconectar todas" (outlined), and its count says how many are up. An action in progress shows a spinner inside the same square until the live state ends it; the other squares stay in place, inert. A row never wraps its actions (44px squares in phone cards).
-- **Tooltip:** Ink-on-light inverse bubble (`text` on `bg`), 12px, ≤ 280px, 6px from the trigger; flips and shifts to stay 8px inside the viewport; shows after 350ms on hover, at once on keyboard focus.
-- **Floating layers** (listbox, multi-select, calendar): `surface` with a `border-2` hairline, 6px corners and the one floating shadow the panel allows besides dialog and toast (`0 12px 32px rgba(0,0,0,.28)`); they open and close at once (no animation); 40px rows; the focused row gets the hover background, the chosen one a check plus a subtle gold wash (`state-select`); never a side bar.
-- **Select / MultiSelect / DateRangePicker:** the input's box (`bg`, `border-2`, 44px) with a chevron or calendar glyph; open = accent border (`--signal`). The multi-select lists what is chosen as chips under the field (× on each, "Quitar todos"); nothing chosen reads "Todos los …". The date range is one control with presets (Hoy, Últimos 7 días, Últimos 30 días, Personalizado) and a month grid (Monday first in Spanish); range ends solid gold (Ink text), days between `signal-soft`, painted live up to the pointer before the second click.
-- **Check boxes, radios and switches:** the kit's 18px box; when on, gold fill with an edge and mark in `--signal-edge` (Ink on Bone, ADR-0069); 2px `--signal` focus ring.
+- **Button ladder:** filled jade = one primary per row or step (Conectar, Guardar, Aplicar); tonal = secondary emphasis; outlined = neutral (Desconectar, Cancelar, Probar); text = lowest. Disconnect and cancel are never filled primary actions. Small buttons and icon actions are 36px (44px in phone cards).
+- **Row actions (VPN and group rows):** icon-only 36px squares, all the same size, each with a tooltip and an accessible name that carries the row ("Conectar trabajo"); the same icons as "Conectar todas" (plug) / "Desconectar todas" (power), Reconectar = refresh, add rule = plus. Only the state's own action carries weight: Conectar filled jade when it is down, Desconectar with an ink outline on `surface-2` when it is up (never jade; danger red on hover, since it ends the connection); the rest are outlined. Fixed slots, so the main square never moves: [Cancelar while connecting | Reconectar while connected | empty] [main] [＋] (ADR-0078). Tabs slide one selection mark to the chosen tab; status pills blend colours without a leading dot. A group partly up shows both, "Conectar las que faltan" (filled) and "Desconectar todas" (outlined), and its count says how many are up. An action in progress shows a spinner inside the same square until the live state ends it; the other squares stay in place, inert. A row never wraps its actions (44px squares in phone cards).
+- **Tooltip:** Petroleum-on-light inverse bubble (`text` on `bg`), 12px, ≤ 280px, 6px from the trigger; flips and shifts to stay 8px inside the viewport; shows after 350ms on hover, at once on keyboard focus.
+- **Floating layers** (listbox, multi-select, calendar): `surface` with a `border-2` hairline, 6px corners and the one floating shadow the panel allows besides dialog and toast (`0 12px 32px rgba(0,0,0,.28)`); they open and close at once (no animation); 40px rows; the focused row gets the hover background, the chosen one a check plus a subtle jade wash (`state-select`); never a side bar.
+- **Select / MultiSelect / DateRangePicker:** the input's box (`bg`, `border-2`, 44px) with a chevron or calendar glyph; open = accent border (`--signal`). The multi-select lists what is chosen as chips under the field (× on each, "Quitar todos"); nothing chosen reads "Todos los …". The date range is one control with presets (Hoy, Últimos 7 días, Últimos 30 días, Personalizado) and a month grid (Monday first in Spanish); range ends use signal-fill with on-signal text, days between `signal-soft`, painted live up to the pointer before the second click.
+- **Check boxes, radios and switches:** 18px kit controls; on = jade fill, `--signal-edge` outline and `--on-signal` mark; 2px `--signal` focus ring.
 - **Tables:** become one card per row by the width of their own container (DataList 680px; Inicio 980px; Actividad 900px). Chips in a detail panel read left to right and are sized to their text.
 - **Inicio layout:** "Tus VPN" full width, then two independent columns (Protección + Avisos, Grupos + Tu salida a internet) so a short card never leaves a hole; one column when the page is under 760px. DOM order = reading order.
-- **Header and side menu:** the header holds the brand, status, Buscar, "＋ Agregar" (the only weighted action) and Guía; language and theme live in Ajustes. The brand is the landing's (`.nav-logo`): 48 px line-art mark, letter-spaced "K O N G T R O L" and a steel BETA tag; phones under 600px show mark + BETA only. It never looks like a link: on Inicio it scrolls to the top (instantly under reduced motion), elsewhere it goes to Inicio. Search opens with Ctrl/Cmd+K (ADR-0119). The header is sticky and shows its bottom hairline only once the page has scrolled. The version sits at the foot of the side menu and in the phone "Más" sheet. The side menu collapses to a 64px icon rail, remembered on this device and collapsed by default under 1100px.
+- **Header and side menu:** the header holds the brand, status, Buscar, "＋ Agregar" (the only weighted action) and Guía; language and theme live in Ajustes. The brand is the landing's (`.nav-logo`): 48 px primary mark, letter-spaced "K O N G T R O L" and a steel BETA tag; phones under 600px show mark + BETA only. It never looks like a link: on Inicio it scrolls to the top (instantly under reduced motion), elsewhere it goes to Inicio. Search opens with Ctrl/Cmd+K (ADR-0119). The header is sticky and shows its bottom hairline only once the page has scrolled. The version sits at the foot of the side menu and in the phone "Más" sheet. The side menu collapses to a 64px icon rail, remembered on this device and collapsed by default under 1100px.
 - **Links:** only links inside text are underlined (and stay so on hover). Navigation, the brand and menu items answer hover with a background (`state-hover`), never an underline.
 - **Dialogs and sheets** (kit `Dialog`): the title and close button stay fixed at the top, only the content scrolls (thin scrollbar in `border-2` on transparent, inside the content, never under the rounded corner or the close button), and the actions stay visible at the bottom (a step's own footer sticks there). While a dialog is open the page behind does not scroll (`html:has(dialog[open])`; the scrollbar gutter stays reserved so nothing shifts). Modals that list choices use the width: the Add sheet is 520px, its import step 680px and its VPN type picker 880px (`min(…, 100vw - 32px)`), with tiles in one, two or three columns by the picker's own width (container query). Phones keep the bottom sheet.
 - **Empty states:** a whole list that is empty on purpose (Actividad › Avisos) is centred: icon in a round `surface-2` tile, the title and one line of what will show up.
 - **Long live lists** (Tráfico › Recientes, Actividad › Registro de auditoría): 10 rows, then "Ver 20 más" (the audit log asks the daemon for the next older page when the loaded rows run out); live entries wait behind "N nuevas · Mostrar" instead of pushing the rows being read.
 
 ### Chips
-- **OS chips:** pill, mono 11px, hairline border; "auto" support with a gold border and wash (landing), "parcial" with a short mono qualifier. No green.
+- **OS chips:** pill, mono 11px, hairline border; support levels have words, not color alone.
 - **Status indicators:** dashboard pills use state words and color without a dot (ADR-0119); the CLI live view and tray retain their existing indicators. Color is never the only signal.
 
 ### Cards / Containers
@@ -270,20 +272,54 @@ Mostly squared and technical: 6px corners on buttons, cards and code blocks; 12p
 - **Internal Padding:** 14–24px.
 
 ### Navigation
-- **Header:** logo + letter-spaced "KONGTROL" + BETA badge; links written as CLI flags in mono (`--inicio`, `--guia`) whose dashes stay dim until hover; icon buttons for GitHub and language (the landing has no theme switch). Always Ink, over Bone and Ink sections alike. The language switch keeps the section being read (`#fragment`) and cross-fades the page change (cross-document View Transitions, header and tmux bar held in place; reduced motion: none). The download CTA hides while the hero CTA or the download section is on screen; the whole header slides away while the footer is on screen and returns on leaving it.
-- **tmux bar:** fixed bottom bar, always Ink, `[kongtrol]` session in gold, numbered windows mapped to sections with the active one in solid gold (Ink text), right side shows kill-switch state and clock. Between 721 and 960px the right side keeps only the clock; under 720px the bar is hidden and a "Ir a" jump menu replaces it. The bar lists only the sections of the page it is on; other pages are reached from the header (`--guia`).
-- **Footer:** exactly one screen above the tmux bar on laptops, and one screen on phones from 760 px of height (mark beside the claim, links in rows, no chips; ADR-0079) (sizes clamped by `svh`, nothing cut): the large line-art mark (≥ 128 px) with the tagline, one primary "Descargar para <sistema>" (the same component as the hero and the download section) with its note and "Otras formas de instalar" link, a "Guía de instalación" link, link columns, the `kongtrol version` lines, the facts, and then the facts row and the `no place like 127.0.0.1` wink, a "Hecho con ♥ por Rubén Luna" line (gold heart, link to the GitHub profile; ADR-0081), and the giant faint gold wordmark alone at the bottom (absolute, no extra height; the content keeps above it, ADR-0066). GitHub appears once, as the `$ git clone` line (no column link).
-- **Back to top:** a round 48px Ink icon button (up arrow), fixed bottom-right above the tmux bar on every page, shown after about one screen of scrolling; accessible name and tooltip "Volver al inicio" / "Back to top", 2px focus ring; it scrolls to the top (instantly under reduced motion) and focuses `<main>`.
-- **Download section:** a short Signal band, gold with Ink text (ADR-0066), holding only the call to action (ADR-0070): heading, then not a boxed card but a terminal comment `# Tu equipo: <sistema>`, the filled button (Ink, gold text) and the file line, set off by an Ink hairline. The band ends on the `ring` contour edge, echoed by two thin gold contour lines that draw in on scroll (static with reduced motion). The featured file is the app on every system (ADR-0077): the Windows installer, the universal macOS app, and on Linux the one-line install with a link to the .deb/.rpm packages. Then, on Bone, a "¿Qué descargo?" block (three short definitions: the app, command only, the icon needs the command) and one "Otras formas de instalar" row (bare binaries labelled "Solo el comando"): every other file exactly once, grouped by system, and the install script with a tab and a copy button per shell.
+- **Header:** logo + letter-spaced "KONGTROL" + BETA badge; links written as CLI flags in mono (`--inicio`, `--guia`) whose dashes stay dim until hover; icon buttons for GitHub and language (the landing has no theme switch). Always Petroleum, over Mineral and Petroleum sections alike. The language switch keeps the section being read (`#fragment`) and cross-fades the page change (cross-document View Transitions, header and tmux bar held in place; reduced motion: none). The download CTA hides while the hero CTA or the download section is on screen; the whole header slides away while the footer is on screen and returns on leaving it.
+- **tmux bar:** fixed bottom bar, always Petroleum, `[kongtrol]` session in jade, numbered windows mapped to sections with the active one in solid jade (Petroleum text), right side shows kill-switch state and clock. Between 721 and 960px the right side keeps only the clock; under 720px the bar is hidden and a "Ir a" jump menu replaces it. The bar lists only the sections of the page it is on; other pages are reached from the header (`--guia`).
+- **Footer:** exactly one screen above the tmux bar on laptops, and one screen on phones from 760 px of height (mark beside the claim, links in rows, no chips; ADR-0079) (sizes clamped by `svh`, nothing cut): the large primary mark (≥ 128 px) with the tagline, one primary "Descargar para <sistema>" (the same component as the hero and the download section) with its note and "Otras formas de instalar" link, a "Guía de instalación" link, link columns, the `kongtrol version` lines, the facts, and then the facts row and the `no place like 127.0.0.1` wink, a "Hecho con ♥ por Rubén Luna" line (jade heart, link to the GitHub profile; ADR-0081), and the giant faint jade wordmark alone at the bottom (absolute, no extra height; the content keeps above it, ADR-0066). GitHub appears once, as the `$ git clone` line (no column link).
+- **Back to top:** a round 48px Petroleum icon button (up arrow), fixed bottom-right above the tmux bar on every page, shown after about one screen of scrolling; accessible name and tooltip "Volver al inicio" / "Back to top", 2px focus ring; it scrolls to the top (instantly under reduced motion) and focuses `<main>`.
+- **Download section:** a short Signal band, jade with Petroleum text (ADR-0066), holding only the call to action (ADR-0070): heading, then not a boxed card but a terminal comment `# Tu equipo: <sistema>`, the filled button (Petroleum, jade text) and the file line, set off by an Petroleum hairline. The band ends on the `ring` contour edge, echoed by two thin jade contour lines that draw in on scroll (static with reduced motion). The featured file is the app on every system (ADR-0077): the Windows installer, the universal macOS app, and on Linux the one-line install with a link to the .deb/.rpm packages. Then, on Mineral, a "¿Qué descargo?" block (three short definitions: the app, command only, the icon needs the command) and one "Otras formas de instalar" row (bare binaries labelled "Solo el comando"): every other file exactly once, grouped by system, and the install script with a tab and a copy button per shell.
 
 ### Logo (name and sizes)
 - **Name:** the product is just **Kongtrol** (ADR-0047). "VPN" lives only in the tagline ("Todas tus VPN bajo Kongtrol" / "All your VPNs under Kongtrol", a play on "control", ADR-0048), never in the name or the lockup.
-- **Solid silhouette up to ~64 px** (`assets/brand/source/logo-kong-solid.svg`, derived by `assets/brand/generate.go`; ADR-0051 refines the cutoff of ADR-0047): favicon (`favicon.svg`, transparent, black or white by `prefers-color-scheme`; `logo-kong-32.png` fallback), tray / menu bar, the 28 px tray flyout mark, and the landing attach demo's tray mock (28 px, with the real badge geometry: r = 15 %, gap size/16; hollow grey → live green). At these sizes the concentric lines blur into grey.
-- **Line-art original from ~128 px up** (`logo-kong.svg`, lockup `logo.svg`): landing footer mark ≥ 128 px, README, the installer's side panel. ADR-0060 adds, by owner decision, the landing header (54 px, 44 px under 960 px), the attach demo hub (108 px) and the routing patch panel's badge (40 SVG units; 28 in the phone strip). ADR-0119 adds the panel header at 48 px by owner request. Other sizes between ~64 and ~128 px are avoided. On Ink bands every mark inverts to Bone (`.logo-mark`); on Bone and on the gold band it stays black. Always give `<img>` its width and height (no layout shift).
-- **App icon: the only logo with a background** (ADR-0052). A squircle plate in Ink (`text-light` `#1b1813`) with the solid mark in Bone Paper (`bg-light` `#f1ede4`), generated by `assets/brand/generate.go` (`source/app-icon.svg`, `assets/logo.ico`, `app-icon-*.png`): Windows binaries and installer, macOS `.icns`, Linux menus, the landing's touch icon. On macOS the plate keeps Apple's grid margin (824 of 1024 px); on Windows and Linux it fills 44 of 48 px. Up to 24 px (title bar, context menu, a 100 % taskbar) the `.ico` shows the plain solid mark in mid-tone `#857c6b`, which keeps 3:1 on light and dark taskbars. Every other logo stays background-free. The installer's side panel (`assets/brand/installer/`) is the lockup in Bone on Ink with no words; the tagline is installer text, so it follows the installer's language.
+- **One face at every size:** `source/logo-head.png` is the supplied 307 × 260 source. `logo-kong.png` pads it to a transparent square and recolors it without tracing; `logo-kong-on-dark.png` adds only a restrained perimeter. Never invert the whole face or substitute another illustration's face.
+- **Compact identity:** the favicon and `tray-<px>.png` are transparent color derivatives of the same primary PNG (ADR-0140), not thresholded silhouettes. No theme tint or macOS template conversion. The status badge has a transparent gap, radius 12% (minimum 2px), and never erases the light face; state words remain.
+- **Sizes:** headers retain 54/44px on the landing and 48px in the dashboard; the flyout uses 28px. Footer and README reuse the same PNG. Always set image width and height. Larger platform PNGs are resamples, not additional source detail.
+- **App icon:** the only backed logo, full-color Kong on petroleum. Platform plate margins remain: macOS 824/1024, Windows/Linux 44/48, full-bleed touch icon. ICO frames ≤24px use the plateless primary color logo; larger frames use the plate.
+- **Installer wizard:** use the guardian illustration, not the primary head, in both the large petroleum side panels (with the wordmark) and transparent small header images. Preserve its aspect ratio at every DPI; application/tray icons still use the primary head.
+- **Formats:** PNG for the full-color web mark and favicon; real SVG geometry for the wordmark and social lettering; generated ICO/PNG for operating systems and installers; JPEG for Open Graph compatibility. A PNG wrapped in SVG is not a vector. Supplied illustrations use responsive AVIF/WebP at quality 90 with PNG fallback. Do not upscale the 335px guardian; do not duplicate brand files in clients.
+
+<!-- feature:brand_identity -->
+### Social cards
+
+Use the existing network banner, not another face or a floating enlarged logo.
+The 1200 × 630 crop keeps the Kong and network visible above a petroleum fade;
+large Space Grotesk copy carries the promise, with Inter for the feature and platform
+lines. The banner, logo and mascot drawings are unchanged. ES/EN JPEGs have matching
+localized Open Graph/Twitter metadata and alternatives. `source/social-es.svg` and
+`source/social-en.svg` retain the wording in `aria-label` and use outlines from the
+shared fonts; the Go generator composites those paths, without system-font dependencies.
+The headline is one sentence across two lines: "Todas tus VPN bajo tu Kongtrol." /
+"All your VPNs under your Kongtrol.", with one final period, not a period or capitalized restart between lines.
+Illustration recoloring uses continuous OKLCH hue grading, retaining perceived lightness
+and reducing chroma only when needed for sRGB. Do not flatten the aura into a single-channel
+green wash. The OG fade starts below the principal connections (ADR-0139).
+The exported network banner is a full-bleed rectangle: no white matte, pale rim or
+baked-in rounded corners. Crop inside the original frame without cutting the hair or
+nodes; apply `border-radius` only in the consuming layout when needed. Do not upscale
+the PNG merely to claim more definition.
+
+<!-- feature:brand_motion -->
+### Expressive brand motion
+
+The guardian breathes as one unit; node pulses stay attached to its connection paths.
+The download illustration layers a lazy Three.js network, falling fictional numbers,
+TEST-NET IPs and `.example` domains, with desktop pointer parallax and node dragging.
+GSAP drives illustration motion; Lenis enhances fine-pointer desktop wheel scrolling only.
+Animations pause offscreen and in hidden tabs. A visible pause control releases WebGL
+resources; reduced motion and save-data keep the static artwork. Rendering is capped
+at 30fps and pixel ratio 1.5. These are illustrations, never actual visitor connections.
 
 ### Terminal Window (signature)
-macOS-style title bar with three dots and a centered mono title (`kongtrol — terminal`), always Ink (also on Bone sections), body in `surface`, 14px mono text at full opacity (every line ≥ 4.5:1), a blinking idle caret at the prompt, 12px corners, the only floating element. Content boots on a CSS timeline already present in the prerendered HTML (no layout shift); visitors can type `help`.
+macOS-style title bar with three dots and a centered mono title (`kongtrol — terminal`), always Petroleum (also on Mineral sections), body in `surface`, 14px mono text at full opacity (every line ≥ 4.5:1), a blinking idle caret at the prompt, 12px corners, the only floating element. Content boots on a CSS timeline already present in the prerendered HTML (no layout shift); visitors can type `help`.
 
 ### Provider Monogram (signature)
 44×44 tile, 11px corners, two letters in Space Grotesk, subtle gradient and a 5px corner dot in the group color. Our own marks only — never a third-party logo or brand color (ADR-0023).
@@ -291,17 +327,17 @@ macOS-style title bar with three dots and a centered mono title (`kongtrol — t
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the accent (gold on the landing) as the only brand color and use it for the one primary action per section.
-- **Do** use green only for "connected" or a passed check, caution orange for "no response", red for errors, steel for "connecting", always with a word or icon.
+- **Do** use the shared petroleum/jade roles and one primary action per section.
+- **Do** show connected, connecting, caution and error with words or icons as well as their semantic colors.
 - **Do** write anything machine-like in IBM Plex Mono and anything for people in Inter.
-- **Do** keep motion for demos that explain (routing, attach, boot) and animate only transform/opacity, on screen, respecting reduced motion. The only UI motion is state feedback the visitor triggers: disclosures open/close by height (`::details-content`), tab panels and copy confirmations fade in, never on load.
+- **Do** keep motion for explanatory demos and brand illustrations, only on screen and respecting reduced motion. DOM animation uses transform/opacity; the confined Three.js scene also updates its geometry. The only UI motion is state feedback the visitor triggers: disclosures open/close by height (`::details-content`), tab panels and copy confirmations fade in, never on load.
 - **Do** use the shared motion tokens in the panel (`web/ui/src/theme/tokens.css`): arrivals (page change, dialog and sheet open, toast, a newly added row) rise `--rise` over `--dur-med` with `--ease-enter`; exits (dialog and sheet close, toast) fade over the shorter `--dur-exit` with `--ease-exit`; switches answer a press with a slightly larger thumb. Nothing animates on first load or on live data ticks.
 - **Do** keep the terminal frame (window chrome, ASCII banner, CLI-flag nav, tmux bar) when adding sections.
 
 ### Don't:
-- **Don't** use green for groups, categories, support levels or decoration.
-- **Don't** use the accent to signal a state; it collides with the brand and the primary button.
-- **Don't** set gold text on Bone (1.57:1): use Ink text with a gold mark (ADR-0066).
+- **Don't** imply a live connection from a jade action or decoration.
+- **Don't** replace the primary Kong with another face or a flat jade inversion.
+- **Don't** set brand jade `#009F82` as normal text on white: use deep jade.
 - **Don't** add glow, float or breathing effects to buttons and cards; expression belongs to the demos.
 - **Don't** render text below 11px or targets below 24px.
 - **Don't** use third-party VPN logos or brand colors.

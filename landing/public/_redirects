@@ -1,4 +1,4 @@
-# Cloudflare static-assets redirects (Workers) — version 1.1.0 · 2026-11-19
+# Cloudflare static-assets redirects (Workers) — version 1.2.0 · 2026-12-02
 # Format: https://developers.cloudflare.com/workers/static-assets/redirects/
 # (one rule per line: source destination [code]; absolute destinations allowed).
 #
@@ -9,3 +9,4 @@
 # scripts (--uninstall / -Uninstall), so it needs no rule of its own.
 /install.sh   https://github.com/DerotLuna/vpn-kongtrol/releases/latest/download/install.sh   302
 /install.ps1  https://github.com/DerotLuna/vpn-kongtrol/releases/latest/download/install.ps1  302
+/favicon.svg /logo-kong-32.png 301

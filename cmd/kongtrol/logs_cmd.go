@@ -168,7 +168,7 @@ func renderLevelBadge(level string) string {
 	case "WARN":
 		return styleWarn.Render(fmt.Sprintf("%s %-8s", sym("⚠", "!"), level))
 	case "SECURITY":
-		return styleGold.Render(fmt.Sprintf("%s %-8s", "●", level))
+		return styleAccent.Render(fmt.Sprintf("%s %-8s", "●", level))
 	case "OK":
 		return styleOK.Render(fmt.Sprintf("%s %-8s", sym("✓", "ok"), level))
 	default:

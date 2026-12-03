@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Version 1.35 · 2026-11-25
+Version 1.39 · 2026-12-02
 
 Guidance for coding agents (any vendor) working in this repository. `CLAUDE.md` only imports this file.
 
@@ -251,14 +251,41 @@ do trigger the Go pipeline. Even when a resource is free or unlimited (CI minute
 tokens, network calls, polling, binary size), use it with judgment — optimal, never at the cost
 of quality, correctness or coverage: cut waste, not checks.
 
-**Brand and icon standard (owner-approved, ADR-0047/0051/0052).** Every logo, icon and image
-follows DESIGN.md "Logo (name and sizes)": all bitmaps generated from the SVG masters by
-`assets/brand/generate.go` (never hand-made, never a PNG logo on a filled disc); solid mark up to
-~64 px (favicon, tray, panel marks), line art from ~128 px, with the owner-approved header
-exceptions in DESIGN.md (including the panel's 48 px mark, ADR-0119); the app icon (Ink
-squircle plate + Bone solid mark, plain mid-tone mark ≤ 24 px) is the only logo with a background;
-web logos are transparent and follow the theme. A new surface (store listing, social card, PWA,
-docs) reuses these assets; any deviation is proposed first and gets an ADR.
+<!-- feature:brand_identity -->
+**Brand and icon standard (owner-approved, ADR-0134/0135/0138/0140).** Petroleum + jade roles live in
+`assets/brand/palette.css`, shared by landing/dashboard/flyout and mirrored by CLI/wizard.
+`source/logo-head.png` is the current full-color source (307 × 260): preserve its face,
+arc and three nodes without tracing. The owner rejected both vector reconstructions.
+Web marks remain transparent PNG; dark adds a restrained perimeter, never a flat jade
+inversion. Only the wordmark and social lettering are vector geometry. Do not claim
+that a PNG inside SVG is vector or that resampling recovers source detail.
+`assets/brand/generate.go` generates logo/tray PNG, app ICO/PNG, installer artwork and
+localized social JPEGs. Social cards use the existing network banner with large readable
+copy (`source/social-es.svg`, `source/social-en.svg`), not another logo treatment.
+The OG promise uses "Kongtrol", not "control", as one sentence across two lines.
+Illustration grading preserves OKLCH lightness and smooth glows (ADR-0139);
+do not replace highlights with thresholded RGB tints.
+The exported network banner has straight, opaque corners and no white frame;
+rounding belongs to the consuming CSS, not the artwork.
+Only the app icon has a plate.
+Favicons, native tray icons and plateless ICO frames use the same primary color logo,
+never a thresholded mask. macOS uses a regular image, not `SetTemplateIcon`. State badges
+keep a transparent gap and stay off the light face; never recolor the logo to indicate state.
+Installer wizard side/header artwork uses the guardian at its original aspect ratio;
+application and tray icons keep the primary head.
+Supplied illustrations remain raster; Astro serves AVIF/WebP/PNG, without upscaling the
+335px guardian. See DESIGN.md for platform geometry, sizes and semantic contrast.
+A new surface reuses these assets; deviations need approval and an ADR.
+
+<!-- feature:landing_astro -->
+**Landing architecture (ADR-0136/0137).** Astro generates the ten static ES/EN pages;
+React islands hydrate only interactive regions. Legal bodies and guide command tables
+stay static. Cloudflare Workers remains assets-only. `scripts/finalize.mjs` preserves
+`/en/` and hashes emitted inline scripts into built `_headers`; no script unsafe-inline.
+Use Node 24+, `pnpm run build`, then SEO, strict i18n, palette and Playwright checks
+(`pnpm run check` combines them). GSAP/Three.js are lazy illustration enhancements;
+Lenis is desktop-only. Pause, live reduced motion, save-data, hidden-tab/offscreen
+suspension and GPU cleanup are mandatory. Fictional labels never represent visitor data.
 
 **Product model.** One product, GUI-first, CLI-complete. Everyone (devs included) uses the
 app: installer, tray, dashboard to set up and connect. The CLI has full parity for
@@ -327,8 +354,8 @@ ProfileService.Disconnect(name)
 | `internal/monitor` | `Collector` (metrics snapshot), `Watchdog` (bounded auto-reconnect, ADR-0098), `DNSManager` (reference-counted DNS guard), `RecentConnections` (memory-only recent destinations, ADR-0054) |
 | `internal/api` | Embedded HTTP server + REST handlers (tunnels, routes, policies, VPN profiles, groups, security toggles, settings, scheduler rules, audit) + WebSocket live feed; imports `web` package for `//go:embed` |
 | `web/` | the dashboard `web/ui/` (see below), embedded by `web/ui_embed.go` and served at `/` |
-| `assets/` | `assets/brand/` is the single source of logos (regenerate with `go run -tags brandgen assets/brand/generate.go`); `assets/embed.go`; tray / menu bar icons come from `brand/tray-<px>.png` (transparent masks that `generate.go` rasterizes from `source/logo-kong-solid.svg`, the solid glyph it derives from `source/logo-kong.svg`, ADR-0044), tinted and badged at run time by `TrayMark`/`TrayICO`/`TrayPNG` in `assets/icon.go` and `assets/state_icons.go` (dot size and gap: `BadgeGeometry`); the app icon (ADR-0052, the only logo with a background: Ink plate, solid mark in Bone) is generated too — `assets/logo.ico` (embedded in `kongtrol.exe` and `kongtrol-tray.exe` by `akavel/rsrc` into gitignored `rsrc_windows_<arch>.syso` in `make build` / `build-tray-native`, `release.yml`, `.goreleaser.yaml`; also `SetupIconFile`), `brand/app-icon-1024.png` (macOS `.icns`), `app-icon-512/256.png` (Linux), `app-icon-180.png` (landing touch icon) and the installer images `brand/installer/` |
-| `landing/` | Public site (Vite + React + TS, multi-page, ES at `/…`, EN at `/en/…`), deployed by Cloudflare Workers Builds as static assets (`landing/wrangler.jsonc`, ADR-0022) |
+| `assets/` | Shared petroleum/jade palette and supplied primary PNG; generated transparent color tray icons and favicon, platform icons (`assets/logo.ico`, `brand/app-icon-*.png`), installer PNGs and localized social JPEGs. Regenerate with `go run -tags brandgen assets/brand/generate.go` (ADR-0138/0139/0140). Native badges use `TrayMark`/`TrayICO`/`TrayPNG`; Windows resources still use `akavel/rsrc`, macOS uses `.icns`. |
+| `landing/` | Astro static ES/EN pages with selective React islands and lazy brand motion, deployed by Cloudflare Workers Builds as static assets (`landing/wrangler.jsonc`, ADR-0022/0136/0137). |
 | `cmd/kongtrol` | cobra CLI: `main.go` (commands + wiring) + `wizard.go` (`kongtrol init`) |
 | `cmd/kongtrol-tray` | systray app; client of the shared daemon (spawns `kongtrol daemon` via `internal/daemonctl` if absent). Two exit items: "Salir y desconectar todo" (shutdown daemon + close tray) and "Cerrar ícono (las VPN siguen)" (close tray only). Left click on Windows opens the flyout (`flyout*.go`, `web/ui` `/tray`, ADR-0036); right click and other OSes keep the native menu. Native menu (ADR-0037): header → actions → version → exits; VPN lines are always "name · <state word>" (`tray_state.go`, never a raw status), connected ones checked and first, a DESIGN.md state dot per line; icon badge = aggregate state; per-OS icon code in `trayicon_<os>.go` |
 
@@ -395,7 +422,7 @@ Architecture (ADR-0038); `docs/dashboard-parity.md` is the closed record of the 
   "Guardar y reconectar" (`PUT ?reconnect=true`). The sheet reads "Sitio, IP o programa" like
   `policy.ClassifyTargets` (shared table `internal/policy/testdata/classify_targets.json`).
 - UI kit in `src/components/ui` (review at `/_kit`, dev builds only); shell in
-  `src/components/layout`. Brand images are SVG/CSS only, theme-adaptive.
+  `src/components/layout`. Full-color marks use the shared PNG, with a restrained dark-theme perimeter; the favicon uses its 32px color derivative.
 - No native `<select>`, `<datalist>` or date input: the kit's `Select`, `MultiSelect`
   (search + chips), `DateRangePicker` and `Tooltip` (every IconButton), built on React Aria
   Components (ADR-0068: behaviour and a11y from the library, look in `theme/kit-controls.css`;
@@ -412,7 +439,7 @@ Architecture (ADR-0038); `docs/dashboard-parity.md` is the closed record of the 
   same in any page or sheet. Long live lists show 10 rows + "Ver 20 más" and hold new entries
   behind "N nuevas · Mostrar" (Recientes `recentView.ts`, audit log `activity/auditView.ts`,
   which asks `GET /api/v1/audit?before=` when the loaded rows run out). Header (DESIGN.md):
-  the landing's brand (48 px line-art mark, ADR-0119), never styled as a link; version at the foot of the side menu.
+  the landing's brand (48 px primary mark, ADR-0119/0135), never styled as a link; version at the foot of the side menu.
 - Header search (ADR-0119): Ctrl/Cmd+K opens a local React Aria palette of sections, add actions,
   profiles, rules and groups; Esc closes it. Dashboard status pills have words and color, no dot.
 - Inicio and the tray flyout show known provider/type per VPN profile and search long lists locally.

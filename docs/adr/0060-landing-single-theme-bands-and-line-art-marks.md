@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-11-19
 
-Status: Accepted; refined by [ADR-0070](0070-landing-instrument-terminal-style-contour-edges-and-short-gold-band.md) (contour-line band edges, short gold band) · Date: 2026-11-19 · Decision-makers: project maintainer (owner)
+Status: Partially superseded by ADR-0135/0137 (palette/artwork; single theme and static band edges retained) · Date: 2026-11-19 · Decision-makers: project maintainer (owner)
 
 ## Context and Problem Statement
 

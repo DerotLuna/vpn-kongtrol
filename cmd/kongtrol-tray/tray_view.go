@@ -71,7 +71,6 @@ type trayMenu struct {
 	grpSlots     []*slotItem // one per group, in name order
 	verText      string
 	badge        assets.TrayBadge
-	theme        string
 	iconSet      bool
 	daemon       daemonState
 }
@@ -102,18 +101,17 @@ func stateIcon(k stateKind) []byte {
 	return b
 }
 
-// setTrayBadge updates the tray icon when the badge or the taskbar theme
-// changed (never on every poll: Windows writes a temp .ico per SetIcon).
+// setTrayBadge updates only when state changes, not on every poll:
+// Windows writes a temp .ico per SetIcon.
 func (m *trayMenu) setTrayBadge(b assets.TrayBadge) {
-	theme := trayIconTheme()
-	if m.iconSet && m.badge == b && m.theme == theme {
+	if m.iconSet && m.badge == b {
 		return
 	}
-	if err := applyTrayIcon(b, theme); err != nil {
+	if err := applyTrayIcon(b); err != nil {
 		log.Printf("kongtrol-tray: tray icon: %v", err)
 		return
 	}
-	m.badge, m.theme, m.iconSet = b, theme, true
+	m.badge, m.iconSet = b, true
 }
 
 // renderTunnels refreshes each fixed profile slot.

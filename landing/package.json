@@ -5,17 +5,22 @@
   "packageManager": "pnpm@10.34.9",
   "type": "module",
   "scripts": {
-    "dev": "pnpm run brand && vite",
-    "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit",
-    "build": "pnpm run brand && tsc && vite build && node scripts/prerender.mjs",
-    "preview": "vite preview",
-    "check": "pnpm run lint && pnpm run build",
+    "dev": "pnpm run brand && astro dev",
+    "typecheck": "astro check",
+    "lint": "astro check",
+    "build": "pnpm run brand && astro check && astro build && node scripts/finalize.mjs",
+    "preview": "astro preview",
+    "check": "pnpm run build && pnpm run check:palette && pnpm run check:seo && pnpm run check:i18n --strict && pnpm run check:hydration",
     "brand": "node scripts/copy-brand.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "check:hydration": "node scripts/check-hydration.mjs"
+    "check:hydration": "node scripts/check-hydration.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:palette": "node scripts/check-palette.mjs"
   },
   "dependencies": {
+    "gsap": "3.15.1",
+    "lenis": "1.3.30",
+    "three": "0.187.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
@@ -23,9 +28,13 @@
     "@types/node": "25.9.12",
     "@types/react": "18.3.32",
     "@types/react-dom": "18.3.7",
-    "@vitejs/plugin-react": "4.7.0",
+    "@types/three": "0.187.0",
+    "playwright": "1.65.2",
+    "@astrojs/check": "0.9.12",
+    "@astrojs/react": "7.1.9",
+    "astro": "7.4.14",
     "jsdom": "30.1.3",
     "typescript": "5.9.3",
-    "vite": "6.4.6"
+    "vite": "8.4.0"
   }
 }

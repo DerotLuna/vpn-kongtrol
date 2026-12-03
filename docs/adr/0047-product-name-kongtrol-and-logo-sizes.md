@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-11-19
 
-Status: Accepted · Date: 2026-11-19 · Decision-makers: project maintainer (owner)
+Status: Partially superseded by ADR-0135 (artwork/size rules; product name retained) · Date: 2026-11-19 · Decision-makers: project maintainer (owner)
 
 ## Context and Problem Statement
 

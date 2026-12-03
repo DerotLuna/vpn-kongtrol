@@ -1,0 +1,116 @@
+/* Petroleum + jade. Shared by the landing, dashboard and tray flyout. */
+:root {
+  --petroleum: #0b2538;
+  --jade: #009f82;
+  --jade-light: #42d6ac;
+  --jade-deep: #006b57;
+  --mineral: #f4f7f5;
+}
+
+:root, .tone-ink, .tone-signal .code-block, .dl-rest .code-block {
+  --bg: #0b2538;
+  --surface: #103044;
+  --surface-2: #153b4f;
+  --surface-3: #1b4558;
+  --border: #285469;
+  --border-2: #6d94a4;
+  --signal: #42d6ac;
+  --signal-fill: #42d6ac;
+  --signal-hi: #79e4c3;
+  --signal-edge: #42d6ac;
+  --signal-mark: #009f82;
+  --signal-soft: rgba(66,214,172,0.12);
+  --signal-glow: rgba(66,214,172,0.32);
+  --signal-line: rgba(66,214,172,0.45);
+  --on-signal: #0b2538;
+  --steel: #9dc9da;
+  --steel-soft: rgba(157,201,218,0.12);
+  --text: #f4f7f5;
+  --text-muted: #b6cbd1;
+  --text-dim: #b2cbd3;
+  --danger: #ff9387;
+  --danger-inverse: #a4312a;
+  --danger-soft: rgba(255,147,135,0.12);
+  --live: #42d6ac;
+  --live-inverse: #006b57;
+  --live-soft: rgba(66,214,172,0.12);
+  --caution: #f5c477;
+  --caution-soft: rgba(245,196,119,0.12);
+  --ok: var(--live);
+  --logo-filter: none;
+  --contour: repeating-radial-gradient(circle at var(--cx,50%) var(--cy,50%),
+    transparent 0 15px, rgba(66,214,172,0.05) 15px 16px);
+  --contour-steel: repeating-radial-gradient(circle at 50% 50%,
+    transparent 0 15px, rgba(157,201,218,0.05) 15px 16px);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'], :root.k-palette-light {
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --surface-2: #edf3f1;
+  --surface-3: #e2ece8;
+  --border: #c7d8d4;
+  --border-2: #64877e;
+  --signal: #006b57;
+  --signal-fill: #006b57;
+  --signal-hi: #005747;
+  --signal-edge: #006b57;
+  --signal-mark: #009f82;
+  --signal-soft: rgba(0,107,87,0.08);
+  --signal-glow: rgba(0,107,87,0.25);
+  --signal-line: #006b57;
+  --on-signal: #f4f7f5;
+  --steel: #285b72;
+  --steel-soft: rgba(40,91,114,0.10);
+  --text: #0b2538;
+  --text-muted: #35535f;
+  --text-dim: #3c5b66;
+  --danger: #a4312a;
+  --danger-inverse: #ff9387;
+  --danger-soft: rgba(164,49,42,0.09);
+  --live: #006b57;
+  --live-inverse: #42d6ac;
+  --live-soft: rgba(0,107,87,0.09);
+  --caution: #805100;
+  --caution-soft: rgba(128,81,0,0.09);
+  --logo-filter: none;
+  --contour: repeating-radial-gradient(circle at var(--cx,50%) var(--cy,50%),
+    transparent 0 15px, rgba(11,37,56,0.05) 15px 16px);
+  --contour-steel: repeating-radial-gradient(circle at 50% 50%,
+    transparent 0 15px, rgba(11,37,56,0.04) 15px 16px);
+  color-scheme: light;
+}
+
+.tone-signal {
+  --bg: #42d6ac;
+  --surface: #79e4c3;
+  --surface-2: #79e4c3;
+  --surface-3: #79e4c3;
+  --border: rgba(11,37,56,0.22);
+  --border-2: #32605a;
+  --signal: #0b2538;
+  --signal-fill: #0b2538;
+  --signal-hi: #153b4f;
+  --signal-edge: #0b2538;
+  --signal-mark: #0b2538;
+  --signal-soft: rgba(11,37,56,0.08);
+  --signal-glow: rgba(11,37,56,0.35);
+  --signal-line: rgba(11,37,56,0.50);
+  --on-signal: #42d6ac;
+  --steel: #20483f;
+  --steel-soft: rgba(11,37,56,0.06);
+  --text: #0b2538;
+  --text-muted: #183c34;
+  --text-dim: #1e4439;
+  --danger: #0b2538;
+  --danger-inverse: #ff9387;
+  --live: #0b2538;
+  --live-inverse: #42d6ac;
+  --live-soft: rgba(11,37,56,0.10);
+  --caution: #0b2538;
+  --caution-soft: rgba(11,37,56,0.10);
+  --contour: repeating-radial-gradient(circle at var(--cx,50%) var(--cy,50%),
+    transparent 0 15px, rgba(11,37,56,0.06) 15px 16px);
+  color-scheme: light;
+}

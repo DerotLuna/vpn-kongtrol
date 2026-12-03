@@ -1,0 +1,95 @@
+---
+import Site from '../layouts/Site.astro'
+import { ENTRIES } from '../seo'
+import { pathFor, type PageId } from '../site'
+import type { Lang } from '../i18n'
+import HeroIsland from '../components/HeroIsland'
+import GuideIsland from '../components/GuideIsland'
+import HomeJump from '../components/HomeJump'
+import Start from '../components/sections/Start'
+import HowItWorks from '../components/sections/HowItWorks'
+import Providers from '../components/sections/Providers'
+import Features from '../components/sections/Features'
+import Security from '../components/sections/Security'
+import UnderTheHood from '../components/sections/UnderTheHood'
+import Download from '../components/sections/Download'
+import TmuxBar from '../components/ui/TmuxBar'
+import { homeWindows, guideWindows } from '../content/windows'
+import { cmdrefGroups } from '../content/cmdref'
+import LegalPage from '../components/LegalPage.astro'
+import Guardian from '../components/Guardian.astro'
+import DownloadArtwork from '../components/DownloadArtwork.astro'
+import { Steps } from '../components/sections/Guide'
+import guideES from '../content/guide.es'
+import guideEN from '../content/guide.en'
+import { OS_LABELS, type OS } from '../hooks/useOS'
+
+export function getStaticPaths() {
+  return ENTRIES.map(({ page, lang }) => ({
+    params: { path: pathFor(page, lang).replace(/^\/|\/$/g, '') || undefined },
+    props: { page, lang },
+  }))
+}
+interface Props { page: PageId; lang: Lang }
+const { page, lang } = Astro.props
+const guideHead = lang === 'es'
+  ? { title: 'Guía: instala y conecta', sub: 'Instala Kongtrol y conecta tu primera VPN en unos minutos, sin terminal. Cada paso dice qué hacer y qué vas a ver; si prefieres la terminal, también trae el comando.' }
+  : { title: 'Guide: install and connect', sub: 'Install Kongtrol and connect your first VPN in a few minutes, no terminal needed. Each step says what to do and what you will see; if you prefer the terminal, it has the command too.' }
+const staticPlatforms: OS[] = ['windows', 'macos']
+const guideContent = lang === 'es' ? guideES : guideEN
+---
+<Site page={page} lang={lang}>
+  {page === 'home' ? (
+    <>
+      <HeroIsland lang={lang} client:load />
+      <div class="home-jump-scope">
+        <HomeJump lang={lang} client:load />
+        <Start lang={lang} client:visible={{ rootMargin: '200px' }} />
+        <HowItWorks lang={lang} />
+        <Providers lang={lang} />
+        <Guardian lang={lang} />
+        <Features lang={lang} client:visible={{ rootMargin: '200px' }} />
+        <Security lang={lang} />
+        <UnderTheHood lang={lang} />
+        <div id="install" class="download-block">
+          <div class="download-artwork tone-signal"><div class="container">
+            <DownloadArtwork lang={lang} />
+          </div></div>
+          <Download lang={lang} client:visible={{ rootMargin: '200px' }} />
+        </div>
+      </div>
+    </>
+  ) : page === 'guia' ? (
+    <>
+      <header class="guide-hero"><div class="container">
+        <div class="section-label cmd-label">$ man kongtrol</div>
+        <h1 class="section-title">{guideHead.title}</h1>
+        <p class="section-sub">{guideHead.sub}</p>
+      </div></header>
+      <GuideIsland lang={lang} client:load>
+        {cmdrefGroups(lang).map(group => (
+          <div class="table-scroll"><table class="data-table">
+            <thead><tr><th>{group.title}</th><th>{lang === 'es' ? 'Qué hace' : 'What it does'}</th></tr></thead>
+            <tbody>{group.rows.map(row => <tr><td>{row.cmd}</td><td>{row.desc}</td></tr>)}</tbody>
+          </table></div>
+        ))}
+      </GuideIsland>
+      <!-- feature:landing_astro -->
+      <noscript>
+        <section class="container section" id="no-script-platforms">
+          <h2>{lang === 'es' ? 'Windows y macOS, sin JavaScript' : 'Windows and macOS, without JavaScript'}</h2>
+          {staticPlatforms.map(os => (
+            <section>
+              <h3>{OS_LABELS[os]}</h3>
+              <Steps items={guideContent(os).qs.steps} see={guideContent(os).labels.see} lang={lang} />
+            </section>
+          ))}
+        </section>
+      </noscript>
+    </>
+  ) : <LegalPage page={page} lang={lang} />}
+  {(page === 'home' || page === 'guia') && (
+    <TmuxBar slot="navigation" lang={lang} windows={page === 'home' ? homeWindows(lang) : guideWindows(lang)}
+      session={page === 'home' ? 'kongtrol' : 'kongtrol:guia'} showStatus={page === 'home'} client:load />
+  )}
+</Site>

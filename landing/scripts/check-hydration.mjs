@@ -1,207 +1,201 @@
-// Hydration check for the built landing — version 1.4.0 · 2026-11-19.
-//
-// Every entry hydrates the HTML that scripts/prerender.mjs wrote (hydrateRoot,
-// ADR-0026). React requires the first client render to match that HTML
-// exactly; a mismatch is a bug: React logs it and, for text, throws away the
-// prerendered DOM and renders again on the client
-// (https://react.dev/reference/react-dom/client/hydrateRoot).
-//
-// This runs the real entry (src/pages/<page>/main.tsx) against each built page
-// in jsdom — every page × language, for four visitors:
-//   - default:  no stored choice, light OS theme, Windows, browser in the page language
-//   - stored:   page language stored, dark OS theme, macOS
-//   - system:   dark OS theme, Linux, browser in the other language (language banner)
-// The landing has one designed theme (ADR-0060): whatever the OS theme, no
-// data-theme attribute may appear on <html>.
-//   - mobile:   iPhone (touch): boot script marks data-device=mobile, so CSS shows
-//               "send to my computer" instead of download buttons (ADR-0027, ADR-0029)
-// The inline device boot script in <head> runs first, as in a browser. The
-// check FAILS (exit 1) on any console.error/console.warn from React (the
-// development build reports every mismatch, text and attributes alike), any
-// recoverable or uncaught error, or when the prerendered nodes were replaced
-// instead of hydrated. It needs `pnpm build` first; no browser download.
-//
-// Usage: node scripts/check-hydration.mjs   (pnpm check:hydration)
+// Exercise the actual static HTML, island bundles, CSP and browser APIs.
+import { chromium } from 'playwright'
+import { createServer } from 'node:http'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { resolve, extname, relative, isAbsolute } from 'node:path'
+import assert from 'node:assert/strict'
 
-process.env.NODE_ENV = 'development' // React's dev build reports every mismatch
-
-import { readFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { JSDOM, VirtualConsole } from 'jsdom'
-import { createServer } from 'vite'
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const SETTLE_MS = 250 // hydration + passive effects + the post-hydration re-render
-
-const VISITORS = [
-  { name: 'default', ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', dark: false, store: {}, browserLang: lang => lang, os: 'windows' },
-  { name: 'stored', ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5)', dark: true, store: lang => ({ kglang: lang }), browserLang: lang => lang, os: 'darwin' },
-  { name: 'system', ua: 'Mozilla/5.0 (X11; Linux x86_64)', dark: true, store: {}, browserLang: lang => (lang === 'es' ? 'en' : 'es'), os: 'linux' },
-  { name: 'mobile', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1', dark: false, store: {}, browserLang: lang => lang, os: 'darwin', mobile: true },
-]
-
-// hero download button label once the OS is known (src/components/ui/downloadCta.tsx)
-const OS_WORD = { windows: 'Windows', darwin: 'Mac', linux: 'Linux' }
-
-// Browser APIs jsdom lacks and the landing touches during hydration/effects.
-function stubBrowser(window, visitor, lang) {
-  const browserLang = visitor.browserLang(lang)
-  const nav = window.navigator
-  Object.defineProperty(nav, 'userAgent', { get: () => visitor.ua })
-  Object.defineProperty(nav, 'maxTouchPoints', { get: () => (visitor.mobile ? 5 : 0) })
-  Object.defineProperty(nav, 'language', { get: () => browserLang })
-  Object.defineProperty(nav, 'languages', { get: () => [browserLang] })
-  window.matchMedia = query => ({
-    matches: query.includes('prefers-color-scheme: dark') ? visitor.dark : false,
-    media: query, onchange: null,
-    addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
-    dispatchEvent: () => false,
-  })
-  window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return [] } }
-  window.localStorage.clear()
-  const store = typeof visitor.store === 'function' ? visitor.store(lang) : visitor.store
-  for (const [k, v] of Object.entries(store)) window.localStorage.setItem(k, v)
-}
-
-// Point the browser globals the app and React read at the current jsdom
-// window. Getters, so each run swaps the window without reloading React.
-let current = null
-const FORCED = ['window', 'self', 'document', 'navigator', 'location', 'localStorage', 'sessionStorage', 'matchMedia', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'innerWidth', 'innerHeight', 'scrollY', 'IntersectionObserver', 'reportError']
-function installGlobals(window) {
-  const keys = new Set([...FORCED, ...Object.getOwnPropertyNames(window).filter(k => !(k in globalThis))])
-  for (const k of keys) {
-    Object.defineProperty(globalThis, k, { configurable: true, get: () => current?.[k] })
-  }
-}
-
-const problems = []
-let runProblems = []
-const record = (kind, args) => runProblems.push(`${kind}: ${args.map(a => (a instanceof Error ? a.message : String(a))).join(' ').split('\n')[0].slice(0, 300)}`)
-for (const level of ['error', 'warn']) {
-  const original = console[level].bind(console)
-  console[level] = (...args) => { record(`console.${level}`, args); if (process.env.HYDRATION_VERBOSE) original(...args) }
-}
-process.on('uncaughtException', err => record('uncaught', [err]))
-process.on('unhandledRejection', err => record('unhandled rejection', [err]))
-
-const vite = await createServer({
-  root,
-  appType: 'custom',
-  logLevel: 'warn',
-  server: { middlewareMode: true },
-  optimizeDeps: { noDiscovery: true, include: [] },
+const dist = resolve(import.meta.dirname, '..', 'dist')
+const headers = await readFile(resolve(dist, '_headers'), 'utf8')
+const csp = headers.match(/Content-Security-Policy: (.+)/)[1]
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.avif': 'image/avif', '.webp': 'image/webp',
+  '.woff2': 'font/woff2', '.xml': 'application/xml' }
+const server = createServer(async (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
+  const suffix = path.endsWith('/') ? `${path}index.html` : extname(path) ? path : `${path}.html`
+  const target = resolve(dist, ...suffix.split('/').filter(Boolean))
+  const local = relative(dist, target)
+  if (local.startsWith('..') || isAbsolute(local)) { res.writeHead(400).end(); return }
+  let file, status = 200
+  try { file = await readFile(target) } catch { file = await readFile(resolve(dist, '404.html')); status = 404 }
+  res.writeHead(status, { 'Content-Type': mime[extname(target)] ?? 'application/octet-stream',
+    'Content-Security-Policy': csp, 'X-Content-Type-Options': 'nosniff' })
+  res.end(file)
 })
-
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+const origin = `http://127.0.0.1:${server.address().port}`
+let browser
 let runs = 0
+const measurements = []
+const visuals = process.env.KONGTROL_VISUAL_DIR
+if (visuals) await mkdir(visuals, { recursive: true })
 try {
-  const seo = await vite.ssrLoadModule('/src/seo.ts')
-  const { PATHS } = await vite.ssrLoadModule('/src/site.ts')
-
-  for (const { page, lang } of seo.ENTRIES) {
-    const file = seo.entryFile(page, lang)
-    const html = await readFile(resolve(root, 'dist', file), 'utf8')
-
-    for (const visitor of VISITORS) {
-      runProblems = []
-      const virtualConsole = new VirtualConsole()
-      virtualConsole.on('jsdomError', err => {
-        // The redirect to a stored other language is not part of this check.
-        if (!/Not implemented: navigation/.test(err.message)) record('jsdom', [err])
+  browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge', headless: true } : { headless: true })
+  const entries = [
+    ['/', 'es', 'home'], ['/en/', 'en', 'home'],
+    ['/guia', 'es', 'guide'], ['/en/guide', 'en', 'guide'],
+    ['/terminos', 'es', 'legal'], ['/en/terms', 'en', 'legal'],
+    ['/privacidad', 'es', 'legal'], ['/en/privacy', 'en', 'legal'],
+    ['/seguridad', 'es', 'legal'], ['/en/security', 'en', 'legal'],
+  ]
+  const visitors = [
+    { name: 'default', ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', os: 'Windows' },
+    { name: 'stored', ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5)', os: 'Mac', dark: true, stored: true },
+    { name: 'system', ua: 'Mozilla/5.0 (X11; Linux x86_64)', os: 'Linux', dark: true, otherLang: true },
+    { name: 'mobile', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1', mobile: true },
+  ]
+  for (const [path, lang, kind] of entries) {
+    for (const visitor of visitors) {
+      const problems = []
+      const context = await browser.newContext({
+        viewport: visitor.mobile ? { width: 390, height: 844 } : { width: 1365, height: 900 },
+        userAgent: visitor.ua, hasTouch: !!visitor.mobile, isMobile: !!visitor.mobile,
+        locale: visitor.otherLang ? (lang === 'es' ? 'en-US' : 'es-ES') : `${lang}-${lang === 'es' ? 'ES' : 'US'}`,
+        colorScheme: visitor.dark ? 'dark' : 'light',
       })
-      const dom = new JSDOM(html, {
-        url: `https://kongtrol.app${PATHS[page][lang]}`,
-        runScripts: 'dangerously', // only the inline device boot script: external scripts are not loaded
-        pretendToBeVisual: true,
-        virtualConsole,
-        beforeParse: window => stubBrowser(window, visitor, lang),
+      await context.route('**/*', route => {
+        if (new URL(route.request().url()).origin !== origin) {
+          problems.push(`external request: ${route.request().url()}`)
+          return route.abort()
+        }
+        return route.continue()
       })
-      const { window } = dom
-      if (!current) installGlobals(window)
-      current = window
-      window.addEventListener('error', e => record('window error', [e.error ?? e.message]))
-
-      const container = window.document.getElementById('root')
-      const firstNode = container?.firstElementChild
-      if (!firstNode) record('setup', ['no prerendered markup in #root'])
-
-      vite.moduleGraph.invalidateAll() // fresh app modules (and module state) per run
-      const { root: reactRoot } = await vite.ssrLoadModule(`/src/pages/${page}/main.tsx`)
-      await new Promise(r => setTimeout(r, SETTLE_MS))
-
-      if (firstNode && (!firstNode.isConnected || container.firstElementChild !== firstNode)) {
-        record('hydration', ['prerendered DOM was replaced instead of hydrated'])
-      }
-      if (window.document.documentElement.hasAttribute('data-theme')) record('theme', ['data-theme set on <html>: the landing has one theme (ADR-0060)'])
-      // Windows gets the installer (links.ts WINDOWS_INSTALLER_FILE), the others their binary
-      const osFile = visitor.os === 'windows' ? 'Kongtrol-Setup-windows-' : `kongtrol-${visitor.os}-`
-      if (page === 'home' && !container.querySelector('.th-body')?.textContent.includes(osFile)) {
-        record('os', [`hero does not show the ${visitor.os} file (${osFile}…) after hydration`])
-      }
-      if (page === 'home') {
-        const board = container.querySelector('#map .switchboard')
-        const selector = visitor.mobile ? '.sb-strip' : '.sb-svg'
-        const badge = board?.querySelector(`${selector} image.pp-badge`)?.getAttribute('href')
-        if (!badge?.startsWith('/')) {
-          record('route map', ['missing logo URL'])
-        } else {
+      await context.addInitScript(({ lang, stored }) => {
+        if (stored) localStorage.setItem('kglang', lang)
+        window.__ssrNodes = new Map()
+        window.__metrics = { cls: 0, lcp: 0 }
+        new PerformanceObserver(list => list.getEntries().forEach(entry => {
+          if (!entry.hadRecentInput) window.__metrics.cls += entry.value
+        })).observe({ type: 'layout-shift', buffered: true })
+        new PerformanceObserver(list => { window.__metrics.lcp = list.getEntries().at(-1).startTime })
+          .observe({ type: 'largest-contentful-paint', buffered: true })
+        const record = () => document.querySelectorAll('astro-island[ssr]').forEach(island => {
+          const child = island.firstElementChild
+          if (child && child.tagName !== 'TEMPLATE' && !window.__ssrNodes.has(island)) window.__ssrNodes.set(island, child)
+        })
+        new MutationObserver(record).observe(document, { childList: true, subtree: true })
+      }, { lang, stored: visitor.stored })
+      const page = await context.newPage()
+      page.on('pageerror', error => problems.push(error.message))
+      page.on('console', msg => {
+        if (msg.type() === 'error' || /hydration|did not match|Minified React error/.test(msg.text())) problems.push(msg.text())
+      })
+      page.on('response', response => { if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`) })
+      try {
+        assert.equal((await page.goto(origin + path)).status(), 200)
+        await page.waitForFunction(() => document.documentElement.hasAttribute('data-ready'))
+        assert.equal(await page.locator('html').getAttribute('data-theme'), null)
+        assert.equal(await page.locator('html').getAttribute('data-device'), visitor.mobile ? 'mobile' : null)
+        if (kind === 'home' && visitor.name === 'default') {
+          await page.evaluate(() => document.fonts.ready)
+          await page.waitForTimeout(100)
+          const initial = await page.evaluate(() => ({
+            ...window.__metrics,
+            scripts: performance.getEntriesByType('resource').filter(entry => entry.initiatorType === 'script')
+              .map(entry => ({ url: entry.name, bytes: entry.encodedBodySize })),
+          }))
+          assert.equal(initial.scripts.some(entry => /\/network[.-]/.test(entry.url)), false, 'Three.js entered initial loading')
+          measurements.push({ path, ...initial })
+        }
+        if (visuals && kind === 'home' && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
+          await page.screenshot({ path: resolve(visuals, `home-${visitor.name}.png`) })
+        }
+        const islands = await page.locator('astro-island').all()
+        for (const island of islands) {
+          if (await island.isVisible()) await island.scrollIntoViewIfNeeded()
           try {
-            const logo = await readFile(resolve(root, 'dist', badge.slice(1)), 'utf8')
-            if (!logo.includes('<svg')) record('route map', ['logo URL does not point to an SVG'])
-          } catch {
-            record('route map', [`missing built logo: ${badge}`])
+            await page.waitForFunction(el => !el.hasAttribute('ssr'), await island.elementHandle(), { timeout: 10000 })
+          } catch (error) {
+            const state = await island.evaluate(el => ({
+              html: el.outerHTML.slice(0, 500), rect: el.getBoundingClientRect().toJSON(),
+              child: el.firstElementChild?.getBoundingClientRect().toJSON(), scroll: scrollY,
+            }))
+            throw new Error(`${path} [${visitor.name}] island: ${JSON.stringify(state)}; ${problems.join('; ')}; ${error.message}`)
           }
         }
-        const buttons = board?.querySelectorAll(visitor.mobile ? '.sb-chip.in' : '.sb-node.in')
-        if (board?.hasAttribute('data-played') || board?.querySelector('.sb-motion') || !buttons?.[1]) {
-          record('route map', ['the first frame must be static with clickable destinations'])
-        } else {
-          buttons[1].dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
-          await new Promise(r => setTimeout(r, 50))
-          if (!board.hasAttribute('data-played') || buttons[1].getAttribute('aria-pressed') !== 'true') {
-            record('route map', ['selecting a destination did not play its route'])
+        assert.equal(await page.evaluate(() => [...window.__ssrNodes].every(([island, node]) => !island.isConnected || island.contains(node))), true,
+          'hydration replaced server-rendered DOM')
+        if (kind === 'home') {
+          if (!visitor.mobile) assert.match(await page.locator('#hero-cta .th-ctas-desktop a.primary').innerText(), new RegExp(visitor.os))
+          else assert.equal(await page.locator('#hero-cta .th-ctas-mobile').isVisible(), true)
+          const board = page.locator('#map .switchboard')
+          assert.equal(await board.getAttribute('data-played'), null)
+          const buttons = board.locator(visitor.mobile ? '.sb-chip.in' : '.sb-node.in')
+          await buttons.nth(1).click()
+          assert.equal(await buttons.nth(1).getAttribute('aria-pressed'), 'true')
+          assert.notEqual(await board.getAttribute('data-played'), null)
+          const stage = page.locator('.network-stage--download')
+          await stage.scrollIntoViewIfNeeded()
+          if (visitor.name === 'default') {
+            await page.waitForFunction(() => !!document.querySelector('.network-canvas canvas'))
+            if (lang === 'es') {
+              const host = stage.locator('.network-canvas')
+              const box = await host.boundingBox()
+              let grabbed = false
+              for (let x = box.x + box.width * .3; x < box.x + box.width * .75; x += 20) {
+                await page.mouse.move(x, box.y + box.height / 2)
+                if (await host.evaluate(el => el.style.cursor) === 'grab') { grabbed = true; break }
+              }
+              assert.equal(grabbed, true, 'network nodes cannot be reached by the pointer')
+              await page.mouse.down()
+              assert.equal(await host.getAttribute('data-dragging'), 'true')
+              await page.mouse.move(box.x + box.width / 2, box.y + box.height * .4)
+              await page.mouse.up()
+              assert.equal(await host.getAttribute('data-dragging'), null)
+            }
           }
-        }
-
-        // The hero carries both variants; CSS shows one by <html data-device>,
-        // which the boot script sets before first paint (ADR-0029).
-        const heroCta = container.querySelector('#hero-cta')
-        const device = window.document.documentElement.getAttribute('data-device')
-        if (!heroCta?.querySelector('.th-ctas-mobile[data-send-to-computer]')) record('mobile', ['hero has no "send to my computer" block'])
-        if (visitor.mobile && device !== 'mobile') record('mobile', [`data-device=${device} on a phone: hero would show download buttons`])
-        if (!visitor.mobile) {
-          const primary = heroCta?.querySelector('.th-ctas-desktop a.primary')?.textContent ?? ''
-          if (device !== null || !primary.includes(OS_WORD[visitor.os])) {
-            record('cta', [`data-device=${device}, hero download button is "${primary}", expected one for ${OS_WORD[visitor.os]}`])
+          if (visuals && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
+            await stage.screenshot({ path: resolve(visuals, `network-${visitor.name}.png`) })
+            await page.locator('#guardian').screenshot({ path: resolve(visuals, `guardian-${visitor.name}.png`) })
           }
+          await stage.locator('.network-pause').click()
+          assert.equal(await stage.getAttribute('data-paused'), 'true')
+          assert.equal(await stage.locator('canvas').count(), 0, 'paused scene must release WebGL resources')
+        } else if (kind === 'guide') {
+          const reference = page.locator('#daily .data-table')
+          assert.ok(await reference.count() > 5)
+          const tabs = page.locator('.guide-content .os-tab')
+          if (await tabs.count()) await tabs.first().click()
+          assert.ok(await reference.count() > 5, 'OS changes must preserve the static command reference')
+          const copy = page.locator('.copy-btn').first()
+          if (await copy.count()) { await context.grantPermissions(['clipboard-read', 'clipboard-write']); await copy.click() }
         }
-      }
-
-      // Run effect cleanups while this window is still the active DOM. React's
-      // scheduler is shared across visitors and can have callbacks queued.
-      reactRoot.unmount()
-      window.close()
-      current = null
-      runs++
-      const label = `${file} [${visitor.name}]`
-      if (runProblems.length) {
-        problems.push(...runProblems.map(p => `${label} ${p}`))
-        console.log(`FAIL ${label}`)
-      } else {
-        console.log(`ok   ${label}`)
-      }
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'horizontal overflow')
+        assert.deepEqual(problems, [])
+        console.log(`ok ${path} [${visitor.name}]`)
+        runs++
+      } finally { await context.close() }
     }
   }
-} catch (err) {
-  problems.push(`check crashed: ${err.stack ?? err}`)
+  // Reduced motion is a live preference, not just a CSS override.
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto(origin)
+  await page.locator('.network-stage--download').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.network-canvas canvas').count(), 0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.waitForFunction(() => !!document.querySelector('.network-canvas canvas'))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(() => !document.querySelector('.network-canvas canvas'))
+  await context.close()
+  const staticContext = await browser.newContext({ javaScriptEnabled: false })
+  for (const [path, , kind] of entries) {
+    const page = await staticContext.newPage()
+    assert.equal((await page.goto(origin + path)).status(), 200)
+    assert.equal(await page.locator('h1').count(), 1)
+    assert.ok((await page.locator('main').innerText()).length > 300)
+    if (kind === 'guide') assert.equal(await page.locator('#no-script-platforms').isVisible(), true)
+    await page.close()
+  }
+  const notFound = await staticContext.newPage()
+  assert.equal((await notFound.goto(origin + '/not-a-page')).status(), 404)
+  assert.match(await notFound.locator('body').innerText(), /404/)
+  await staticContext.close()
+  if (visuals) await writeFile(resolve(visuals, 'browser-measurements.json'), JSON.stringify(measurements, null, 2))
+  console.log(`hydration: ${runs} interactive + 11 no-JS/404 runs; CSP, drag, pause, mobile and live reduced motion passed`)
 } finally {
-  await vite.close()
+  if (browser) await browser.close()
+  await new Promise(resolve => server.close(resolve))
 }
-
-if (problems.length) {
-  for (const p of problems) process.stderr.write(`hydration: ${p}\n`)
-  process.stderr.write(`hydration check failed: ${problems.length} problem(s)\n`)
-  process.exit(1)
-}
-console.log(`hydration: ${runs} runs, no mismatch`)
-process.exit(0)

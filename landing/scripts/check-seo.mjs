@@ -1,0 +1,71 @@
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { createHash } from 'node:crypto'
+import { JSDOM } from 'jsdom'
+import assert from 'node:assert/strict'
+
+const dist = resolve(import.meta.dirname, '..', 'dist')
+const pages = [
+  ['home', '', '', 'index.html', 'en/index.html'],
+  ['guide', 'guia', 'guide', 'guia.html', 'en/guide.html'],
+  ['terms', 'terminos', 'terms', 'terminos.html', 'en/terms.html'],
+  ['privacy', 'privacidad', 'privacy', 'privacidad.html', 'en/privacy.html'],
+  ['security', 'seguridad', 'security', 'seguridad.html', 'en/security.html'],
+]
+const headers = await readFile(resolve(dist, '_headers'), 'utf8')
+const titles = new Set()
+for (const [, es, en, esFile, enFile] of pages) {
+  const urls = { es: `https://kongtrol.app/${es}`, en: `https://kongtrol.app/en/${en}` }
+  for (const [lang, file] of [['es', esFile], ['en', enFile]]) {
+    const html = await readFile(resolve(dist, ...file.split('/')), 'utf8')
+    const dom = new JSDOM(html)
+    const doc = dom.window.document
+    assert.equal(doc.documentElement.lang, lang)
+    assert.equal(doc.querySelectorAll('h1').length, 1, `${file}: one h1`)
+    assert.ok(doc.querySelector('main').textContent.trim().length > 2000, `${file}: static content`)
+    assert.equal(doc.querySelector('link[rel=canonical]').href, urls[lang])
+    for (const alternate of ['es', 'en', 'x-default']) assert.equal(
+      doc.querySelector(`link[hreflang="${alternate}"]`).href, urls[alternate === 'x-default' ? 'en' : alternate])
+    assert.ok(doc.querySelector('meta[name=description]').content.length > 50)
+    assert.equal(doc.querySelectorAll('link[rel=icon]').length, 1, `${file}: one favicon, no retired silhouette`)
+    const favicon = doc.querySelector('link[rel=icon]')
+    assert.equal(favicon.type, 'image/png', `${file}: primary color favicon`)
+    assert.equal(favicon.getAttribute('sizes'), '32x32')
+    assert.equal(favicon.getAttribute('href'), '/logo-kong-32.png')
+    await readFile(resolve(dist, 'logo-kong-32.png'))
+    assert.ok(!titles.has(doc.title), `${file}: unique title`)
+    titles.add(doc.title)
+    assert.equal(doc.querySelector('meta[property="og:image:width"]').content, '1200')
+    assert.equal(doc.querySelector('meta[property="og:image:height"]').content, '630')
+    const socialImage = `https://kongtrol.app/og-1200x630${lang === 'en' ? '.en' : ''}.jpg`
+    assert.equal(doc.querySelector('meta[property="og:image"]').content, socialImage, `${file}: localized OG`)
+    assert.equal(doc.querySelector('meta[name="twitter:image"]').content, socialImage, `${file}: localized Twitter image`)
+    assert.equal(doc.querySelector('meta[property="og:image:type"]').content, 'image/jpeg')
+    const imageAlt = doc.querySelector('meta[property="og:image:alt"]').content
+    assert.ok(imageAlt.includes(lang === 'es' ? 'todas tus VPN' : 'all your VPNs'), `${file}: localized image alternative`)
+    assert.ok(imageAlt.includes(lang === 'es' ? 'bajo tu Kongtrol' : 'under your Kongtrol'), `${file}: branded social promise`)
+    assert.equal(doc.querySelector('meta[name="twitter:image:alt"]').content, imageAlt)
+    await readFile(resolve(dist, new URL(socialImage).pathname.slice(1)))
+    JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)
+    assert.equal(doc.querySelectorAll('link[rel=preload][as=font]').length, 2)
+    for (const image of doc.querySelectorAll('img')) {
+      assert.ok(image.hasAttribute('alt') && image.width && image.height, `${file}: image dimensions and alternative`)
+    }
+    for (const script of doc.querySelectorAll('script:not([src]):not([type="application/ld+json"])')) {
+      const hash = createHash('sha256').update(script.textContent).digest('base64')
+      assert.ok(headers.includes(`'sha256-${hash}'`), `${file}: CSP script hash`)
+    }
+    for (const asset of doc.querySelectorAll('script[src],img[src],link[rel=preload]')) {
+      const href = asset.getAttribute('src') ?? asset.getAttribute('href')
+      assert.ok(href.startsWith('/'), `${file}: same-origin asset ${href}`)
+      await readFile(resolve(dist, ...href.slice(1).split('/')))
+    }
+    assert.equal(doc.querySelector('#root'), null, `${file}: no whole-page React root`)
+    dom.window.close()
+  }
+}
+const sitemap = await readFile(resolve(dist, 'sitemap.xml'), 'utf8')
+assert.ok(sitemap.includes('https://kongtrol.app/en/guide'))
+assert.ok(!sitemap.includes('.html'))
+assert.ok(!headers.match(/script-src[^;]*unsafe-inline/))
+console.log('seo: 10 static localized pages; canonical, hreflang, schema, images, fonts, sitemap and CSP passed')

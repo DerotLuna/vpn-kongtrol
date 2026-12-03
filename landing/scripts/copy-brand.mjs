@@ -1,5 +1,5 @@
 // Copy brand assets from the repo-wide single source (../assets/brand) into
-// public/ before dev/build — version 1.3.0 · 2026-11-19.
+// public/ before dev/build — version 1.6.0 · 2026-12-02.
 //
 // Why: the logo used to be committed three times (assets/, the old dashboard,
 // landing/public/). assets/brand/ is now the only committed copy; the landing
@@ -20,18 +20,14 @@ const pub = resolve(landing, 'public')
 
 // brand file -> path served by the landing
 const FILES = {
-  'favicon.svg': 'favicon.svg',
-  'logo.svg': 'logo.svg',
-  'logo-kong.svg': 'logo-kong.svg',
-  'logo-kong-on-dark.svg': 'logo-kong-on-dark.svg',
-  // solid silhouette for small marks (header, patch-panel badge; DESIGN.md Logo)
-  'source/logo-kong-solid.svg': 'logo-kong-solid.svg',
+  'logo-kong.png': 'logo-kong.png',
+  'logo-kong-on-dark.png': 'logo-kong-on-dark.png',
   'logo-kong-32.png': 'logo-kong-32.png',
   // App icon plate (ADR-0052): iOS home screen, no transparency.
   'app-icon-180.png': 'apple-touch-icon.png',
   'og-1200x630.jpg': 'og-1200x630.jpg',
+  'og-1200x630.en.jpg': 'og-1200x630.en.jpg',
   // legacy URLs kept alive for old shares/hotlinks, now the optimized rasters
-  'logo-kong-512.png': 'logo-kong.png',
   'logo-512.png': 'logo.png',
 }
 
@@ -43,6 +39,9 @@ try {
 }
 
 await mkdir(pub, { recursive: true })
+for (const name of ['logo.svg', 'logo-kong.svg', 'logo-kong-on-dark.svg', 'logo-kong-solid.svg', 'favicon.svg']) {
+  await rm(resolve(pub, name), { force: true })
+}
 for (const [from, to] of Object.entries(FILES)) {
   await copyFile(resolve(brand, from), resolve(pub, to))
 }

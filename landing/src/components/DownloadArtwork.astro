@@ -1,0 +1,14 @@
+---
+import { Picture } from 'astro:assets'
+import banner from '@brand/network-banner.png'
+import NetworkStage from './NetworkStage'
+import type { Lang } from '../i18n'
+interface Props { lang: Lang }
+const { lang } = Astro.props
+---
+<!-- feature:brand_motion -->
+<NetworkStage mode="download" lang={lang} client:visible>
+  <Picture src={banner} formats={['avif','webp']} fallbackFormat="png" quality={90} widths={[640,banner.width]}
+    sizes="(max-width:700px) 100vw, 1160px" alt="" loading="lazy" decoding="async" />
+  <span class="network-caption">{lang === 'es' ? 'Red ilustrativa · destinos de ejemplo' : 'Illustrative network · example destinations'}</span>
+</NetworkStage>

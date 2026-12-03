@@ -1,13 +1,13 @@
 /* Setup guide — version 1.0.0 · 2026-11-19 (ADR-0061).
    Guide-only rules; the shared layout (sidebar, sections, tables, callouts)
    stays in index.css because the legal pages use it too. One theme (ADR-0060):
-   Bone page, two Ink blocks (.tone-ink: the quickstart and the flow diagram),
+   Mineral page, two Petroleum blocks (.tone-ink: the quickstart and the flow diagram),
    no new colours; 11px floor; 44px targets come from the shared controls. */
 
 .guide-body { padding-top: 8px; }
 .guide-body .guide-content { gap: 64px; }
 
-/* ── Quickstart: Ink emphasis block ── */
+/* ── Quickstart: Petroleum emphasis block ── */
 .g-qs {
   position: relative; overflow: hidden; isolation: isolate;
   background: var(--surface); color: var(--text);
@@ -76,7 +76,7 @@
   .g-fix { padding: 14px 16px; }
 }
 
-/* ── How it works: flow diagram (Ink emphasis block) ──
+/* ── How it works: flow diagram (Petroleum emphasis block) ──
    real layout instead of fixed-width ASCII art, so it fills the column */
 .guide-flow {
   display: grid; grid-template-columns: 1fr auto 1fr auto 1fr;

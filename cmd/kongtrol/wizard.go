@@ -586,7 +586,7 @@ func valueOf(node *yaml.Node, key string) string {
 // the user isn't confirming blind.
 func renderReviewPanel(lang i18n.Lang, outPath string, profiles []profileSummary, policies []string, sec securitySummary) string {
 	var b strings.Builder
-	b.WriteString(stylePrompt.Render(sym("◎", "#")) + "  " + styleGold.Render(i18n.T(lang, "review.header")))
+	b.WriteString(stylePrompt.Render(sym("◎", "#")) + "  " + styleAccent.Render(i18n.T(lang, "review.header")))
 
 	b.WriteString("\n\n" + styleBright.Render(i18n.T(lang, "review.profiles")) + ":")
 	if len(profiles) == 0 {
@@ -615,7 +615,7 @@ func renderReviewPanel(lang i18n.Lang, outPath string, profiles []profileSummary
 
 	box := lipgloss.NewStyle().
 		BorderStyle(lipgloss.RoundedBorder()).
-		BorderForeground(colEmber2).
+		BorderForeground(colJadeDeep).
 		Padding(0, 2).
 		Render(b.String())
 	return "  " + strings.ReplaceAll(box, "\n", "\n  ")

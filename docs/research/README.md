@@ -2,7 +2,7 @@
 
 # Research notes
 
-Version 1.24.0 · 2026-11-24
+Version 1.28.0 · 2026-12-02
 
 Every investigation behind a Kongtrol decision is recorded here with its sources, so a decision
 can be re-checked later. Decisions themselves are ADRs in [`docs/adr/`](../adr/README.md).
@@ -13,6 +13,11 @@ reasoned but unverified.
 
 | Note | Topic | Used by |
 |---|---|---|
+| [Petroleum/jade direction](2026-12-02-petroleum-jade-brand.md) | Approved primary face and palette evaluation | ADR-0134 |
+| [Astro, formats and motion](2026-12-02-astro-brand-motion.md) | Static islands, accessible color roles, responsive pictures and progressive motion | ADR-0135/0136/0137 |
+| [Raster fidelity and social cards](2026-12-02-raster-fidelity-and-social-cards.md) | Rejected vectorizations, honest formats and localized network-banner sharing | ADR-0138 |
+| [Illustration glow](2026-12-02-illustration-glow.md) | Why thresholded tints flattened the aura; lightness-preserving OKLCH grading | ADR-0139 |
+| [Color identity icons](2026-12-02-color-identity-icons.md) | Faithful color downsampling, native formats and badge/face separation | ADR-0140 |
 | [Linux WireGuard confinement and firewall multicall](2026-11-26-linux-wireguard-apparmor-iptables.md) | wg-quick AppArmor paths and iptables argv[0] dispatch | ADR-0133 |
 | [2026-11-17-adr-templates](2026-11-17-adr-templates.md) | ADR formats: Nygard vs MADR | ADR-0001 |
 | [2026-11-17-kill-switch-mechanisms](2026-11-17-kill-switch-mechanisms.md) | VPN kill switch mechanisms and semantics | ADR-0005, ADR-0009 |

@@ -1,7 +1,7 @@
 /* KONGTROL UI — tray flyout (/tray) · v1.1.1 · 2026-11-25 · ADR-0036, ADR-0069
    A 360×520 window next to the tray icon: the control tower seen through a
    small hatch. Title bar in surface-2 (like the terminal window), rows on
-   hairlines, state colors only for states (Four States Rule), gold only for
+   hairlines, state colors only for states (Four States Rule), jade only for
    the one primary action and focus. */
 
 /* The flyout window never scrolls as a page (only .tray-body does): no
@@ -30,7 +30,7 @@ html:has(.tray) { scrollbar-gutter: auto; }
   border-bottom: 1px solid var(--border);
 }
 .tray-head::after {
-  /* the contour rings of the mark in faint gold (--signal-mark, decorative
+  /* the contour rings of the mark in faint jade (--signal-mark, decorative
      only), behind the corner — the landing's signature (ADR-0069) */
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: repeating-radial-gradient(circle at var(--cx) var(--cy),

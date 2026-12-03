@@ -101,8 +101,8 @@ export default function AttachDemo({ lang }: Props) {
           <div className="attach-radar">
             <span className="attach-contour" />
             <span className="ring r1" /><span className="ring r2" /><span className="ring r3" />
-            {/* the line-art original, large (DESIGN.md Logo, ADR-0060) */}
-            <img className="logo-mark" src={`${import.meta.env.BASE_URL}logo-kong.svg`} alt="" width="108" height="108" />
+            {/* the primary mark, large (DESIGN.md Logo, ADR-0060) */}
+            <img className="logo-mark" src={`${import.meta.env.BASE_URL}logo-kong-on-dark.png`} alt="" width="108" height="108" />
           </div>
           <code className="attach-detect-line">
             <span className="d-off">…</span>
@@ -129,7 +129,7 @@ export default function AttachDemo({ lang }: Props) {
                 ring of size/16); hollow grey while stopped, live green once
                 the tunnel is detected */}
             <span className="tb-kong">
-              <img className="logo-mark" src={`${import.meta.env.BASE_URL}logo-kong-solid.svg`} alt="" width="28" height="28" />
+              <img className="logo-mark" src={`${import.meta.env.BASE_URL}logo-kong-32.png`} alt="" width="28" height="28" />
               <i className="tb-dot" />
             </span>
             <span className="tb-clock">09:41</span>

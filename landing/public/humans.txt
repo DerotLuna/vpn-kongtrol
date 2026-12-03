@@ -27,7 +27,7 @@
     Language:    English (Español too — flip it top right)
     Doctype:     HTML5
     IDE:         Zed
-    Tool:        Claude Code CLI
+    Tool:        Claude Code CLI, Codex CLI and Copilot CLI
     Standards:   humanstxt.org, obviously
     Components:  React + Vite, no bundler drama
     Software:    kongtrol — one app, ten VPNs, zero leaks

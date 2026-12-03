@@ -1,8 +1,8 @@
 /* Routing patch panel (#map) — version 2.1.0 · 2026-11-19.
-   v2.1 (ADR-0060): in an Ink band; from 1200 px the section heading sits
+   v2.1 (ADR-0060): in an Petroleum band; from 1200 px the section heading sits
    beside the board, so heading + board fit one laptop screen (1366×768)
    while the SVG never scales below 1:1 (its 11 px labels stay ≥ 11 px);
-   the badge is the line-art mark.
+   the badge is the primary mark.
    Only .switchboard / .sb-* / .pp-* rules live here; tokens come from index.css.
    v2: the ring hub became a patch panel. Destinations (left) and exits
    (right) plug into sockets on the panel's edges; inside, one cable per

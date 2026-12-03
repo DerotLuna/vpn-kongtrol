@@ -60,7 +60,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22 # jsdom (hydration check) needs Node >= 22.22; Node 20 is EOL
+          node-version: 24 # Astro requires Node >= 22.23.4
           cache: "pnpm"
           cache-dependency-path: landing/pnpm-lock.yaml
 
@@ -70,8 +70,13 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      # Every page × language hydrates its prerendered HTML without a mismatch
-      # (scripts/check-hydration.mjs, ADR-0026). Fails the job on any mismatch.
+      - name: SEO, translations and palette
+        run: pnpm run check:seo && pnpm run check:i18n --strict && pnpm run check:palette
+
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Forty actual-browser runs exercise static HTML, islands, CSP and mobile.
       - name: Hydration check
         run: pnpm run check:hydration
 

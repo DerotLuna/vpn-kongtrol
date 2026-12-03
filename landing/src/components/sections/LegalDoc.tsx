@@ -1,6 +1,4 @@
-import { ReactNode, useRef } from 'react'
-import { useActiveSection } from '../../hooks/useActiveSection'
-import SectionJumpMenu from '../ui/SectionJumpMenu'
+import { ReactNode } from 'react'
 
 interface LegalSection {
   id: string
@@ -42,11 +40,9 @@ export function LegalMeta({ doc }: { doc: LegalDocContent }) {
 }
 
 // Shared body for /terminos, /privacidad and /seguridad (and their /en/ twins):
-// the summary as the page's one Ink block (ADR-0060), then the sections on Bone.
-export default function LegalDoc({ doc }: { doc: LegalDocContent }) {
+// the summary as the page's one Petroleum block (ADR-0060), then the sections on Mineral.
+export default function LegalDoc({ doc, children }: { doc: LegalDocContent; children?: ReactNode }) {
   const { sections } = doc
-  const [activeSection, setActiveSection] = useActiveSection(sections.map(s => s.id), '-20% 0px -70% 0px', sections[0].id)
-  const contentRef = useRef<HTMLDivElement>(null)
 
   return (
     <section id="doc" className="legal-doc">
@@ -64,7 +60,7 @@ export default function LegalDoc({ doc }: { doc: LegalDocContent }) {
             <ul className="guide-nav-list">
               {sections.map(s => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} className={activeSection === s.id ? 'active' : ''}>
+                  <a href={`#${s.id}`}>
                     <span className="guide-num">{s.num}</span>{s.label}
                   </a>
                 </li>
@@ -72,16 +68,8 @@ export default function LegalDoc({ doc }: { doc: LegalDocContent }) {
             </ul>
           </nav>
 
-          <div className="guide-content legal-content" ref={contentRef}>
-            <SectionJumpMenu
-              label={doc.goto}
-              value={activeSection}
-              options={sections}
-              onChange={id => {
-                setActiveSection(id)
-                document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            />
+          <div className="guide-content legal-content">
+            {children}
 
             {sections.map(s => (
               <div key={s.id} id={s.id} className="guide-section legal-section">

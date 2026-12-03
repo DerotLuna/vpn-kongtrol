@@ -27,8 +27,8 @@ function currentAnchor(navH: number): string | null {
 }
 
 export default function Nav({ page, lang }: Props) {
-  // the line-art original, ≥52 px (DESIGN.md "Logo", ADR-0060)
-  const logoSrc = `${import.meta.env.BASE_URL}logo-kong.svg`
+  // the primary mark, ≥52 px (DESIGN.md "Logo", ADR-0060)
+  const logoSrc = `${import.meta.env.BASE_URL}logo-kong-on-dark.png`
   const [langPulse, setLangPulse] = useState<string | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)

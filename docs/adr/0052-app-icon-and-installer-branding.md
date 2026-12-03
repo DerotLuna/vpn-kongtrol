@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-11-19
 
-Status: Accepted · Date: 2026-11-19 · Decision-makers: project maintainer (owner; the visual
+Status: Partially superseded by ADR-0135 (artwork/colors) and ADR-0140 (small ICO frames); platform geometry retained · Date: 2026-11-19 · Decision-makers: project maintainer (owner; the visual
 choices below were delegated to the implementer and are recorded with their reasons)
 
 ## Context and Problem Statement

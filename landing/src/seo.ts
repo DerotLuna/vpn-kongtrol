@@ -1,7 +1,6 @@
 // SEO head + sitemap, single source for every page and language — version 2.6.1 · 2026-11-19.
 //
-// Used at build time only (vite.config.ts injects headFor() into each HTML entry,
-// scripts/prerender.mjs writes sitemapXml()). Specs followed:
+// Used at build time by Site.astro and pages/sitemap.xml.ts. Specs followed:
 // - hreflang (self + every alternate, reciprocal, x-default):
 //   https://developers.google.com/search/docs/specialty/international/localized-versions
 // - canonical: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
@@ -11,7 +10,15 @@ import type { Lang } from './i18n'
 import { PATHS, PageId, SITE_UPDATED, SITE_URL, SITE_VERSION, urlFor } from './site'
 
 const REPO = 'https://github.com/DerotLuna/vpn-kongtrol'
-const OG_IMAGE = `${SITE_URL}/og-1200x630.jpg`
+// feature:brand_identity
+const OG_IMAGE: Record<Lang, string> = {
+  es: `${SITE_URL}/og-1200x630.jpg`,
+  en: `${SITE_URL}/og-1200x630.en.jpg`,
+}
+const OG_ALT: Record<Lang, string> = {
+  es: 'Kongtrol: todas tus VPN bajo tu Kongtrol. Reconexión automática, reglas por destino y kill switch.',
+  en: 'Kongtrol: all your VPNs under your Kongtrol. Auto-reconnect, destination rules and kill switch.',
+}
 const LANGS: Lang[] = ['es', 'en']
 // Fallback for visitors whose language is neither es nor en: English.
 const X_DEFAULT: Lang = 'en'
@@ -79,7 +86,7 @@ function jsonLd(page: PageId, lang: Lang): object {
       description: m.description,
       inLanguage: lang,
       url,
-      image: OG_IMAGE,
+      image: OG_IMAGE[lang],
       downloadUrl: `${REPO}/releases/latest`,
       softwareHelp: { '@type': 'CreativeWork', url: urlFor('guia', lang) },
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -144,14 +151,13 @@ export function headFor(page: PageId, lang: Lang): string {
     `<link rel="canonical" href="${url}" />`,
     ...LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${urlFor(page, l)}" />`),
     `<link rel="alternate" hreflang="x-default" href="${urlFor(page, X_DEFAULT)}" />`,
-    `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />`,
     `<link rel="icon" type="image/png" sizes="32x32" href="/logo-kong-32.png" />`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
     `<link type="text/plain" rel="author" href="/humans.txt" />`,
     // Fonts: bundled by src/index.css (@import '@brand/fonts/fonts.css') with
-    // hashed names; vite.config.ts fontPreloads() adds their preloads (ADR-0031).
+    // hashed names; Site.astro adds their preloads.
     // the header is always Ink (ADR-0060)
-    `<meta name="theme-color" content="#0a0c10" />`,
+    `<meta name="theme-color" content="#0b2538" />`,
     // keep the view-transition snapshot of a page change until the whole
     // prerendered page is parsed, so the browser has already scrolled to the
     // #section the language switch carries (Chrome: render-blocking link)
@@ -161,29 +167,22 @@ export function headFor(page: PageId, lang: Lang): string {
     `<meta property="og:title" content="${esc(m.title)}" />`,
     `<meta property="og:description" content="${esc(og)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${OG_IMAGE}" />`,
+    `<meta property="og:image" content="${OG_IMAGE[lang]}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Kongtrol" />`,
+    `<meta property="og:image:alt" content="${esc(OG_ALT[lang])}" />`,
     `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
     `<meta property="og:locale:alternate" content="${OG_LOCALE[other]}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(m.title)}" />`,
     `<meta name="twitter:description" content="${esc(og)}" />`,
-    `<meta name="twitter:image" content="${OG_IMAGE}" />`,
+    `<meta name="twitter:image" content="${OG_IMAGE[lang]}" />`,
+    `<meta name="twitter:image:alt" content="${esc(OG_ALT[lang])}" />`,
     `<script>${DEVICE_BOOT}</script>`,
     `<script type="application/ld+json">${JSON.stringify(jsonLd(page, lang))}</script>`,
   ]
   return lines.map(l => '    ' + l).join('\n')
-}
-
-// HTML entry file (relative to landing/) -> page + language.
-export function entryFor(file: string): { page: PageId; lang: Lang } | null {
-  const f = file.replace(/\\/g, '/').replace(/^\.?\//, '')
-  for (const page of Object.keys(PATHS) as PageId[]) {
-    for (const lang of LANGS) if (entryFile(page, lang) === f) return { page, lang }
-  }
-  return null
 }
 
 // The file mirrors the localized URL: /guia -> guia.html, /en/guide -> en/guide.html.

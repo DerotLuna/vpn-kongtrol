@@ -2,7 +2,7 @@
 
 # Deploying the landing to Cloudflare (Workers static assets)
 
-Version 2.2.0 · 2026-11-18
+Version 2.4.0 · 2026-12-02
 
 How `landing/` is published at **https://kongtrol.app**, plus the free security settings for the
 zone. Everything here is on the Cloudflare Free plan. Decision: ADR-0022 (Workers static assets;
@@ -25,7 +25,7 @@ Docs: https://developers.cloudflare.com/workers/ci-cd/builds/
 | Deploy command | `npx wrangler deploy` |
 | Root directory (Advanced) | `landing` |
 | Production branch | `main` |
-| Build variable | `NODE_VERSION` = `20` (same as `.github/workflows/landing.yml`) |
+| Node version | `landing/.node-version` selects `24`, matching CI; keep any existing `NODE_VERSION` build variable at `24` too |
 | API token | leave the default: Cloudflare creates it; nothing is stored in GitHub |
 
 - **Build watch paths** (Worker → Settings → Build → Build watch paths): include `landing/*`,
@@ -33,10 +33,13 @@ Docs: https://developers.cloudflare.com/workers/ci-cd/builds/
   (https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/).
 - The build reads `../assets/brand` (copied by `scripts/copy-brand.mjs`); Workers Builds clones
   the whole repository and runs commands inside the root directory.
+- Node version files and build-variable overrides are supported by
+  https://developers.cloudflare.com/workers/ci-cd/builds/build-image/.
 - Clean URLs: `/guia` → `guia.html`, `/guia.html` → 307 `/guia`, `/en/` → `en/index.html`;
   unknown paths → `dist/404.html` with status 404
   (https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/).
-- `dist/_headers` (from `landing/public/_headers`) is applied natively, see section 4.
+- Astro generates static HTML; `scripts/finalize.mjs` preserves `/en/` and writes exact
+  executable-script hashes into `dist/_headers`. It is applied natively, see section 4.
 - `dist/_redirects` (from `landing/public/_redirects`) sends `/install.sh` and `/install.ps1` with a
   302 to `releases/latest/download/…` on GitHub (ADR-0035;
   https://developers.cloudflare.com/workers/static-assets/redirects/).
@@ -87,31 +90,31 @@ The file sets:
 
 | Header | Value (summary) | Why |
 |---|---|---|
-| `Content-Security-Policy` | `default-src 'self'`; scripts only from `'self'` + 2 SHA-256 hashes; `style-src 'self' 'unsafe-inline'`; `img-src 'self' data:`; `font-src 'self'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'none'`; `frame-ancestors 'none'`; `upgrade-insecure-requests` | Matches what the site loads: self-hosted fonts, no third parties. Injected scripts cannot run. https://developer.mozilla.org/docs/Web/HTTP/CSP |
+| `Content-Security-Policy` | `default-src 'self'`; scripts from `'self'` + exact build-generated SHA-256 hashes; no script `unsafe-inline`; styles allow inline CSS; fonts/assets/connect same-origin; objects/forms/frames disabled | Matches static Astro HTML, local island bundles and fonts; no third parties. https://developer.mozilla.org/docs/Web/HTTP/CSP |
 | `X-Content-Type-Options` | `nosniff` | Stops MIME sniffing. |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Sends only the origin to other sites. |
 | `Permissions-Policy` | camera, microphone, geolocation, payment, usb off | The site uses none of them. `interest-cohort` (FLoC) was removed: Chrome no longer knows it and logs "Unrecognized feature" (ADR-0031). |
-| `Cache-Control` (`/assets/*`) | `public, max-age=31536000, immutable` | Vite output (JS, fonts) is content-hashed: new content gets a new URL (RFC 8246). |
-| `Cache-Control` (`/favicon.svg`, `/logo*`, `/og-1200x630.jpg`) | `public, max-age=86400` | Stable URLs linked from outside; one day fresh, then revalidated by ETag. HTML keeps Cloudflare's default `public, max-age=0, must-revalidate`. |
+| `Cache-Control` (`/assets/*`) | `public, max-age=31536000, immutable` | Astro output (JS, fonts, pictures) is content-hashed: new content gets a new URL (RFC 8246). |
+| `Cache-Control` (`/logo*`, including the color favicon; `/apple-touch-icon.png`; `/og-1200x630*.jpg`, ES+EN) | `public, max-age=86400` | Stable URLs linked from outside; one day fresh, then revalidated by ETag. The former `/favicon.svg` redirects to the color PNG. HTML keeps Cloudflare's default `public, max-age=0, must-revalidate`. |
 | `X-Frame-Options` | `DENY` | Clickjacking protection for old browsers (`frame-ancestors` covers modern ones). |
 | `Cross-Origin-Opener-Policy` | `same-origin` | Isolates the browsing context from cross-origin popups. |
 
 CSP details:
 
-- The only inline scripts are `THEME_BOOT` (`landing/src/seo.ts`, sets the theme and the phone class
-  `data-device` before first paint, ADR-0029; so there is no theme flash and no layout shift at
-  hydration) and the script in `landing/public/404.html`. Both are allowed by hash. If you edit either,
-  the build fails (`scripts/prerender.mjs` checks every inline script in `dist/` against
-  `_headers`) and prints the new hash to paste.
+- `DEVICE_BOOT` sets the first-paint phone class. The 404 script and Astro island
+  runtime also need inline hashes. `scripts/finalize.mjs` computes hashes from all
+  emitted executable scripts; do not paste hashes by hand. `check:seo` verifies
+  the output, and `check:hydration` serves it with the actual CSP in a browser.
 - JSON-LD blocks (`type="application/ld+json"`) are data, not executed, so CSP does not apply.
 - `style-src` keeps `'unsafe-inline'`: React `style={{}}` props are prerendered as `style=""`
   attributes, every page inlines its CSS in a `<style>` block (ADR-0031), and `404.html` has
   one too. Inline styles cannot execute code.
 - Adding any third-party resource (analytics, CDN, embed) requires updating the CSP first.
 
-How it was verified: `pnpm run build`, then `dist/` served with these headers and every ES/EN route
-loaded in headless Chrome: zero CSP console messages. A control run with one hash removed did
-report `Executing inline script violates the following Content Security Policy directive`.
+Verification command: `pnpm run check` builds and checks palette/SEO/translations,
+then serves `dist/` with its CSP for forty browser cases plus motion/no-JS fallbacks.
+Windows uses installed Edge; Linux CI installs Playwright Chromium. This is a local
+output check, not evidence that a deployment or Cloudflare setting has been changed.
 
 ## 5. Web Analytics (optional, not enabled)
 

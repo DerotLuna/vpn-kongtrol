@@ -31,8 +31,8 @@
 .k-btn svg { width: 18px; height: 18px; flex: none; }
 .k-btn--sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .k-btn--filled { background: var(--signal-fill); color: var(--on-signal); }
-/* hover: brighter gold plus the accent glow (DESIGN.md) — the lighter gold
-   alone barely shows on Bone */
+/* hover: brighter jade plus the accent glow (DESIGN.md) — the lighter jade
+   alone barely shows on Mineral */
 .k-btn--filled:hover:not(:disabled) { background: var(--signal-hi); color: var(--on-signal); box-shadow: 0 6px 16px -6px var(--signal-glow); }
 .k-btn--tonal { background: var(--signal-soft); color: var(--text); border-color: var(--signal-line); }
 .k-btn--outlined { background: transparent; color: var(--text); border-color: var(--border-2); }
@@ -203,12 +203,8 @@
 .k-toast[data-leaving] { animation: k-toast-out var(--dur-exit) var(--ease-exit) forwards; pointer-events: none; }
 @keyframes k-toast-out { to { opacity: 0; transform: translateY(var(--rise)); } }
 .k-toast__icon svg { width: 20px; height: 20px; }
-.k-toast--ok .k-toast__icon { color: var(--live); }
-.k-toast--bad .k-toast__icon { color: var(--danger); }
-:root[data-theme='dark'] .k-toast--ok .k-toast__icon { color: #126f39; }
-:root[data-theme='dark'] .k-toast--bad .k-toast__icon { color: #b3261e; }
-:root:not([data-theme='dark']) .k-toast--ok .k-toast__icon { color: #3ecf72; }
-:root:not([data-theme='dark']) .k-toast--bad .k-toast__icon { color: #ff5a52; }
+.k-toast--ok .k-toast__icon { color: var(--live-inverse); }
+.k-toast--bad .k-toast__icon { color: var(--danger-inverse); }
 .k-toast__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; font-size: 14px; }
 .k-toast__text span { opacity: 0.85; }
 .k-toast .k-btn--text { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -328,9 +324,12 @@
   font: 500 12px/1.5 var(--font-mono); color: var(--text);
 }
 
-/* ── Logo (mask of the line-art SVG, drawn in currentColor) ───────────── */
-.k-logo { display: inline-block; flex: none; background: currentColor; mask-size: contain; mask-repeat: no-repeat; mask-position: center;
-  -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; }
+/* ── Logo: the faithful primary PNG on each theme, without filters ──── */
+.k-logo { display: inline-block; position: relative; flex: none; }
+.k-logo img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.k-logo__light { visibility: hidden; }
+:root[data-theme='light'] .k-logo__light { visibility: visible; }
+:root[data-theme='light'] .k-logo__dark { visibility: hidden; }
 
 .mono { font-family: var(--font-mono); }
 /* Kit review page (dev only) */

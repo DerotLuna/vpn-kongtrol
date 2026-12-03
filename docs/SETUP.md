@@ -1,6 +1,6 @@
 # Guía de configuración — Kongtrol
 
-Versión 1.22 · 2026-11-25
+Versión 1.23 · 2026-12-02
 
 Esta guía te lleva desde cero hasta gestionar tus perfiles VPN con Kongtrol.
 
@@ -860,6 +860,11 @@ kongtrol status --watch
 
 <!-- feature:dashboard -->
 ## 8. Dashboard web
+
+<!-- feature:brand_identity feature:dashboard_theme -->
+El panel, la bandeja y la terminal comparten la identidad petróleo + jade. El panel
+mantiene sus temas claro y oscuro. Los estados también tienen palabras: el jade de
+un botón no significa que una VPN esté conectada; el ámbar sigue indicando precaución.
 
 ```bash
 kongtrol dashboard

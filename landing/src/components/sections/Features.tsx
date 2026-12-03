@@ -109,8 +109,8 @@ export default function Features({ lang }: Props) {
     setActive(i)
     setRun(n => n + 1)
   }
-  // the line-art original as the panel badge (DESIGN.md Logo, ADR-0060)
-  const mark = `${import.meta.env.BASE_URL}logo-kong-on-dark.svg`
+  // the primary mark as the panel badge (DESIGN.md Logo, ADR-0060)
+  const mark = `${import.meta.env.BASE_URL}logo-kong-on-dark.png`
   const cls = (i: number, extra = '') =>
     `${extra}${i === active ? ' active' : ''}${routes[i].direct ? ' direct' : ''}`
 
@@ -137,7 +137,7 @@ export default function Features({ lang }: Props) {
               </g>
             ))}
 
-            {/* the panel: body, four corner screws, the line-art mark as its
+            {/* the panel: body, four corner screws, the primary mark as its
                 badge, centred above the cables (they cross lower down) */}
             <g className="pp-panel">
               <rect className="pp-body" x={PANEL_L} y="22" width={PANEL_R - PANEL_L} height="316" rx="10" />

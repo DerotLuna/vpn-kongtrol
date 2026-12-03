@@ -1,6 +1,6 @@
 /* Attach-mode demo (AttachDemo.tsx) — version 1.3.0 · 2026-11-19.
-   v1.3: one designed theme (ADR-0060): the demo sits in an Ink band, marks
-   invert through .tone-ink .logo-mark; the hub shows the line-art original
+   v1.3: one designed theme (ADR-0060): the demo sits in an Petroleum band, marks
+   invert through .tone-ink .logo-mark; the hub shows the primary mark
    at 108 px; the tray mock is the solid glyph with the real badge geometry
    (hollow grey → live green).
    v1.1: every label ≥11px (--text-min); the idle "Conectar" button is
@@ -96,7 +96,7 @@
 .attach-menu {
   width: min(100%, 236px); display: grid; padding: 6px;
   background: var(--bg); border: 1px solid var(--border-2); border-radius: var(--radius);
-  box-shadow: 0 10px 26px rgba(0,0,0,0.28); /* Ink band only */
+  box-shadow: 0 10px 26px rgba(0,0,0,0.28); /* Petroleum band only */
   font-size: 0.74rem; color: var(--text-muted);
 }
 .attach-menu > span { padding: 5px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -117,7 +117,7 @@
    from the corner, gap ring 1.75 px (drawn in the taskbar colour, as the real
    icon cuts a transparent gap); stopped = a 2 px dim ring, live = filled */
 .attach-taskbar .tb-kong { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
-.attach-taskbar .tb-kong img { width: 28px; height: 28px; }
+.attach-taskbar .tb-kong img { width: 28px; height: 28px; filter: brightness(0) invert(1); }
 .attach-taskbar .tb-dot {
   position: absolute; right: 0.5px; bottom: 0.5px; width: 8.4px; height: 8.4px; border-radius: 50%;
   border: 2px solid var(--text-dim); background: var(--surface-3);
@@ -152,7 +152,7 @@
   .attach.is-live .attach-menu .m-dot::after, .attach.is-live .attach-taskbar .tb-dot::after { animation: atDot 9s ease infinite; }
   .attach.is-live .attach-menu         { animation: atMenu 9s var(--expo-out) infinite; }
 }
-/* the button: pressed at 10% (scale + gold layer), then done (dim) until the
+/* the button: pressed at 10% (scale + jade layer), then done (dim) until the
    loop restarts idle */
 @keyframes atBtn      { 0%, 8% { transform: scale(1); } 10% { transform: scale(0.92); } 16%, 100% { transform: scale(1); } }
 @keyframes atBtnIdle  { 0%, 8% { opacity: 1; } 10%, 92% { opacity: 0; } 98%, 100% { opacity: 1; } }

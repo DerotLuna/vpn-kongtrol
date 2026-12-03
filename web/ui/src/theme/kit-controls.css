@@ -33,11 +33,11 @@
 .k-icon-btn[aria-busy='true'] { cursor: progress; }
 .k-icon-btn .k-spinner { width: 16px; height: 16px; }
 .k-icon-btn--sm .k-spinner { width: 14px; height: 14px; }
-/* filled = the row's one primary (gold: Conectar). */
+/* filled = the row's one primary (jade: Conectar). */
 .k-icon-btn--filled { background: var(--signal-fill); border-color: var(--signal-fill); color: var(--on-signal); }
 .k-icon-btn--filled:hover { background: var(--signal-hi); border-color: var(--signal-edge); color: var(--on-signal); box-shadow: 0 6px 16px -6px var(--signal-glow); }
 .k-icon-btn--filled:active { background: var(--signal-fill); }
-/* strong = the state's action that is never gold (Desconectar): ink outline. */
+/* strong = the state's action that is never jade (Desconectar): ink outline. */
 .k-icon-btn--strong { border-color: var(--text-muted); color: var(--text); background: var(--surface-2); }
 /* hover says what the click does: it ends the connection (danger red) */
 .k-icon-btn--strong:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
@@ -56,7 +56,7 @@
 
 /* ── Listbox (Select, MultiSelect) ────────────────────────────────────────
    Focused row (pointer or keyboard) = hover background; chosen = a check
-   and a subtle gold wash; never a side bar. */
+   and a subtle jade wash; never a side bar. */
 .k-listbox { display: flex; flex-direction: column; gap: 1px; outline: none; }
 .k-listbox__option {
   display: flex; align-items: flex-start; gap: 8px; min-height: 40px; padding: 10px 10px 10px 8px;
@@ -134,8 +134,8 @@
 }
 .k-drp__day[data-outside-month] { visibility: hidden; }
 .k-drp__day[data-hovered] { background: var(--state-hover); }
-/* The range: ends solid gold, days between (also while choosing: React
-   Aria marks the days up to the pointer as selected) the gold wash. */
+/* The range: ends solid jade, days between (also while choosing: React
+   Aria marks the days up to the pointer as selected) the jade wash. */
 .k-drp__day[data-selected] { background: var(--signal-soft); border-radius: 0; }
 .k-drp__day:is([data-selection-start], [data-selection-end]) { background: var(--signal-fill); color: var(--on-signal); border-radius: 4px; }
 .k-drp__day[data-focus-visible] { box-shadow: inset 0 0 0 2px var(--signal); }
@@ -154,7 +154,7 @@
   .k-drp__cal { padding-left: 0; border-left: 0; border-top: 1px solid var(--border); padding-top: 8px; align-items: center; }
 }
 
-/* ── Check boxes and radios: the kit's box (gold fill, Ink edge + mark when on: ADR-0069) ───────────── */
+/* ── Check boxes and radios: the kit's box (jade fill, Petroleum edge + mark when on: ADR-0069) ───────────── */
 input[type='checkbox'], input[type='radio'] {
   appearance: none; flex: none; width: 18px; height: 18px; margin: 0; display: inline-grid; place-content: center;
   border: 1.5px solid var(--text-muted); border-radius: 4px; background: var(--bg); cursor: pointer;
@@ -176,7 +176,6 @@ input[type='radio']::before {
 input[type='radio']:checked::before { transform: scale(1); }
 input[type='checkbox']:disabled, input[type='radio']:disabled { opacity: 0.55; cursor: not-allowed; }
 input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-
 
 /* React Aria's press handling adds this to pressable elements. Its own
    <style> for it is not injected (blocked by the CSP; main.tsx), so the

@@ -12,7 +12,7 @@ interface Props {
 }
 
 // Full-screen footer (2026-11-19, ADR-0060): exactly one screen above the
-// tmux bar on laptops — the large line-art mark with the tagline, the primary
+// tmux bar on laptops — the large primary mark with the tagline, the primary
 // download (same component as the hero and the download section), the site
 // and legal links (GitHub only once: the `git clone` line), the version line,
 // then the facts row, and the giant wordmark alone at the bottom (ADR-0066). The header hides while it is on screen (Nav.tsx, FOOTER_ID); the round
@@ -56,7 +56,7 @@ export default function Footer({ lang, page = 'home' }: Props) {
         <div className="footer-hero">
           <img
             className="footer-mark logo-mark"
-            src={`${import.meta.env.BASE_URL}logo-kong.svg`}
+            src={`${import.meta.env.BASE_URL}logo-kong-on-dark.png`}
             alt="Kongtrol"
             width={176}
             height={176}

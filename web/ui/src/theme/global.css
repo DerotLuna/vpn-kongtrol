@@ -103,7 +103,7 @@ h1, h2, h3 { text-wrap: balance; }
   border: 1px solid var(--border-2); background: var(--surface-2); font-size: 14px;
 }
 .notice.bad { border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: var(--danger-soft); }
-/* a confirmation ("done"), not a connection: gold, never the --live green */
+/* The confirmation label distinguishes this from a tunnel state. */
 .notice.ok { border-color: color-mix(in srgb, var(--signal) 45%, transparent); background: var(--signal-soft); }
 .notice strong { font-weight: 600; }
 .notice-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 4px; }

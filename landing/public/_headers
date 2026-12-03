@@ -1,13 +1,11 @@
-# Cloudflare static-assets response headers (Workers) — version 1.3.0 · 2026-11-19
+# Cloudflare static-assets response headers (Workers) — version 1.4.0 · 2026-12-02
 # Format: https://developers.cloudflare.com/workers/static-assets/headers/
 # Rationale for every header: docs/deploy-cloudflare.md.
 #
 # CSP matches what the site loads today: everything from 'self' (self-hosted fonts, no
-# third parties). The two script hashes are the only inline scripts:
-#   - DEVICE_BOOT in src/seo.ts (first-paint device class, every page)
-#   - the inline script of public/404.html
-# Editing either changes its hash: scripts/prerender.mjs fails the build when an inline
-# script in dist/ has no matching hash here, and prints the hash to paste.
+# third parties). scripts/finalize.mjs generates exact hashes in dist/_headers for
+# DEVICE_BOOT, the 404 script and Astro's emitted island runtime. Never allow
+# unsafe-inline scripts. Source hashes are replaced, not manually maintained.
 # style-src keeps 'unsafe-inline' because React style={{}} props are prerendered as style=""
 # attributes, and every page inlines its CSS in a <style> block (ADR-0031); styles
 # cannot execute code.
@@ -24,7 +22,7 @@
 # plus an ETag; a Cache-Control set here replaces it. The /* rule above sets none,
 # so no "! Cache-Control" detach is needed (it only removes what earlier rules added).
 #
-# /assets/* — JS and fonts from Vite, content-hashed: new content gets a new URL,
+# /assets/* — Astro JS, images and fonts, content-hashed: new content gets a new URL,
 # so a year without revalidation is safe (RFC 8246 immutable).
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -32,11 +30,9 @@
 # Brand files under stable URLs (favicons, logos, og image) are linked from outside
 # (shares, hotlinks), so they keep their names: one day fresh, then revalidated by
 # ETag — a new logo reaches everyone within 24 h. HTML keeps the default.
-/favicon.svg
-  Cache-Control: public, max-age=86400
 /logo*
   Cache-Control: public, max-age=86400
 /apple-touch-icon.png
   Cache-Control: public, max-age=86400
-/og-1200x630.jpg
+/og-1200x630*.jpg
   Cache-Control: public, max-age=86400

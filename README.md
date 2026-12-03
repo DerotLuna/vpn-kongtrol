@@ -1,10 +1,11 @@
-<!-- README version 2.6.0 · 2026-11-25.
+<!-- README version 2.7.0 · 2026-12-02.
      Theme-aware logo: GitHub supports <picture> with prefers-color-scheme sources
      (docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github#adding-an-image-to-suit-your-visitors). -->
+<!-- feature:brand_identity -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-kong-on-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo-kong.svg" />
-  <img src="assets/brand/logo-kong.svg" alt="Kongtrol logo: a monkey face drawn in concentric lines" width="96" align="left" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-kong-on-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo-kong.png" />
+  <img src="assets/brand/logo-kong.png" alt="Kongtrol: the primary Kong face with a jade network arc" width="96" height="96" align="left" />
 </picture>
 
 # Kongtrol

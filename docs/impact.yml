@@ -1,4 +1,4 @@
-# Change-impact map — version 1.18 · 2026-11-25
+# Change-impact map — version 1.21 · 2026-12-02
 #
 # For every feature: the code that implements it (globs, ** = any depth)
 # and the surfaces that describe it to users. A surface is "path" (the
@@ -22,6 +22,61 @@ internal:
   - internal/impact      # this checker
 
 features:
+  brand_identity:
+    code:
+      - assets/brand/**
+      - assets/icon*.go
+      - assets/embed.go
+      - assets/state_icons*.go
+      - cmd/kongtrol/theme.go
+      - cmd/kongtrol/tui.go
+      - cmd/kongtrol/wizard.go
+      - cmd/kongtrol-tray/trayicon_*.go
+      - cmd/kongtrol-tray/tray_view.go
+      - cmd/kongtrol-tray/tray_menu.go
+      - web/ui/index.html
+      - web/ui/src/theme/**
+      - web/ui/src/components/ui/Logo.tsx
+      - web/ui/src/pages/TrayPage.tsx
+      - landing/src/components/ui/Nav.tsx
+      - landing/src/components/ui/Footer.tsx
+      - landing/src/index.css
+      - landing/src/seo.ts
+      - landing/src/components/sections/AttachDemo.tsx
+    surfaces:
+      - README.md#brand_identity
+      - DESIGN.md#brand_identity
+      - AGENTS.md#brand_identity
+      - landing/README.md#brand_identity
+      - docs/SETUP.md#brand_identity
+
+  landing_astro:
+    code:
+      - landing/.node-version
+      - landing/astro.config.ts
+      - landing/package.json
+      - landing/scripts/**
+      - landing/src/layouts/**
+      - landing/src/pages/**
+      - landing/src/seo.ts
+      - .github/workflows/landing.yml
+    surfaces:
+      - AGENTS.md#landing_astro
+      - landing/README.md#landing_astro
+      - docs/deploy-cloudflare.md
+
+  brand_motion:
+    code:
+      - landing/src/components/NetworkStage.tsx
+      - landing/src/components/network-stage.css
+      - landing/src/components/Guardian.astro
+      - landing/src/components/DownloadArtwork.astro
+      - landing/src/motion/**
+      - landing/src/hooks/useSmoothScroll.ts
+    surfaces:
+      - DESIGN.md#brand_motion
+      - landing/README.md#brand_motion
+
   killswitch:
     code:
       - internal/security/killswitch*.go

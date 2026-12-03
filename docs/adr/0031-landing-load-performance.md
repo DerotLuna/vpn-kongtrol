@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-11-18
 
-Status: Accepted · Date: 2026-11-18 · Decision-makers: project maintainer · Builds on
+Status: Partially superseded by ADR-0136 (Astro toolchain; local assets/caching principles retained) · Date: 2026-11-18 · Decision-makers: project maintainer · Builds on
 [ADR-0022](0022-landing-on-workers-static-assets.md), [ADR-0026](0026-landing-hydrate-prerendered-html.md)
 
 ## Context and Problem Statement

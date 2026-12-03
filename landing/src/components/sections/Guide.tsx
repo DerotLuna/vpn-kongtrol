@@ -1,8 +1,8 @@
 // Setup guide — version 3.2.0 · 2026-11-24 (ADR-0061).
 // One markup tree for both languages; the words come from
-// content/guide.{es,en}.tsx. Bone page with two Ink emphasis blocks (the
+// content/guide.{es,en}.tsx. Mineral page with two Petroleum emphasis blocks (the
 // quickstart and "how it works"), per DESIGN.md and ADR-0060.
-import { Suspense, useMemo, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { OS } from '../../hooks/useOS'
 import { Lang } from '../../i18n'
 import { useActiveSection } from '../../hooks/useActiveSection'
@@ -12,13 +12,12 @@ import SectionJumpMenu from '../ui/SectionJumpMenu'
 import { GUIDE_SECTIONS_EN, GUIDE_SECTIONS_ES } from '../../content/guideSections'
 import guideES, { GuideStep } from '../../content/guide.es'
 import guideEN from '../../content/guide.en'
-import { cmdrefGroups } from '../../content/cmdref'
 import './guide.css'
 
-interface Props { os: OS; setOS: (os: OS) => void; lang: Lang }
+interface Props { os: OS; setOS: (os: OS) => void; lang: Lang; commandReference?: ReactNode }
 
 /** Numbered steps: what to do, then "you'll see" (the sign it worked). */
-function Steps({ items, see, lang }: { items: GuideStep[]; see: string; lang: Lang }) {
+export function Steps({ items, see, lang }: { items: GuideStep[]; see: string; lang: Lang }) {
   return (
     <ol className="g-steps">
       {items.map((s, i) => (
@@ -45,42 +44,12 @@ function Head({ num, children }: { num: string; children: ReactNode }) {
   )
 }
 
-export default function Guide({ os, setOS, lang }: Props) {
+export default function Guide({ os, setOS, lang, commandReference: cmdref }: Props) {
   const t = (lang === 'es' ? guideES : guideEN)(os)
   const L = t.labels
   const SECTIONS = lang === 'es' ? GUIDE_SECTIONS_ES : GUIDE_SECTIONS_EN
   const num = (id: string) => SECTIONS.find(s => s.id === id)?.num ?? ''
   const [activeSection, setActiveSection] = useActiveSection(SECTIONS.map(s => s.id), '-20% 0px -70% 0px', 'quickstart')
-  // The command reference (the largest block, independent of the OS) is its
-  // own Suspense boundary, hydrated in a later, shorter task. Memoized so the
-  // OS detected after hydration does not re-render it first (ADR-0031).
-  const cmdref = useMemo(() => (
-    <Suspense>
-      {cmdrefGroups(lang).map((g) => (
-        <div key={g.title} className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>{g.title}</th>
-                <th>{L.does}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {g.rows.map((r) => (
-                <tr key={r.cmd}>
-                  <td>{r.cmd}</td>
-                  <td>{r.desc}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ))}
-    </Suspense>
-  // L.does is a plain string fixed per language
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [lang])
-
   return (
     <section id="guia" className="guide-body">
       <div className="container">
@@ -104,7 +73,7 @@ export default function Guide({ os, setOS, lang }: Props) {
               document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
             }} />
 
-            {/* 0 — Inicio rápido: Ink emphasis block #1 */}
+            {/* 0 — Inicio rápido: Petroleum emphasis block #1 */}
             <div id="quickstart" className="guide-section g-qs tone-ink">
               <h2 className="g-badge">{t.qs.badge}</h2>
               <p className="g-qs-lead">{t.qs.lead}</p>
@@ -112,7 +81,7 @@ export default function Guide({ os, setOS, lang }: Props) {
               <p className="g-qs-cli">{t.qs.cli}</p>
             </div>
 
-            {/* 1 — Cómo funciona: Ink emphasis block #2 */}
+            {/* 1 — Cómo funciona: Petroleum emphasis block #2 */}
             <div id="how" className="guide-section">
               <Head num={num('how')}>{t.how.title}</Head>
               <p>{t.how.lead}</p>

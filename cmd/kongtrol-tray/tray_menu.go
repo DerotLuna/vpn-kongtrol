@@ -32,7 +32,7 @@ func onReady() {
 	if runtime.GOOS == "windows" {
 		time.Sleep(150 * time.Millisecond)
 	}
-	if err := applyTrayIcon(assets.BadgeNone, trayIconTheme()); err != nil {
+	if err := applyTrayIcon(assets.BadgeNone); err != nil {
 		log.Printf("kongtrol-tray: tray icon: %v", err)
 	}
 	setupMenu()

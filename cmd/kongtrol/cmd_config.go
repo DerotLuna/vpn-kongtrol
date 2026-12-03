@@ -37,7 +37,7 @@ var configFavListCmd = &cobra.Command{
 			return nil
 		}
 		for _, name := range p.Favorites {
-			fmt.Println("  " + styleGold.Render(sym("★", "*")) + "  " + styleBright.Render(name))
+			fmt.Println("  " + styleAccent.Render(sym("★", "*")) + "  " + styleBright.Render(name))
 		}
 		return nil
 	},
