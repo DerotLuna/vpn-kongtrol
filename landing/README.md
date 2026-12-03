@@ -171,10 +171,12 @@ section's lower edge. The download heading and controls stay apart and clear of
 the central face. Phones retain a compact bottom status bar with the motion control.
 
 <!-- feature:providers -->
-The provider section presents app attachment and file/client connections as two
-paths to the same control surface, followed by a continuation to the guardian.
-Provider names remain visible; the full per-OS matrix and limits are in a native
-disclosure that works without JavaScript. No provider support changed.
+The provider section is a static Petroleum/jade connection diagram: two input
+lanes feed a single Kongtrol hub, with a compact output row leading into the
+light guardian/rules section (ADR-0146). It stacks on phones without hiding names.
+Provider names remain non-interactive labels; the full per-OS matrix and limits
+are in a keyboard-accessible native disclosure that works without JavaScript.
+No provider support changed.
 No local test implies a production Lighthouse/ranking guarantee.
 
 The canonical host is `https://kongtrol.app/`. If it ever changes, update `SITE_URL` in

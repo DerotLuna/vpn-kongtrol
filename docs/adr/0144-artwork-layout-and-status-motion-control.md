@@ -1,6 +1,6 @@
 # ADR-0144: Connected artwork, global navigation and status motion control
 
-Status: Partially superseded by ADR-0145 (bottom-bar appearance and homepage section navigation; artwork, providers, header and build-time stars retained) · Date: 2026-12-03 · Decision-makers: project maintainer (owner)
+Status: Partially superseded by ADR-0145 (bottom-bar appearance and homepage section navigation) and ADR-0146 (provider presentation); artwork, header and build-time stars retained · Date: 2026-12-03 · Decision-makers: project maintainer (owner)
 
 ## Context
 

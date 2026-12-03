@@ -292,6 +292,10 @@ decorative. One localized icon beside "armed" in the bottom status bar stops the
 CSS motion and desktop Lenis (the compact status bar remains on phones);
 reduced-motion and save-data keep static fallbacks. GSAP and WebGL suspend offscreen
 and in hidden tabs. Decorative digits and shapes never represent visitor data.
+The provider story is a static petroleum/jade input-to-hub diagram, not another
+looping demo; its compact output leads into the light guardian/rules section.
+Provider labels and the native compatibility disclosure work without JavaScript
+(ADR-0146).
 
 <!-- feature:landing_navigation -->
 The landing header contains only logo, contextual download, GitHub and language;

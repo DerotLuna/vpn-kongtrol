@@ -62,20 +62,28 @@ export default function Providers({ lang }: Props) {
       eyebrow: 'TUS CONEXIONES, REUNIDAS',
       title: 'Tus VPN de siempre.',
       titleEnd: 'Un mismo panel.',
-      sub: 'No cambias de proveedor. Con tu app, tu archivo o tu cliente oficial: cada perfil tiene su lugar en Kongtrol.',
+      sub: 'Conserva tus apps y tus proveedores. Kongtrol reúne sus conexiones para que no tengas que ir de una a otra.',
       appLabel: 'CON TU APP',
       directLabel: 'CON ARCHIVO O CLIENTE',
-      merged: 'Distintas conexiones. Un mismo control.',
-      mergedSub: 'Estado, reconexión y reglas de salida para tus perfiles.',
-      next: 'Ahora, elige por dónde sale cada conexión',
+      panelLabel: 'TODO EN TU EQUIPO',
+      merged: 'Tus perfiles, juntos.',
+      mergedSub: 'Un lugar para verlos. Tus reglas para organizarlos.',
+      capabilities: [
+        { title: 'Ves qué está conectado', desc: 'El estado de cada perfil, en el mismo panel.' },
+        { title: 'No pierdes de vista una caída', desc: 'Reconexión cuando es posible; aviso cuando te toca actuar.' },
+        { title: 'Decides por dónde salir', desc: 'Cada destino, por el perfil que tú eliges.' },
+      ],
+      outputLabel: 'EL SIGUIENTE PASO',
+      outputTitle: 'Conectar es solo el principio.',
+      next: 'Elige el camino de tus conexiones',
       unsupported: 'No compatible',
       tableCaption: 'Compatibilidad de cada cliente o protocolo por sistema',
       details: 'Ver compatibilidad por sistema',
       guide: 'Consulta los requisitos en la Guía',
-      attachTitle: 'Abres tu app y Kongtrol se adjunta',
-      attachDesc: 'Conectas en la app oficial, como siempre. Kongtrol detecta el túnel y lo vigila. Donde el proveedor lo permite, también la conecta por ti.',
-      directTitle: 'Kongtrol conecta directo',
-      directDesc: 'Kongtrol levanta el túnel por ti, con tu archivo de configuración o el cliente oficial.',
+      attachTitle: 'Tu app sigue siendo tu app.',
+      attachDesc: 'Conecta como siempre. Kongtrol detecta la VPN y la vigila; también la conecta si el proveedor lo permite.',
+      directTitle: 'Tu configuración, sin rodeos.',
+      directDesc: 'Kongtrol conecta por ti con tu archivo VPN o mediante el cliente oficial.',
       state: { yes: '', auto: 'auto', manual: 'manual', partial: 'parcial' },
       stateLong: {
         yes: 'compatible',
@@ -98,20 +106,28 @@ export default function Providers({ lang }: Props) {
       eyebrow: 'YOUR CONNECTIONS, TOGETHER',
       title: 'Your familiar VPNs.',
       titleEnd: 'One shared panel.',
-      sub: 'Keep your provider. Your app, config file or official client: every profile has a place in Kongtrol.',
+      sub: 'Keep your apps and providers. Kongtrol brings their connections together, so you don’t have to jump between them.',
       appLabel: 'WITH YOUR APP',
       directLabel: 'WITH A FILE OR CLIENT',
-      merged: 'Different connections. The same control.',
-      mergedSub: 'Status, reconnection and exit rules for your profiles.',
-      next: 'Next, choose where each connection goes',
+      panelLabel: 'ALL ON YOUR COMPUTER',
+      merged: 'Your profiles, together.',
+      mergedSub: 'One place to see them. Your rules to organize them.',
+      capabilities: [
+        { title: 'See what is connected', desc: 'Every profile’s status, in the same dashboard.' },
+        { title: 'Keep track of a dropped connection', desc: 'Reconnection when possible; a notice when you need to act.' },
+        { title: 'Choose where traffic goes', desc: 'Each destination, through the profile you choose.' },
+      ],
+      outputLabel: 'THE NEXT STEP',
+      outputTitle: 'Connecting is just the beginning.',
+      next: 'Choose the path for your connections',
       unsupported: 'Not supported',
       tableCaption: 'Compatibility of each client or protocol by operating system',
       details: 'Check compatibility by operating system',
       guide: 'See requirements in the guide',
-      attachTitle: 'Open your app and Kongtrol attaches',
-      attachDesc: 'Connect in the official app, as usual. Kongtrol detects the tunnel and watches it. Where the provider allows it, it also connects it for you.',
-      directTitle: 'Kongtrol connects directly',
-      directDesc: 'Kongtrol brings the tunnel up for you, from your config file or the official client.',
+      attachTitle: 'Your app stays your app.',
+      attachDesc: 'Connect as usual. Kongtrol detects and watches the VPN; it also connects it where the provider allows.',
+      directTitle: 'Your config, a direct connection.',
+      directDesc: 'Kongtrol connects for you with your VPN file or through the official client.',
       state: { yes: '', auto: 'auto', manual: 'manual', partial: 'partial' },
       stateLong: {
         yes: 'supported',
@@ -143,7 +159,7 @@ export default function Providers({ lang }: Props) {
   )
 
   return (
-    <section id="vpns" className="section providers-section">
+    <section id="vpns" className="section providers-section tone-ink">
       <div className="container">
         {/* feature:providers */}
         <div className="providers-intro">
@@ -154,60 +170,83 @@ export default function Providers({ lang }: Props) {
           <p className="providers-intro-copy">{t.sub}</p>
         </div>
 
-        <div className="providers-paths">
-          {[
-            { id: 'attach', label: t.appLabel, title: t.attachTitle, desc: t.attachDesc, providers: ATTACH },
-            { id: 'direct', label: t.directLabel, title: t.directTitle, desc: t.directDesc, providers: DIRECT },
-          ].map((group, i) => (
-            <div key={group.id} className={`providers-path is-${group.id}`}>
-              <p className="providers-path-label"><span aria-hidden="true">0{i + 1}</span>{group.label}</p>
-              <h3>{group.title}</h3>
-              <p className="providers-path-desc">{group.desc}</p>
-              <ul className="providers-roster">
-                {group.providers.map(p => <li key={p.name}>{p.name}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="providers-join" aria-hidden="true">
-          <svg viewBox="0 0 1000 80" preserveAspectRatio="none">
-            <path d="M250 0V16Q250 32 270 32H480Q500 32 500 52V80M750 0V16Q750 32 730 32H520Q500 32 500 52" />
-          </svg>
-        </div>
-        <div className="providers-shared">
-          <p className="providers-shared-title">{t.merged}</p>
-          <p>{t.mergedSub}</p>
-        </div>
-
-        <details className="providers-more">
-          <summary>{t.details}</summary>
-          <div className="providers-compatibility">
-            {legend([...t.attachKey, { s: 'partial', text: t.stateLong.partial }])}
-            <div className="providers-table-scroll" tabIndex={0} role="region" aria-label={t.tableCaption}>
-              <table className="providers-table">
-                <caption className="sr-only">{t.tableCaption}</caption>
-                <thead><tr><th scope="col">VPN</th>{OS_ORDER.map(os => <th key={os} scope="col">{OS_NAME[os]}</th>)}</tr></thead>
-                <tbody>{[...ATTACH, ...DIRECT].map(p => (
-                  <tr key={p.name}>
-                    <th scope="row">{p.name}<small>{t.kinds[p.kind]}</small></th>
-                    {OS_ORDER.map(os => {
-                      const state = p.os[os]
-                      return <td key={os}>{state
-                        ? <span className={`os is-${state}`} title={t.stateLong[state]}>{t.state[state] || t.stateLong.yes}</span>
-                        : <span aria-label={t.unsupported}>—</span>}</td>
-                    })}
-                  </tr>
-                ))}</tbody>
-              </table>
-            </div>
-            <p className="providers-limit">{t.directKey[0].text}</p>
-            <a href={`${pathFor('guia', lang)}#prereqs`}>{t.guide}</a>
+        <div className="providers-diagram">
+          <div className="providers-inputs">
+            {[
+              { id: 'attach', label: t.appLabel, title: t.attachTitle, desc: t.attachDesc, providers: ATTACH,
+                icon: 'M4 5h16v12H4z M8 21h8 M12 17v4' },
+              { id: 'direct', label: t.directLabel, title: t.directTitle, desc: t.directDesc, providers: DIRECT,
+                icon: 'M7 3h7l4 4v14H7z M14 3v5h4 M10 12h5 M10 16h5' },
+            ].map((group, i) => (
+              <div key={group.id} className={`providers-path is-${group.id}`}>
+                <p className="providers-path-label">
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={group.icon} /></svg>
+                  {group.label}<span aria-hidden="true">0{i + 1}</span>
+                </p>
+                <h3>{group.title}</h3>
+                <p className="providers-path-desc">{group.desc}</p>
+                <ul className="providers-roster">
+                  {group.providers.map(p => <li key={p.name}>{p.name}</li>)}
+                </ul>
+              </div>
+            ))}
           </div>
-        </details>
+          <div className="providers-hub">
+            <div className="providers-hub-brand">
+              <img src={`${import.meta.env.BASE_URL}logo-kong-on-dark.png`} alt="" width="68" height="68" loading="lazy" decoding="async" />
+              <div><span className="providers-hub-name">Kongtrol</span><p>{t.panelLabel}</p></div>
+            </div>
+            <h3>{t.merged}</h3>
+            <p className="providers-hub-sub">{t.mergedSub}</p>
+            <ul className="providers-capabilities">
+              {t.capabilities.map((item, i) => (
+                <li key={item.title}>
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d={[
+                      'M4 18V6h16v12z M8 10v4 M12 8v6 M16 11v3 M9 21h6',
+                      'M20 7v5h-5 M4 17v-5h5 M6 7a7 7 0 0 1 11-1l3 6 M4 12l3 6a7 7 0 0 0 11-1',
+                      'M5 4v16 M5 8h8a5 5 0 0 0 5-5 M5 16h8a5 5 0 0 1 5 5 M15 5l3-2 2 3 M15 19l3 2 2-3',
+                    ][i]} />
+                  </svg>
+                  <div><h4>{item.title}</h4><p>{item.desc}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
-        <p className="providers-note">{t.note} <a href={`${pathFor('guia', lang)}#prereqs`}>{t.guide}</a></p>
-        <a className="providers-next" href="#guardian">{t.next}<span aria-hidden="true">↓</span></a>
+        <div className="providers-foot">
+          <details className="providers-more">
+            <summary>{t.details}</summary>
+            <div className="providers-compatibility">
+              {legend([...t.attachKey, { s: 'partial', text: t.stateLong.partial }])}
+              <div className="providers-table-scroll" tabIndex={0} role="region" aria-label={t.tableCaption}>
+                <table className="providers-table">
+                  <caption className="sr-only">{t.tableCaption}</caption>
+                  <thead><tr><th scope="col">VPN</th>{OS_ORDER.map(os => <th key={os} scope="col">{OS_NAME[os]}</th>)}</tr></thead>
+                  <tbody>{[...ATTACH, ...DIRECT].map(p => (
+                    <tr key={p.name}>
+                      <th scope="row">{p.name}<small>{t.kinds[p.kind]}</small></th>
+                      {OS_ORDER.map(os => {
+                        const state = p.os[os]
+                        return <td key={os}>{state
+                          ? <span className={`os is-${state}`} title={t.stateLong[state]}>{t.state[state] || t.stateLong.yes}</span>
+                          : <span aria-label={t.unsupported}>—</span>}</td>
+                      })}
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+              <p className="providers-limit">{t.directKey[0].text}</p>
+              <a href={`${pathFor('guia', lang)}#prereqs`}>{t.guide}</a>
+            </div>
+          </details>
+          <p className="providers-note">{t.note} <a href={`${pathFor('guia', lang)}#prereqs`}>{t.guide}</a></p>
+        </div>
+        <div className="providers-output">
+          <div><p className="providers-output-label">{t.outputLabel}</p><p className="providers-output-title">{t.outputTitle}</p></div>
+          <a className="providers-next" href="#guardian">{t.next}<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </section>
   )

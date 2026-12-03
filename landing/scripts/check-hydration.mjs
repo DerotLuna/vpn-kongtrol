@@ -30,6 +30,30 @@ let runs = 0
 const measurements = []
 const visuals = process.env.KONGTROL_VISUAL_DIR
 if (visuals) await mkdir(visuals, { recursive: true })
+async function checkProviderDiagram(page) {
+  await page.evaluate(() => document.fonts.ready)
+  const layout = await page.evaluate(() => {
+    const diagram = document.querySelector('.providers-diagram').getBoundingClientRect()
+    const inputs = document.querySelector('.providers-inputs').getBoundingClientRect()
+    const hub = document.querySelector('.providers-hub').getBoundingClientRect()
+    const guardian = document.querySelector('#guardian').getBoundingClientRect()
+    const section = document.querySelector('#vpns').getBoundingClientRect()
+    return {
+      stacked: innerWidth <= 700 ? hub.top >= inputs.bottom : hub.left > inputs.right,
+      contained: [...document.querySelectorAll('.providers-path, .providers-hub, .providers-roster li')].every(el => {
+        const box = el.getBoundingClientRect()
+        return box.left >= diagram.left && box.right <= diagram.right
+      }) && [...document.querySelectorAll('.providers-diagram p, .providers-diagram h3, .providers-diagram h4, .providers-roster li')].every(el =>
+        el.scrollWidth <= el.clientWidth + 1),
+      sectionGap: guardian.top - section.bottom,
+      headingInset: document.querySelector('#guardian .section-title').getBoundingClientRect().top - guardian.top,
+    }
+  })
+  assert.equal(layout.stacked, true, 'connection inputs must lead into the hub horizontally or stack on phones')
+  assert.equal(layout.contained, true, 'diagram and provider names must fit without clipping')
+  assert.ok(Math.abs(layout.sectionGap) < 1 && layout.headingInset < 100,
+    'the diagram must continue into the rules section without an empty spacer')
+}
 async function checkArtworkLayout(page) {
   await page.locator('.dl-featured, .dl-mobile').waitFor({ state: 'visible' })
   const layout = await page.evaluate(() => {
@@ -175,11 +199,21 @@ try {
           if (visuals && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
             await page.locator('#vpns').screenshot({ path: resolve(visuals, `providers-${visitor.name}.png`) })
           }
-          await page.locator('.providers-more > summary').click()
+          await page.locator('.providers-more > summary').focus()
+          await page.keyboard.press('Enter')
           assert.equal(await page.locator('.providers-table tbody tr').count(), 15)
           await page.locator('.providers-table').waitFor({ state: 'visible' })
           await page.locator('.providers-more > summary').click()
           assert.equal(await page.locator('.providers-next').getAttribute('href'), '#guardian')
+          await page.locator('.providers-next').click()
+          await page.waitForFunction(() => {
+            const box = document.querySelector('#guardian').getBoundingClientRect()
+            return box.top >= -1 && box.top < innerHeight / 3
+          })
+          if (visuals && lang === 'es' && visitor.name === 'default') {
+            await page.locator('.providers-output').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+            await page.screenshot({ path: resolve(visuals, 'providers-guardian-transition.png') })
+          }
           if (!visitor.mobile) assert.match(await page.locator('#hero-cta .th-ctas-desktop a.primary').innerText(), new RegExp(visitor.os))
           else assert.equal(await page.locator('#hero-cta .th-ctas-mobile').isVisible(), true)
           const board = page.locator('#map .switchboard')
@@ -353,6 +387,10 @@ try {
   for (const width of [320, 768, 960, 1080, 1440, 1920]) {
     await layoutPage.setViewportSize({ width, height: 900 })
     await checkArtworkLayout(layoutPage)
+    await checkProviderDiagram(layoutPage)
+    if (visuals && [320, 768, 1440].includes(width)) {
+      await layoutPage.locator('.providers-diagram').screenshot({ path: resolve(visuals, `provider-diagram-${width}.png`) })
+    }
     if (visuals && width === 320) await layoutPage.locator('.tmux-bar').screenshot({ path: resolve(visuals, 'terminal-bar-320.png') })
     assert.equal(await layoutPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
   }

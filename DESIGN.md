@@ -318,11 +318,15 @@ breathing stays anchored there. The download heading and controls have a clear
 gap and leave the banner's central face unobstructed (ADR-0144).
 
 <!-- feature:providers -->
-The landing's provider story has two readable paths (official app, or file/client)
-converging on one control caption. Plain names replace imitation logo tiles.
-The complete compatibility matrix stays in a native disclosure, including limits.
-A continuation link and shared mineral background connect it to the guardian,
-which explains the next step: choosing destinations for each profile (ADR-0144).
+The provider story is a single Petroleum/jade connection diagram. Two input
+lanes (official app, or file/client) connect through visible ports to a Kongtrol
+hub with the primary color mark and three plain-language capabilities.
+Provider names are non-interactive labels, never imitation logos or links.
+On phones the input lanes stack above the hub. The diagram is deliberately
+static, not another looping demo, and remains complete without JavaScript.
+Compatibility and its limits stay in a secondary native disclosure.
+A compact output row links directly into the light guardian/rules section,
+without a floating arrow, decorative brace or empty transition (ADR-0146).
 
 ### Terminal Window (signature)
 macOS-style title bar with three dots and a centered mono title (`kongtrol — terminal`), always Petroleum (also on Mineral sections), body in `surface`, 14px mono text at full opacity (every line ≥ 4.5:1), a blinking idle caret at the prompt, 12px corners, the only floating element. Content boots on a CSS timeline already present in the prerendered HTML (no layout shift); visitors can type `help`.
