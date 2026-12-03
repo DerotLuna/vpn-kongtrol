@@ -4,7 +4,6 @@ interface LegalSection {
   id: string
   num: string
   label: string // sidebar / jump menu
-  tmux: string // short name in the tmux bar
   title: string
   body: ReactNode[]
   list?: ReactNode[]
@@ -18,7 +17,6 @@ export interface LegalDocContent {
   sub: string
   version: string
   updated: string // ISO date
-  session: string // tmux session name
   summaryBadge: string
   summary: ReactNode[] // short plain-language points, read before anything else
   toc: string

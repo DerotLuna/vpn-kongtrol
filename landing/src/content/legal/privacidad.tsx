@@ -63,7 +63,6 @@ const es: LegalDocContent = {
   sub: 'Qué se queda en tu equipo, qué sale de él y hacia quién.',
   version: VERSION,
   updated: UPDATED,
-  session: 'kongtrol:privacidad',
   summaryBadge: 'En resumen',
   summary: [
     <>Kongtrol es gratis y de código abierto. Lo hace una persona; no hay empresa detrás.</>,
@@ -83,7 +82,7 @@ const es: LegalDocContent = {
     <a href={pathFor('seguridad', 'es')}>política de seguridad</a>.</>,
   sections: [
     {
-      id: 'local', num: '1', label: 'Datos en tu equipo', tmux: 'local', title: 'Lo que se queda en tu equipo',
+      id: 'local', num: '1', label: 'Datos en tu equipo', title: 'Lo que se queda en tu equipo',
       body: [<>Kongtrol guarda sus datos en tu carpeta de usuario (<IC c="~/.kongtrol/" />). Nada de esto se envía a
         nadie:</>],
       list: [
@@ -114,7 +113,7 @@ const es: LegalDocContent = {
         <a href={`${pathFor('guia', 'es')}#uninstall`}>guía</a>.</>],
     },
     {
-      id: 'conexiones', num: '2', label: 'Conexiones propias', tmux: 'conexiones', title: 'Conexiones que Kongtrol hace por su cuenta',
+      id: 'conexiones', num: '2', label: 'Conexiones propias', title: 'Conexiones que Kongtrol hace por su cuenta',
       body: ['Además del tráfico de tus propias VPN, Kongtrol hace solo estas conexiones. Ninguna lleva tu configuración, tus contraseñas ni datos de uso.'],
       list: [
         <><strong>Comprobar tu servidor VPN.</strong> Antes de conectar, y mientras el túnel está activo, abre y
@@ -142,7 +141,7 @@ const es: LegalDocContent = {
         eso depende de cada proveedor y de su política.</>],
     },
     {
-      id: 'panel', num: '3', label: 'Panel web', tmux: 'panel', title: 'Panel web local',
+      id: 'panel', num: '3', label: 'Panel web', title: 'Panel web local',
       body: [<>El panel funciona solo en tu equipo (<IC c="127.0.0.1" />). Kongtrol lo abre con un código de un solo
         uso y el navegador recibe una cookie de sesión local (<IC c="kongtrol_session" />, HttpOnly) y una clave de
         sesión que la pestaña guarda mientras está abierta. Ninguna contiene tu token ni sale de tu equipo; la sesión
@@ -152,7 +151,7 @@ const es: LegalDocContent = {
         ni a otro tercero.</>],
     },
     {
-      id: 'sitio', num: '4', label: 'Este sitio web', tmux: 'sitio', title: 'Este sitio web (kongtrol.app)',
+      id: 'sitio', num: '4', label: 'Este sitio web', title: 'Este sitio web (kongtrol.app)',
       body: [<>Este sitio no usa cookies, analíticas ni píxeles de seguimiento. Sirve sus propias tipografías y tu
         navegador no pide nada a terceros mientras lo visitas. Solo guarda el idioma que elijas
         (<IC c="kglang" />).</>,
@@ -163,7 +162,7 @@ const es: LegalDocContent = {
         {ext(GITHUB_PRIVACY, 'declaración de privacidad de GitHub')}.</>],
     },
     {
-      id: 'control', num: '5', label: 'Tu control', tmux: 'control', title: 'Cómo controlarlo',
+      id: 'control', num: '5', label: 'Tu control', title: 'Cómo controlarlo',
       body: ['Qué puedes cambiar:'],
       list: [
         <><strong>IP pública:</strong> apagada por defecto. Actívala o apágala en el panel (Seguridad), en el
@@ -178,7 +177,7 @@ const es: LegalDocContent = {
       ],
     },
     {
-      id: 'cambios', num: '6', label: 'Cambios', tmux: 'cambios', title: 'Cambios a esta política',
+      id: 'cambios', num: '6', label: 'Cambios', title: 'Cambios a esta política',
       body: [<>Esta política cambia cuando cambia lo que hace el programa. Cada versión lleva su número y fecha
         arriba, y su historial queda en el repositorio de GitHub.</>],
     },
@@ -191,7 +190,6 @@ const en: LegalDocContent = {
   sub: 'What stays on your computer, what leaves it, and to whom.',
   version: VERSION,
   updated: UPDATED,
-  session: 'kongtrol:privacy',
   summaryBadge: 'In short',
   summary: [
     <>Kongtrol is free and open source. One person makes it; there is no company behind it.</>,
@@ -211,7 +209,7 @@ const en: LegalDocContent = {
     <a href={pathFor('seguridad', 'en')}>security policy</a>.</>,
   sections: [
     {
-      id: 'local', num: '1', label: 'Data on your computer', tmux: 'local', title: 'What stays on your computer',
+      id: 'local', num: '1', label: 'Data on your computer', title: 'What stays on your computer',
       body: [<>Kongtrol keeps its data in your user folder (<IC c="~/.kongtrol/" />). None of it is sent to
         anyone:</>],
       list: [
@@ -242,7 +240,7 @@ const en: LegalDocContent = {
         <a href={`${pathFor('guia', 'en')}#uninstall`}>guide</a>.</>],
     },
     {
-      id: 'conexiones', num: '2', label: 'Its own connections', tmux: 'connections', title: 'Connections Kongtrol makes on its own',
+      id: 'conexiones', num: '2', label: 'Its own connections', title: 'Connections Kongtrol makes on its own',
       body: ['Besides the traffic of your own VPNs, Kongtrol makes only these connections. None of them carries your configuration, passwords or usage data.'],
       list: [
         <><strong>Checking your VPN server.</strong> Before connecting, and while the tunnel is up, it opens and
@@ -269,7 +267,7 @@ const en: LegalDocContent = {
         depends on each provider and its policy.</>],
     },
     {
-      id: 'panel', num: '3', label: 'Web dashboard', tmux: 'dashboard', title: 'Local web dashboard',
+      id: 'panel', num: '3', label: 'Web dashboard', title: 'Local web dashboard',
       body: [<>The dashboard runs only on your computer (<IC c="127.0.0.1" />). Kongtrol opens it with a one-time
         code and the browser gets a local session cookie (<IC c="kongtrol_session" />, HttpOnly) and a session key the
         tab keeps while it is open. Neither holds your token or leaves your computer; the session expires on its own.</>,
@@ -278,7 +276,7 @@ const en: LegalDocContent = {
         third party.</>],
     },
     {
-      id: 'sitio', num: '4', label: 'This website', tmux: 'website', title: 'This website (kongtrol.app)',
+      id: 'sitio', num: '4', label: 'This website', title: 'This website (kongtrol.app)',
       body: [<>This site uses no cookies, analytics or tracking pixels. It serves its own fonts, and your browser
         asks no third party for anything while you visit. It only stores the language you pick
         (<IC c="kglang" />).</>,
@@ -289,7 +287,7 @@ const en: LegalDocContent = {
         {ext(GITHUB_PRIVACY, 'GitHub General Privacy Statement')}.</>],
     },
     {
-      id: 'control', num: '5', label: 'Your control', tmux: 'control', title: 'How to control it',
+      id: 'control', num: '5', label: 'Your control', title: 'How to control it',
       body: ['What you can change:'],
       list: [
         <><strong>Public IP:</strong> off by default. Turn it on or off in the dashboard (Security), in the setup
@@ -304,7 +302,7 @@ const en: LegalDocContent = {
       ],
     },
     {
-      id: 'cambios', num: '6', label: 'Changes', tmux: 'changes', title: 'Changes to this policy',
+      id: 'cambios', num: '6', label: 'Changes', title: 'Changes to this policy',
       body: [<>This policy changes when what the program does changes. Each version carries its number and date at
         the top, and its history stays in the GitHub repository.</>],
     },

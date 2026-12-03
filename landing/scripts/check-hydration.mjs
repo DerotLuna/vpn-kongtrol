@@ -30,6 +30,39 @@ let runs = 0
 const measurements = []
 const visuals = process.env.KONGTROL_VISUAL_DIR
 if (visuals) await mkdir(visuals, { recursive: true })
+async function checkArtworkLayout(page) {
+  await page.locator('.dl-featured, .dl-mobile').waitFor({ state: 'visible' })
+  const layout = await page.evaluate(() => {
+    const section = document.querySelector('#guardian').getBoundingClientRect()
+    const guardian = document.querySelector('.network-stage--guardian').getBoundingClientRect()
+    const art = document.querySelector('.guardian-art').getBoundingClientRect()
+    const banner = document.querySelector('.network-stage--download').getBoundingClientRect()
+    const scale = banner.width / 1132
+    const face = { left: banner.left + 500 * scale, right: banner.left + 635 * scale,
+      top: banner.top + 65 * scale, bottom: banner.top + 170 * scale }
+    const heading = document.querySelector('.dl-lead-text').getBoundingClientRect()
+    const controls = document.querySelector('.dl-featured, .dl-mobile')?.getBoundingClientRect()
+    const overlaps = r => r && r.left < face.right && r.right > face.left && r.top < face.bottom && r.bottom > face.top
+    const gap = !controls ? 0 : controls.left >= heading.right ? controls.left - heading.right : controls.top - heading.bottom
+    return { artWidth: art.width, baseline: guardian.bottom - section.bottom,
+      overlaps: overlaps(controls), gap }
+  })
+  assert.ok(layout.artWidth <= 340, 'guardian must stay close to its native 335px width')
+  assert.ok(Math.abs(layout.baseline - 18) < 1, 'guardian torso must meet the section boundary')
+  assert.equal(layout.overlaps, false, 'download controls must leave the illustrated face clear')
+  assert.ok(layout.gap >= 32, 'download title and controls need a clear gap')
+  const control = page.getByRole('button', { name: /Pausar animaciones|Pause animations/ })
+  assert.equal(await control.isVisible(), true, 'motion control must remain accessible at every width')
+  assert.equal(await control.evaluate(el => !!el.closest('.tmux-right') && !el.closest('[aria-hidden="true"]')), true,
+    'motion control belongs in the accessible status bar')
+  assert.equal(await page.locator('.tmux-windows').evaluate(el => [...el.querySelectorAll('a')].every(link => {
+    const text = document.createRange()
+    text.selectNodeContents(link)
+    const content = text.getBoundingClientRect()
+    const box = link.getBoundingClientRect()
+    return content.left >= box.left && content.right <= box.right
+  })), true, 'global navigation labels must fit their targets, including at 320px')
+}
 try {
   browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge', headless: true } : { headless: true })
   const entries = [
@@ -85,6 +118,11 @@ try {
       try {
         assert.equal((await page.goto(origin + path)).status(), 200)
         await page.waitForFunction(() => document.documentElement.hasAttribute('data-ready'))
+        assert.equal(await page.locator('.tmux-windows a').count(), 5)
+        assert.equal(await page.locator('.tmux-windows a[aria-current="page"]').count(), 1)
+        for (const link of await page.locator('.tmux-windows a').all()) assert.equal(await link.isVisible(), true)
+        assert.equal(await page.locator('.footer nav').count(), 0)
+        assert.equal(await page.locator('.motion-control').count(), 1)
         assert.equal(await page.locator('html').getAttribute('data-theme'), null)
         assert.equal(await page.locator('html').getAttribute('data-device'), visitor.mobile ? 'mobile' : null)
         if (kind === 'home' && visitor.name === 'default') {
@@ -99,6 +137,10 @@ try {
         }
         if (visuals && kind === 'home' && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
           await page.screenshot({ path: resolve(visuals, `home-${visitor.name}.png`) })
+        }
+        if (visuals && kind !== 'home' && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
+          await page.evaluate(() => document.fonts.ready)
+          await page.screenshot({ path: resolve(visuals, `navigation-${kind}-${visitor.name}.png`) })
         }
         const islands = await page.locator('astro-island').all()
         for (const island of islands) {
@@ -116,6 +158,16 @@ try {
         assert.equal(await page.evaluate(() => [...window.__ssrNodes].every(([island, node]) => !island.isConnected || island.contains(node))), true,
           'hydration replaced server-rendered DOM')
         if (kind === 'home') {
+          assert.equal(await page.locator('.providers-roster li').count(), 15)
+          assert.equal(await page.locator('.providers-more').getAttribute('open'), null)
+          if (visuals && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
+            await page.locator('#vpns').screenshot({ path: resolve(visuals, `providers-${visitor.name}.png`) })
+          }
+          await page.locator('.providers-more > summary').click()
+          assert.equal(await page.locator('.providers-table tbody tr').count(), 15)
+          await page.locator('.providers-table').waitFor({ state: 'visible' })
+          await page.locator('.providers-more > summary').click()
+          assert.equal(await page.locator('.providers-next').getAttribute('href'), '#guardian')
           if (!visitor.mobile) assert.match(await page.locator('#hero-cta .th-ctas-desktop a.primary').innerText(), new RegExp(visitor.os))
           else assert.equal(await page.locator('#hero-cta .th-ctas-mobile').isVisible(), true)
           const board = page.locator('#map .switchboard')
@@ -132,6 +184,7 @@ try {
           assert.equal(await page.locator('.network-pause, .network-caption, .network-canvas').count(), 0)
           assert.equal(await stage.locator('.banner-digits text').count(), 6)
           assert.equal(await page.locator('#guardian').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(244, 247, 245)')
+          await checkArtworkLayout(page)
           const sizes = await page.evaluate(() => {
             const stage = document.querySelector('.network-stage--download').getBoundingClientRect()
             const section = document.querySelector('#install').getBoundingClientRect()
@@ -267,6 +320,31 @@ try {
     el.querySelector('.footer-meta').getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom),
   'footer content must fit narrow phones')
   await narrowContext.close()
+  const layoutContext = await browser.newContext({ reducedMotion: 'reduce' })
+  const layoutPage = await layoutContext.newPage()
+  await layoutPage.goto(origin)
+  await layoutPage.getByRole('button', { name: 'Pausar animaciones' }).waitFor()
+  await layoutPage.locator('#install').scrollIntoViewIfNeeded()
+  await layoutPage.locator('.dl-featured, .dl-mobile').waitFor({ state: 'visible' })
+  for (const width of [320, 768, 960, 1080, 1440, 1920]) {
+    await layoutPage.setViewportSize({ width, height: 900 })
+    await checkArtworkLayout(layoutPage)
+    assert.equal(await layoutPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
+  }
+  // Directional hiding must not remove the header from keyboard navigation.
+  await layoutPage.setViewportSize({ width: 1365, height: 900 })
+  await layoutPage.evaluate(() => window.scrollTo(0, 0))
+  await layoutPage.waitForFunction(() => !document.querySelector('.nav').classList.contains('is-away'))
+  await layoutPage.evaluate(() => window.scrollTo(0, 900))
+  await layoutPage.waitForFunction(() => document.querySelector('.nav').classList.contains('is-away'))
+  await layoutPage.evaluate(() => window.scrollTo(0, 800))
+  await layoutPage.waitForFunction(() => !document.querySelector('.nav').classList.contains('is-away'))
+  await layoutPage.evaluate(() => window.scrollTo(0, 1000))
+  await layoutPage.waitForFunction(() => document.querySelector('.nav').classList.contains('is-away'))
+  await layoutPage.locator('.nav-logo').focus()
+  await layoutPage.waitForFunction(() => document.querySelector('.nav').getBoundingClientRect().top >= 0)
+  assert.equal(await layoutPage.locator('.nav-logo').evaluate(el => el === document.activeElement), true)
+  await layoutContext.close()
   const staticContext = await browser.newContext({ javaScriptEnabled: false })
   for (const [path, , kind] of entries) {
     const page = await staticContext.newPage()
@@ -277,6 +355,8 @@ try {
     if (kind === 'home') {
       assert.equal(await page.locator('.attach-radar img').evaluate(el => getComputedStyle(el).opacity), '1')
       assert.equal(await page.locator('.hero-contour').evaluate(el => getComputedStyle(el, '::before').animationName), 'none')
+      await page.locator('.providers-more > summary').click()
+      await page.locator('.providers-table').waitFor({ state: 'visible' })
     }
     await page.close()
   }

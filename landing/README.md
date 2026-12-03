@@ -27,6 +27,16 @@ there is no theme switch. Language follows the browser until the visitor picks o
 pick is stored (`kglang`) and wins; switching keeps the section being read and cross-fades
 (cross-document View Transitions where supported).
 
+<!-- feature:landing_navigation -->
+The minimal header holds the logo, contextual download action, GitHub and language.
+It hides when scrolling down and returns on upward scroll or keyboard focus.
+All pages share the bottom Home/Guide/Privacy/Security/Terms navigation, with a
+compact "armed"/motion-control row on phones. Local section menus remain separate;
+the footer does not repeat the global links.
+GitHub stars are read once per build (`scripts/github-stars.ts`, five-second limit).
+The number is omitted on failure and refreshed on the next build, never fetched
+by the visitor's browser (ADR-0144).
+
 <!-- feature:brand_identity -->
 Full-color logos preserve the supplied PNG; rejected vector reconstructions are not used
 (ADR-0138). Sharing uses the existing network banner with large product copy:
@@ -150,10 +160,18 @@ The download lead overlays the banner, which fades into petroleum before the
 light alternatives and help. GSAP loops the connections and binary digits;
 the attach demo loops with Kong appearing after the illustrated connection.
 A lazy Three.js field adds decorative routes without addresses or visitor data.
-One localized control stops the motion and Lenis throughout the page and saves
+One localized icon next to "armed" in the bottom bar stops motion and Lenis and saves
 the choice locally. Reduced motion and save-data leave static art; GSAP and
 Three.js suspend offscreen and in hidden tabs. WebGL failure keeps the CSS
-backdrop. The enlarged 335px guardian contains no added source detail.
+backdrop. The guardian stays near its native 335px width, emerging from the
+section's lower edge. The download heading and controls stay apart and clear of
+the central face. Phones retain a compact bottom status bar with the motion control.
+
+<!-- feature:providers -->
+The provider section presents app attachment and file/client connections as two
+paths to the same control surface, followed by a continuation to the guardian.
+Provider names remain visible; the full per-OS matrix and limits are in a native
+disclosure that works without JavaScript. No provider support changed.
 No local test implies a production Lighthouse/ranking guarantee.
 
 The canonical host is `https://kongtrol.app/`. If it ever changes, update `SITE_URL` in

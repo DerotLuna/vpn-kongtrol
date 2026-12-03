@@ -3,11 +3,11 @@
    (.btn-download / .th-btn.primary), outlined secondaries (.btn-ghost /
    .th-btn). Every target is ≥44px (Apple HIG 44×44 pt hit region). */
 
-/* ── Header: GitHub link — always visible, icon only, named by aria-label ── */
+/* GitHub stars are baked into the page; no visitor request goes to GitHub. */
 .nav-gh {
   position: relative;
-  display: inline-grid; place-items: center;
-  width: 38px; height: 38px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 44px; height: 44px; padding: 0 12px; flex-shrink: 0;
   color: var(--text-muted); background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius);
   transition: color 0.15s, background-color 0.15s, border-color 0.15s;
@@ -15,6 +15,7 @@
 /* the box matches the theme/lang switchers; the hit region reaches 44×44 */
 .nav-gh::before { content: ''; position: absolute; inset: -3px; }
 .nav-gh:hover { color: var(--signal); background: var(--signal-soft); border-color: var(--signal-line); text-decoration: none; }
+.nav-stars { font: 500 .75rem var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ── Header: download button, revealed once the hero's own one scrolls away ──
    It always keeps its box (no layout shift); hidden = visibility:hidden, so it

@@ -3,6 +3,16 @@ import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { JSDOM } from 'jsdom'
 import assert from 'node:assert/strict'
+import { githubStars } from './github-stars.ts'
+
+for (const value of [0, 42, 12345]) {
+  assert.equal(await githubStars(async () => Response.json({ stargazers_count: value })), value)
+}
+for (const value of [null, {}, { stargazers_count: '42' }, { stargazers_count: -1 }, { stargazers_count: 1.5 }]) {
+  assert.equal(await githubStars(async () => Response.json(value)), null)
+}
+assert.equal(await githubStars(async () => new Response('', { status: 403 })), null)
+assert.equal(await githubStars(async () => { throw new Error('offline') }), null)
 
 const dist = resolve(import.meta.dirname, '..', 'dist')
 const pages = [
@@ -22,6 +32,11 @@ for (const [, es, en, esFile, enFile] of pages) {
     const doc = dom.window.document
     assert.equal(doc.documentElement.lang, lang)
     assert.equal(doc.querySelectorAll('h1').length, 1, `${file}: one h1`)
+    const navigation = [...doc.querySelectorAll('.tmux-windows a')]
+    assert.equal(navigation.length, 5, `${file}: persistent global navigation`)
+    assert.equal(navigation.filter(a => a.getAttribute('aria-current') === 'page').length, 1)
+    assert.equal(new URL(navigation.find(a => a.getAttribute('aria-current') === 'page').href, urls[lang]).href, urls[lang])
+    assert.equal(doc.querySelectorAll('.footer nav').length, 0, `${file}: no duplicate footer menu`)
     assert.ok(doc.querySelector('main').textContent.trim().length > 2000, `${file}: static content`)
     assert.equal(doc.querySelector('link[rel=canonical]').href, urls[lang])
     for (const alternate of ['es', 'en', 'x-default']) assert.equal(

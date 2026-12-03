@@ -28,7 +28,6 @@ const es: LegalDocContent = {
   sub: 'Cómo reportar una vulnerabilidad de forma privada y qué esperar después.',
   version: VERSION,
   updated: UPDATED,
-  session: 'kongtrol:seguridad',
   summaryBadge: 'En resumen',
   summary: [
     <>¿Encontraste una vulnerabilidad? Repórtala en privado en GitHub: {report}.</>,
@@ -46,7 +45,7 @@ const es: LegalDocContent = {
     <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</>,
   sections: [
     {
-      id: 'reportar', num: '1', label: 'Cómo reportar', tmux: 'reportar', title: 'Cómo reportar',
+      id: 'reportar', num: '1', label: 'Cómo reportar', title: 'Cómo reportar',
       body: [<>Usa el reporte privado de vulnerabilidades de GitHub: {report}. Solo lo ve el mantenedor. No
         publiques detalles en issues, discusiones ni redes sociales hasta que haya una corrección.</>,
       'Incluye, si puedes:'],
@@ -59,7 +58,7 @@ const es: LegalDocContent = {
       ],
     },
     {
-      id: 'alcance', num: '2', label: 'Alcance', tmux: 'alcance', title: 'Qué está en alcance',
+      id: 'alcance', num: '2', label: 'Alcance', title: 'Qué está en alcance',
       body: ['En alcance: el código de este repositorio y los binarios publicados en la última versión.'],
       list: [
         'Fugas de tráfico o DNS que el kill switch, el DNS guard o las reglas deberían impedir.',
@@ -73,7 +72,7 @@ const es: LegalDocContent = {
       after: ['Fuera de alcance: los clientes y servicios de los proveedores VPN, ataques que ya requieren control de administrador del equipo, denegación de servicio por volumen, ingeniería social y cabeceras faltantes sin impacto demostrable.'],
     },
     {
-      id: 'respuesta', num: '3', label: 'Respuesta', tmux: 'respuesta', title: 'Qué esperar',
+      id: 'respuesta', num: '3', label: 'Respuesta', title: 'Qué esperar',
       body: ['Intentaré responder lo antes posible; es un proyecto sin fines de lucro mantenido por una persona, así que no hay plazos garantizados.'],
       list: [
         'Te confirmaré la recepción y, después, si el problema se confirma y su gravedad.',
@@ -82,17 +81,17 @@ const es: LegalDocContent = {
       ],
     },
     {
-      id: 'versiones', num: '4', label: 'Versiones', tmux: 'versiones', title: 'Versiones con soporte',
+      id: 'versiones', num: '4', label: 'Versiones', title: 'Versiones con soporte',
       body: [<>Kongtrol está en beta: solo la última versión publicada en {releases} recibe correcciones de
         seguridad. Actualiza antes de reportar si puedes.</>],
     },
     {
-      id: 'buena-fe', num: '5', label: 'Buena fe', tmux: 'buena-fe', title: 'Investigación de buena fe',
+      id: 'buena-fe', num: '5', label: 'Buena fe', title: 'Investigación de buena fe',
       body: [<>Si investigas de buena fe, en tus propios equipos, sin acceder a datos de otras personas y siguiendo
         esta política, no tomaré acciones contra ti y trabajaré contigo para entender y corregir el problema.</>],
     },
     {
-      id: 'detalles', num: '6', label: 'Detalles técnicos', tmux: 'detalles', title: 'Cómo se protege Kongtrol',
+      id: 'detalles', num: '6', label: 'Detalles técnicos', title: 'Cómo se protege Kongtrol',
       body: [<>Qué conexiones hace, cómo funcionan el ayudante del sistema, el kill switch y el DNS guard, y cómo
         verificar una descarga: {techDoc} (en inglés).</>],
     },
@@ -105,7 +104,6 @@ const en: LegalDocContent = {
   sub: 'How to report a vulnerability privately and what to expect next.',
   version: VERSION,
   updated: UPDATED,
-  session: 'kongtrol:security',
   summaryBadge: 'In short',
   summary: [
     <>Found a vulnerability? Report it privately on GitHub: {report}.</>,
@@ -123,7 +121,7 @@ const en: LegalDocContent = {
     <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</>,
   sections: [
     {
-      id: 'reportar', num: '1', label: 'How to report', tmux: 'report', title: 'How to report',
+      id: 'reportar', num: '1', label: 'How to report', title: 'How to report',
       body: [<>Use GitHub private vulnerability reporting: {report}. Only the maintainer can see it. Do not post
         details in issues, discussions or social media until a fix is out.</>,
       'If you can, include:'],
@@ -136,7 +134,7 @@ const en: LegalDocContent = {
       ],
     },
     {
-      id: 'alcance', num: '2', label: 'Scope', tmux: 'scope', title: 'What is in scope',
+      id: 'alcance', num: '2', label: 'Scope', title: 'What is in scope',
       body: ['In scope: the code in this repository and the binaries of the latest release.'],
       list: [
         'Traffic or DNS leaks that the kill switch, DNS guard or rules should prevent.',
@@ -150,7 +148,7 @@ const en: LegalDocContent = {
       after: ['Out of scope: VPN providers\' own clients and services, attacks that already require administrator control of the machine, volumetric denial of service, social engineering, and missing headers with no demonstrable impact.'],
     },
     {
-      id: 'respuesta', num: '3', label: 'Response', tmux: 'response', title: 'What to expect',
+      id: 'respuesta', num: '3', label: 'Response', title: 'What to expect',
       body: ['I will try to answer as soon as possible; this is a non-profit project maintained by one person, so there are no guaranteed timelines.'],
       list: [
         'I will confirm receipt and, later, whether the issue is confirmed and how severe it is.',
@@ -159,18 +157,18 @@ const en: LegalDocContent = {
       ],
     },
     {
-      id: 'versiones', num: '4', label: 'Versions', tmux: 'versions', title: 'Supported versions',
+      id: 'versiones', num: '4', label: 'Versions', title: 'Supported versions',
       body: [<>Kongtrol is in beta: only the latest release on {releases} gets security fixes. Update before
         reporting if you can.</>],
     },
     {
-      id: 'buena-fe', num: '5', label: 'Good faith', tmux: 'good-faith', title: 'Good-faith research',
+      id: 'buena-fe', num: '5', label: 'Good faith', title: 'Good-faith research',
       body: [<>If you research in good faith, on your own machines, without accessing other people's data and
         following this policy, I will not take action against you and will work with you to understand and fix
         the issue.</>],
     },
     {
-      id: 'detalles', num: '6', label: 'Technical details', tmux: 'details', title: 'How Kongtrol is secured',
+      id: 'detalles', num: '6', label: 'Technical details', title: 'How Kongtrol is secured',
       body: [<>Which connections it makes, how the system helper, the kill switch and the DNS guard work, and how to
         verify a download: {techDoc}.</>],
     },

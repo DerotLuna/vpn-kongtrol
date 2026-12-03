@@ -28,7 +28,7 @@ export default function NetworkStage({ mode, children }: {
     void import('gsap').then(({ gsap }) => {
       if (disposed || reduced.matches) return
       const context = gsap.context(() => {
-        gsap.to('[data-breathe]', { y: -8, scale: 1.018, duration: 3.5, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        gsap.to('[data-breathe]', { scale: 1.012, duration: 3.5, repeat: -1, yoyo: true, ease: 'sine.inOut' })
         gsap.to('[data-node]', { scale: 1.15, transformOrigin: '50% 50%', duration: 2.5, stagger: { each: 0.2, repeat: -1, yoyo: true }, ease: 'sine.inOut' })
         gsap.to('[data-pulse]', { strokeDashoffset: -120, duration: 2, stagger: 0.18, repeat: -1, ease: 'none' })
         gsap.to('[data-digit]', { opacity: 0.7, duration: 1.5, stagger: { each: 0.18, repeat: -1, yoyo: true }, ease: 'sine.inOut' })

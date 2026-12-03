@@ -1,26 +1,28 @@
 /* The download lead sits over the artwork; alternatives use a light surface. */
 
 .section.dl-section { padding: 0; background: transparent; }
-.dl-band { padding: var(--section-y) 0 calc(var(--section-y) * 0.8); background: transparent; }
+.dl-band { padding: clamp(150px, 18vw, 200px) 0 calc(var(--section-y) * 0.8); background: transparent; }
 .dl-rest-shell { background: #f4f7f5; color: var(--text); padding: 36px 0 var(--section-y); }
 .dl-rest { padding-top: 0; }
 
-/* heading + recommended file: one row from 1080 px, stacked below */
+/* Keep the illustrated face between the heading and the download controls. */
 @media (min-width: 1080px) {
-  .dl-lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
-  .dl-lead .dl-featured { margin-top: 0; }
+  .dl-band { padding-top: var(--section-y); }
+  .dl-lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, .7fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+  .dl-lead .dl-featured, .dl-lead .dl-mobile { grid-column: 3; margin-top: 0; }
 }
 .dl-lead-text .section-sub { max-width: 44ch; }
 
 /* The recommended file sits beside the heading without a dividing line. */
 .dl-featured {
-  margin-top: 24px; padding: 0;
+  margin-top: 48px; padding: 0;
   display: grid; gap: 14px; justify-items: start;
 }
 @media (min-width: 1080px) {
   .dl-lead .dl-featured { padding: 0; }
 }
 .dl-featured-head, .dl-featured-body { display: grid; gap: 8px; min-width: 0; }
+.dl-featured .btn-download { max-width: 100%; white-space: normal; }
 .dl-featured-title {
   margin: 0; font-family: var(--font-mono); font-weight: 500;
   font-size: 0.95rem; line-height: 1.4; letter-spacing: 0.01em; color: var(--text-muted); text-wrap: pretty;
@@ -81,7 +83,7 @@
 .dl-all a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .dl-all a:hover { color: var(--signal); }
 
-.dl-mobile { margin-top: 24px; }
+.dl-mobile { margin-top: 48px; }
 
 /* "¿Qué descargo?" (ADR-0077): three short definitions, no cards */
 .dl-what { margin-bottom: 8px; }

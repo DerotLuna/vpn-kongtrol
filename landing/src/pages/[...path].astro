@@ -13,8 +13,6 @@ import Features from '../components/sections/Features'
 import Security from '../components/sections/Security'
 import UnderTheHood from '../components/sections/UnderTheHood'
 import Download from '../components/sections/Download'
-import TmuxBar from '../components/ui/TmuxBar'
-import { homeWindows, guideWindows } from '../content/windows'
 import { cmdrefGroups } from '../content/cmdref'
 import LegalPage from '../components/LegalPage.astro'
 import Guardian from '../components/Guardian.astro'
@@ -86,8 +84,4 @@ const guideContent = lang === 'es' ? guideES : guideEN
       </noscript>
     </>
   ) : <LegalPage page={page} lang={lang} />}
-  {(page === 'home' || page === 'guia') && (
-    <TmuxBar slot="navigation" lang={lang} windows={page === 'home' ? homeWindows(lang) : guideWindows(lang)}
-      session={page === 'home' ? 'kongtrol' : 'kongtrol:guia'} showStatus={page === 'home'} client:load />
-  )}
 </Site>

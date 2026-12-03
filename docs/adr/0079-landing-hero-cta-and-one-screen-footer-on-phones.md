@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-11-20
 
-Status: Accepted · Date: 2026-11-20 · Decision-makers: project maintainer (owner)
+Status: Partially superseded by ADR-0144 (footer links, mobile bottom navigation and persistent section menu; hero and footer sizing retained) · Date: 2026-11-20 · Decision-makers: project maintainer (owner)
 
 ## Context and Problem Statement
 

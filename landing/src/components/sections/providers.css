@@ -1,108 +1,50 @@
-/* Providers section (#vpns) — version 2.3.0 · 2026-11-18.
-   Only .providers-*, .provider*, .os* rules live here; tokens come from index.css. */
-
-.providers-group { margin-top: 36px; }
-.providers-group + .providers-group { margin-top: 44px; }
-.providers-group-title {
-  font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; line-height: 1.3;
-  color: var(--text);
+/* feature:providers */
+.providers-section { padding-bottom: 0; background: #f4f7f5; color: #0b2538; }
+.providers-intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: end; }
+.providers-intro .section-title span { color: var(--signal); }
+.providers-intro-copy { max-width: 42ch; color: var(--text-muted); line-height: 1.7; padding-bottom: 6px; }
+.providers-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 44px; }
+.providers-path { position: relative; padding: 28px 0 0; border-top: 2px solid #006b57; }
+.providers-path.is-direct { border-color: #285b72; }
+.providers-path-label { display: flex; align-items: center; gap: 14px; color: #006b57; font: 500 11px/1.5 var(--font-mono); letter-spacing: .08em; }
+.is-direct .providers-path-label { color: #285b72; }
+.providers-path-label > span { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid currentColor; border-radius: 50%; }
+.providers-path h3 { margin-top: 18px; font: 600 clamp(1.25rem, 1rem + .7vw, 1.6rem)/1.3 var(--font-display); max-width: 28ch; }
+.providers-path-desc { margin-top: 10px; max-width: 48ch; font-size: .94rem; line-height: 1.65; color: var(--text-muted); }
+.providers-roster { display: flex; flex-wrap: wrap; align-content: start; gap: 0 18px; list-style: none; margin-top: 24px; }
+.providers-roster li { padding: 9px 0; font: 500 .9rem/1.3 var(--font-display); border-bottom: 1px solid var(--border); }
+.providers-join { height: 72px; }
+.providers-join svg { display: block; width: 100%; height: 100%; fill: none; stroke: #64877e; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.providers-shared { text-align: center; }
+.providers-shared-title { font: 600 clamp(1.3rem, 1rem + 1vw, 1.8rem)/1.3 var(--font-display); }
+.providers-shared > p + p { margin-top: 10px; font-size: .94rem; color: var(--text-muted); }
+.providers-more { margin: 28px auto 0; max-width: 880px; border-block: 1px solid var(--border); }
+.providers-more > summary { padding: 16px 0; min-height: 48px; cursor: pointer; color: var(--signal); font-size: .94rem; }
+.providers-compatibility { padding: 4px 0 24px; }
+.providers-legend { display: grid; gap: 8px; margin-bottom: 22px; }
+.providers-legend-item { display: grid; grid-template-columns: 80px 1fr; gap: 12px; align-items: baseline; }
+.providers-legend dd { font-size: .86rem; line-height: 1.5; color: var(--text-muted); }
+.providers-compatibility .os { color: var(--text-muted); font: 500 .8rem/1.5 var(--font-mono); }
+.providers-compatibility .is-auto { color: var(--signal); }
+.providers-table-scroll { overflow-x: auto; }
+.providers-table { width: 100%; border-collapse: collapse; font-size: .88rem; text-align: left; }
+.providers-table th, .providers-table td { border-bottom: 1px solid var(--border); padding: 12px 16px; }
+.providers-table th:first-child { padding-left: 0; min-width: 160px; }
+.providers-table th { font-weight: 600; }
+.providers-table th small { display: block; font-size: .72rem; color: var(--text-muted); font-weight: 400; margin-top: 3px; }
+.providers-table td { white-space: nowrap; }
+.providers-limit { margin: 18px 0 10px; color: var(--text-muted); font-size: .88rem; }
+.providers-note { margin: 16px auto 0; text-align: center; max-width: 80ch; color: var(--text-dim); font-size: .78rem; line-height: 1.6; }
+.providers-next { display: flex; align-items: center; flex-direction: column; gap: 12px; width: fit-content; margin: 40px auto 0; padding: 8px 12px 0; color: var(--signal); text-align: center; font-size: .9rem; }
+.providers-next > span { font-size: 24px; line-height: 1; }
+.providers-section + .guardian-section { position: relative; padding-top: 60px; }
+.providers-section + .guardian-section::before { content: ''; position: absolute; width: 1px; height: 36px; top: 0; left: 50%; background: linear-gradient(#64877e, transparent); }
+@media (max-width: 700px) {
+  .providers-intro, .providers-paths { grid-template-columns: 1fr; gap: 24px; }
+  .providers-paths { gap: 32px; margin-top: 32px; }
+  .providers-roster { margin-top: 16px; }
+  .providers-join { height: 48px; }
+  .providers-join svg { display: none; }
+  .providers-join::after { content: ''; display: block; height: 100%; width: 1px; background: #64877e; margin-inline: auto; }
+  .providers-next { margin-top: 28px; }
 }
-.providers-group-desc { margin-top: 6px; font-size: 0.92rem; color: var(--text-muted); max-width: 70ch; }
-
-.provider-grid {
-  list-style: none; margin: 16px 0 0; padding: 0;
-  display: grid; gap: 10px;
-}
-.provider-grid.is-attach { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.provider-grid.is-direct { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-/* Group tint: attach = --signal, direct = --steel (green --live is only for
-   "connected", never a group). Used only for borders, the corner tick and a
-   faint wash — letters stay --text for contrast. */
-.provider-grid.is-attach { --tint: var(--signal-mark); }
-.provider-grid.is-direct { --tint: var(--steel); }
-
-.provider {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; row-gap: 12px;
-  align-items: center; min-width: 0;
-  padding: 14px; border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface); transition: border-color 0.2s, background-color 0.2s;
-}
-.provider:hover {
-  border-color: color-mix(in srgb, var(--tint) 45%, var(--border));
-  background: var(--surface-2);
-}
-
-/* Monogram tile: our own mark, never a brand's logo or colour (ADR-0023).
-   Fixed 44×44 box, so nothing shifts while the display font loads. */
-.provider-mark {
-  position: relative; box-sizing: border-box; width: 44px; height: 44px;
-  display: grid; place-items: center; border-radius: 11px;
-  font-family: var(--font-display); font-size: 1rem; font-weight: 600; letter-spacing: -0.02em;
-  line-height: 1; color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--tint) 30%, var(--border-2));
-  background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 14%, var(--surface)) 0%, var(--bg) 100%);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 7%, transparent);
-  transition: border-color 0.2s, transform 0.2s var(--expo-out);
-}
-.provider-mark::after {
-  content: ''; position: absolute; top: 6px; right: 6px; width: 5px; height: 5px;
-  border-radius: 50%; background: var(--tint);
-}
-.provider:hover .provider-mark {
-  border-color: color-mix(in srgb, var(--tint) 60%, var(--border-2));
-  transform: translateY(-1px);
-}
-
-.provider-text { display: grid; gap: 2px; min-width: 0; }
-.provider-name {
-  font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; line-height: 1.2;
-  color: var(--text); overflow-wrap: anywhere;
-}
-.provider-kind {
-  font-family: var(--font-mono); font-size: var(--text-min); letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--text-dim);
-}
-
-/* OS chips: the state word is visible text, never colour alone (WCAG 1.4.1). */
-.provider-os {
-  grid-column: 1 / -1; list-style: none; margin: 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 6px;
-}
-:is(.provider-os, .providers-legend) .os {
-  display: inline-flex; align-items: baseline; gap: 5px;
-  font-size: 0.74rem; line-height: 1.2; color: var(--text-muted);
-  border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; background: var(--bg);
-}
-:is(.provider-os, .providers-legend) .os-state { font-family: var(--font-mono); font-size: var(--text-min); letter-spacing: 0.04em; }
-:is(.provider-os, .providers-legend) .is-auto .os-state { color: var(--signal); font-weight: 600; }
-:is(.provider-os, .providers-legend) .is-auto { color: var(--text); border-color: var(--signal-mark); background: var(--signal-soft); }
-:is(.provider-os, .providers-legend) .is-manual .os-state { color: var(--text-muted); }
-:is(.provider-os, .providers-legend) .is-partial .os-state { color: var(--signal); }
-
-/* Legend above each grid (v2.3): the chip as it appears on the cards, then
-   what it means in plain words. */
-.providers-legend { margin: 14px 0 0; display: grid; gap: 6px; max-width: 80ch; }
-.providers-legend-item { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: baseline; }
-.providers-legend dt { margin: 0; }
-.providers-legend dd { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--text-muted); text-wrap: pretty; }
-.providers-note { margin-top: 28px; font-size: 0.78rem; color: var(--text-dim); max-width: 80ch; }
-
-@media (max-width: 1080px) {
-  .provider-grid.is-attach { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 720px) {
-  .provider-grid.is-attach,
-  .provider-grid.is-direct { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .provider { padding: 12px 10px; column-gap: 10px; }
-}
-@media (max-width: 420px) {
-  .provider-grid.is-attach,
-  .provider-grid.is-direct { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .provider, .provider-mark { transition: none; }
-  .provider:hover .provider-mark { transform: none; }
-}
-.provider-names { max-width: 72ch; margin: 16px 0; color: var(--text); line-height: 1.65; }
-.providers-more > summary { width: fit-content; color: var(--text); cursor: pointer; }

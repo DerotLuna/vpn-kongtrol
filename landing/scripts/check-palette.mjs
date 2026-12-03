@@ -48,5 +48,12 @@ for (const [index, block] of blocks.entries()) {
   for (const icon of ['live-inverse', 'danger-inverse']) check(color(icon), color('text'), 3, `inverse notice ${icon}`)
   for (const fill of ['signal-fill', 'signal-hi']) check(color('on-signal'), color(fill), 4.5, `filled action ${fill}`)
 }
+for (const [foreground, background] of [
+  ['#f4f7f5', '#103044'], ['#b6cbd1', '#103044'], ['#b6cbd1', '#0b2538'], ['#42d6ac', '#153b4f'],
+]) {
+  const ratio = contrast(rgb(foreground), rgb(background))
+  if (ratio < 4.5) failures.push(`section menu: ${foreground} on ${background} ${ratio.toFixed(2)}:1`)
+  checks++
+}
 assert.deepEqual(failures, [])
 console.log(`palette: ${checks} WCAG contrast checks passed`)

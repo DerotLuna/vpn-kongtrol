@@ -32,7 +32,6 @@ const es: LegalDocContent = {
   sub: 'Software de código abierto, sin garantía, uso bajo tu propia responsabilidad.',
   version: VERSION,
   updated: UPDATED,
-  session: 'kongtrol:terminos',
   summaryBadge: 'En resumen',
   summary: [
     <>Kongtrol es gratis y de código abierto, bajo la licencia {license}.</>,
@@ -50,14 +49,14 @@ const es: LegalDocContent = {
     <a href={pathFor('seguridad', 'es')}>política de seguridad</a> (no abras un issue público).</>,
   sections: [
     {
-      id: 'que-es', num: '1', label: 'Qué es Kongtrol', tmux: 'que-es', title: 'Qué es Kongtrol',
+      id: 'que-es', num: '1', label: 'Qué es Kongtrol', title: 'Qué es Kongtrol',
       body: [<>Kongtrol (antes «VPN Kongtrol») es software de código abierto, publicado bajo la licencia {license}.
         Organiza los clientes VPN que ya tienes en tu equipo (OpenVPN, WireGuard, ProtonVPN, etc.).</>,
       <>No es un proveedor de VPN y no opera servidores. Solo ve el tráfico que pasa por tu propio equipo. Es una
         herramienta gratuita que mantiene una persona, sin empresa detrás.</>],
     },
     {
-      id: 'garantia', num: '2', label: 'Sin garantía', tmux: 'garantia', title: 'Software «tal cual», sin garantía',
+      id: 'garantia', num: '2', label: 'Sin garantía', title: 'Software «tal cual», sin garantía',
       callout: 'warn',
       body: [<>Kongtrol se distribuye «AS IS» (tal cual), sin garantías de ningún tipo, expresas o implícitas,
         incluyendo — sin limitarse a — garantías de comerciabilidad, idoneidad para un propósito particular, o no
@@ -68,7 +67,7 @@ const es: LegalDocContent = {
         daños. El texto que vale es el de la licencia.</>],
     },
     {
-      id: 'beta', num: '3', label: 'Beta activa', tmux: 'beta', title: 'Software en beta activa',
+      id: 'beta', num: '3', label: 'Beta activa', title: 'Software en beta activa',
       body: [<>El proyecto está en pruebas. No todos los adaptadores, redes ni sistemas operativos están
         validados del todo. Puede fallar o comportarse de forma inesperada. En algunos casos, el kill switch o el
         DNS guard pueden no bloquear una fuga.</>,
@@ -76,7 +75,7 @@ const es: LegalDocContent = {
         seguridad graves para ti.</>],
     },
     {
-      id: 'responsabilidad', num: '4', label: 'Tu responsabilidad', tmux: 'responsabilidad', title: 'Tu responsabilidad',
+      id: 'responsabilidad', num: '4', label: 'Tu responsabilidad', title: 'Tu responsabilidad',
       body: ['Eres el único responsable de:'],
       list: [
         'Cumplir los términos de servicio de cada proveedor VPN que uses con Kongtrol.',
@@ -86,7 +85,7 @@ const es: LegalDocContent = {
       after: ['Kongtrol enruta el tráfico según la configuración que tú defines. No valida si esa configuración es legal o adecuada.'],
     },
     {
-      id: 'binarios', num: '5', label: 'Firma de los programas', tmux: 'binarios', title: 'Firma de los programas',
+      id: 'binarios', num: '5', label: 'Firma de los programas', title: 'Firma de los programas',
       body: [<>Los programas no llevan todavía un certificado de firma de código de pago en Windows, ni la firma de
         desarrollador de Apple en macOS. Por eso Windows SmartScreen o macOS Gatekeeper pueden mostrar una
         advertencia. Eso no significa que contengan malware.</>,
@@ -96,14 +95,14 @@ const es: LegalDocContent = {
         {verify('Cómo verificarlo a mano')} (en inglés). También puedes compilarlo desde el código fuente.</>],
     },
     {
-      id: 'privacidad', num: '6', label: 'Privacidad', tmux: 'privacidad', title: 'Privacidad',
+      id: 'privacidad', num: '6', label: 'Privacidad', title: 'Privacidad',
       body: [<>Kongtrol no envía telemetría ni analíticas. Tu configuración y tus contraseñas se quedan solo en tu equipo.
         Sí hace algunas conexiones propias, como comprobar que tu servidor VPN responde. Consultar tu IP pública y el
         aviso de versión nueva son opcionales y vienen apagados. El detalle completo (qué sale de tu equipo, hacia quién y cómo apagarlo) está en
         la <a href={pathFor('privacidad', 'es')}>política de privacidad</a>.</>],
     },
     {
-      id: 'cambios', num: '7', label: 'Cambios', tmux: 'cambios', title: 'Cambios a estos términos',
+      id: 'cambios', num: '7', label: 'Cambios', title: 'Cambios a estos términos',
       body: [<>Estos términos pueden cambiar a medida que el proyecto avanza. La versión vigente, con su número y
         fecha, siempre está en esta página y en el repositorio de GitHub.</>],
     },
@@ -116,7 +115,6 @@ const en: LegalDocContent = {
   sub: 'Open-source software, no warranty, use at your own responsibility.',
   version: VERSION,
   updated: UPDATED,
-  session: 'kongtrol:terms',
   summaryBadge: 'In short',
   summary: [
     <>Kongtrol is free and open source, under the {license} license.</>,
@@ -134,14 +132,14 @@ const en: LegalDocContent = {
     <a href={pathFor('seguridad', 'en')}>security policy</a> (do not open a public issue).</>,
   sections: [
     {
-      id: 'que-es', num: '1', label: 'What Kongtrol is', tmux: 'what-is', title: 'What Kongtrol is',
+      id: 'que-es', num: '1', label: 'What Kongtrol is', title: 'What Kongtrol is',
       body: [<>Kongtrol (formerly “VPN Kongtrol”) is open-source software, released under the {license} license.
         It organizes the VPN clients you already have on your computer (OpenVPN, WireGuard, ProtonVPN, etc.).</>,
       <>It is not a VPN provider and runs no servers. It only sees the traffic that goes through your own computer.
         It is a free tool maintained by one person, with no company behind it.</>],
     },
     {
-      id: 'garantia', num: '2', label: 'No warranty', tmux: 'warranty', title: 'Software provided “as is”',
+      id: 'garantia', num: '2', label: 'No warranty', title: 'Software provided “as is”',
       callout: 'warn',
       body: [<>Kongtrol is distributed “AS IS”, without warranty of any kind, express or implied, including but
         not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement. In no
@@ -151,14 +149,14 @@ const en: LegalDocContent = {
         the damage. The license text is what counts.</>],
     },
     {
-      id: 'beta', num: '3', label: 'Active beta', tmux: 'beta', title: 'Active beta software',
+      id: 'beta', num: '3', label: 'Active beta', title: 'Active beta software',
       body: [<>The project is under testing. Not every adapter, network or operating system is fully validated. It
         can fail or behave unexpectedly. In some cases, the kill switch or DNS guard may not block a leak.</>,
       <>Do not rely on Kongtrol as your only protection if an IP or DNS leak could have serious legal or security
         consequences for you.</>],
     },
     {
-      id: 'responsabilidad', num: '4', label: 'Your responsibility', tmux: 'liability', title: 'Your responsibility',
+      id: 'responsabilidad', num: '4', label: 'Your responsibility', title: 'Your responsibility',
       body: ['You are solely responsible for:'],
       list: [
         'Following the terms of service of every VPN provider you use with Kongtrol.',
@@ -168,7 +166,7 @@ const en: LegalDocContent = {
       after: ['Kongtrol routes traffic according to the configuration you define. It does not check whether that configuration is legal or suitable.'],
     },
     {
-      id: 'binarios', num: '5', label: 'Program signing', tmux: 'binaries', title: 'Program signing',
+      id: 'binarios', num: '5', label: 'Program signing', title: 'Program signing',
       body: [<>The programs do not carry a paid code-signing certificate on Windows or Apple's developer signature
         on macOS yet. So Windows SmartScreen or macOS Gatekeeper may show a warning. That does not mean they
         contain malware.</>,
@@ -178,14 +176,14 @@ const en: LegalDocContent = {
         {verify('How to check it by hand')}. You can also build it from source.</>],
     },
     {
-      id: 'privacidad', num: '6', label: 'Privacy', tmux: 'privacy', title: 'Privacy',
+      id: 'privacidad', num: '6', label: 'Privacy', title: 'Privacy',
       body: [<>Kongtrol sends no telemetry and no analytics. Your configuration and passwords stay only on your computer.
         It does make a few connections of its own, such as checking that your VPN server answers. Looking up your
         public IP and the new version notice are optional and off by default. The full detail (what leaves your computer, to whom, and how to
         turn it off) is in the <a href={pathFor('privacidad', 'en')}>privacy policy</a>.</>],
     },
     {
-      id: 'cambios', num: '7', label: 'Changes', tmux: 'changes', title: 'Changes to these terms',
+      id: 'cambios', num: '7', label: 'Changes', title: 'Changes to these terms',
       body: [<>These terms may change as the project evolves. The current version, with its number and date, always
         lives on this page and in the GitHub repository.</>],
     },

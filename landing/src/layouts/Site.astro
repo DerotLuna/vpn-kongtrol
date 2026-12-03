@@ -6,6 +6,7 @@ import Nav from '../components/ui/Nav'
 import SkipLink from '../components/ui/SkipLink'
 import Footer from '../components/ui/Footer'
 import PageEffects from '../components/PageEffects'
+import TmuxBar from '../components/ui/TmuxBar'
 import mono from '@brand/fonts/ibm-plex-mono-latin-400.woff2?url'
 import inter from '@brand/fonts/inter-latin-var.woff2?url'
 import '../index.css'
@@ -25,7 +26,7 @@ const { page, lang } = Astro.props
     <Nav page={page} lang={lang} client:load />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer page={page} lang={lang} client:visible={{ rootMargin: '300px' }} />
-    <slot name="navigation" />
+    <TmuxBar lang={lang} page={page} client:load />
     <PageEffects page={page} lang={lang} client:load />
   </body>
 </html>

@@ -6,7 +6,6 @@ import privacy from '../content/legal/privacidad'
 import security from '../content/legal/seguridad'
 import LegalDoc, { LegalMeta } from './sections/LegalDoc'
 import LegalNavigation from './LegalNavigation'
-import TmuxBar from './ui/TmuxBar'
 import './sections/guide.css'
 interface Props { page: PageId; lang: Lang }
 const { page, lang } = Astro.props
@@ -23,5 +22,3 @@ const sections = doc.sections.map(({ id, num, label }) => ({ id, num, label }))
 <LegalDoc doc={doc}>
   <LegalNavigation sections={sections} label={doc.goto} client:load />
 </LegalDoc>
-<TmuxBar lang={lang} session={doc.session} windows={doc.sections.map((s, n) => ({ n, name: s.tmux, id: s.id }))}
-  showStatus={false} client:load />

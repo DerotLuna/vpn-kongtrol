@@ -1,8 +1,8 @@
 import { useDetectedOS, useIsMobile } from '../../hooks/useVisitor'
 import { Lang } from '../../i18n'
 import { GITHUB_RELEASES, GITHUB_REPO } from '../../links'
-import { PageId, pathFor, SITE_UPDATED, SITE_VERSION } from '../../site'
-import { downloadHref, FOOTER_ID, PRIMARY_COPY, PrimaryDownload } from './downloadCta'
+import { PageId, SITE_UPDATED, SITE_VERSION } from '../../site'
+import { FOOTER_ID, PrimaryDownload } from './downloadCta'
 import SendToComputer from './SendToComputer'
 import BackToTop from './BackToTop'
 
@@ -11,12 +11,7 @@ interface Props {
   page?: PageId
 }
 
-// Full-screen footer (2026-11-19, ADR-0060): exactly one screen above the
-// tmux bar on laptops — the large primary mark with the tagline, the primary
-// download (same component as the hero and the download section), the site
-// and legal links (GitHub only once: the `git clone` line), the version line,
-// then the facts row, and the giant wordmark alone at the bottom (ADR-0066). The header hides while it is on screen (Nav.tsx, FOOTER_ID); the round
-// back-to-top button (BackToTop) is fixed bottom-right on every page.
+// Global navigation stays in the bottom bar, not duplicated in the footer.
 export default function Footer({ lang, page = 'home' }: Props) {
   const os = useDetectedOS()
   const mobile = useIsMobile()
@@ -29,10 +24,6 @@ export default function Footer({ lang, page = 'home' }: Props) {
       madeBy: ['Hecho con', 'por'],
       madeByHeart: 'cariño',
       latest: 'último release',
-      siteTitle: 'Kongtrol',
-      site: [['Inicio', pathFor('home', 'es')], ['Guía', pathFor('guia', 'es')], ['Descargas', downloadHref(page, 'es')]] as [string, string][],
-      legalTitle: 'Legal',
-      legal: [['privacidad', 'Privacidad'], ['seguridad', 'Seguridad'], ['terminos', 'Términos']] as [PageId, string][],
       license: 'Licencia (Apache-2.0)',
     }
     : {
@@ -43,10 +34,6 @@ export default function Footer({ lang, page = 'home' }: Props) {
       madeBy: ['Made with', 'by'],
       madeByHeart: 'love',
       latest: 'latest release',
-      siteTitle: 'Kongtrol',
-      site: [['Home', pathFor('home', 'en')], ['Guide', pathFor('guia', 'en')], ['Downloads', downloadHref(page, 'en')]] as [string, string][],
-      legalTitle: 'Legal',
-      legal: [['privacidad', 'Privacy'], ['seguridad', 'Security'], ['terminos', 'Terms']] as [PageId, string][],
       license: 'License (Apache-2.0)',
     }
 
@@ -68,34 +55,17 @@ export default function Footer({ lang, page = 'home' }: Props) {
             <p className="footer-tagline">{copy.tagline}</p>
             <div className="footer-cta">
               {mobile ? <SendToComputer lang={lang} /> : <PrimaryDownload lang={lang} os={os} page={page} />}
-              <a className="footer-guide-link" href={pathFor('guia', lang)}>{PRIMARY_COPY[lang].guide}</a>
             </div>
           </div>
         </div>
 
         <div className="footer-grid">
-          <nav className="footer-col" aria-label={copy.siteTitle}>
-            <p className="footer-col-title">{copy.siteTitle}</p>
-            <ul>
-              {copy.site.map(([label, href]) => <li key={label}><a href={href} className="footer-legal-link">{label}</a></li>)}
-            </ul>
-          </nav>
-          <nav className="footer-col" aria-label={copy.legalTitle}>
-            <p className="footer-col-title">{copy.legalTitle}</p>
-            <ul>
-              {copy.legal.map(([id, label]) => (
-                <li key={id}><a href={pathFor(id, lang)} className="footer-legal-link">{label}</a></li>
-              ))}
-              <li><a href={`${GITHUB_REPO}/blob/main/LICENSE`} className="footer-legal-link" target="_blank" rel="noreferrer">{copy.license}</a></li>
-            </ul>
-          </nav>
-
           <div className="footer-term mono">
             <div>
               <span className="t-prompt">$ </span>
               <span className="t-cmd">kongtrol version</span>
             </div>
-            {/* the latest stable release, baked at build time (vite.config.ts) */}
+            {/* the latest stable release, baked at build time */}
             {__LATEST_RELEASE__ && (
               <div className="footer-term-out">
                 <a href={GITHUB_RELEASES} target="_blank" rel="noreferrer" className="footer-gh-link">
@@ -119,6 +89,7 @@ export default function Footer({ lang, page = 'home' }: Props) {
               </a>
             </div>
           </div>
+          <a className="footer-license" href={`${GITHUB_REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">{copy.license}</a>
         </div>
 
         <div className="footer-meta">

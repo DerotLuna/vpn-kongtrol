@@ -228,7 +228,7 @@ shasum -a 256 -c --ignore-missing checksums.txt`,
     <section className="section dl-section">
       <div className="dl-band tone-ink">
         <div className="container">
-          {/* laptops: heading left, the recommended file right (one row) */}
+          {/* The center stays clear for the illustrated face. */}
           <div className="dl-lead">
           <div className="dl-lead-text">
             <div className="section-label cmd-label">{copy.section}</div>
@@ -239,10 +239,7 @@ shasum -a 256 -c --ignore-missing checksums.txt`,
           {mobile && <SendToComputer lang={lang} className="dl-mobile" />}
 
           {featured && (
-            // Not a boxed card: a terminal comment naming the detected system,
-            // the band's one filled button and the file line, set off from
-            // the heading by a hairline (owner feedback 2026-11-19: the boxed
-            // "eyebrow + title" card read as generic).
+            // The recommended file stays separate from the heading and illustration.
             <div className="dl-featured">
               <div className="dl-featured-head">
                 <h3 className="dl-featured-title">

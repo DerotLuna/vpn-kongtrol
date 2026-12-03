@@ -1,8 +1,7 @@
 .motion-control {
-  position: fixed; z-index: 110; left: 12px; bottom: calc(var(--tmux-h, 0px) + 10px);
-  min-height: 44px; padding: 8px 12px; border: 1px solid #6d94a4; border-radius: 6px;
-  background: #0b2538; color: #f4f7f5; font: 500 12px var(--font-mono);
-  cursor: pointer;
+  display: inline-grid; place-items: center; flex-shrink: 0;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 3px;
+  background: transparent; color: var(--text-dim); cursor: pointer;
 }
-.motion-control:hover { background: #153b4f; }
-.motion-control:focus-visible { outline: 3px solid #42d6ac; outline-offset: 2px; }
+.motion-control:hover { background: var(--surface-3); color: var(--signal); }
+.motion-control:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }

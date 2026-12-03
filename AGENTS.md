@@ -275,8 +275,8 @@ The landing favicon has a tighter transparent frame and the landing header/foote
 larger marks (ADR-0142); browser chrome determines the favicon's displayed size.
 Installer wizard side/header artwork uses the guardian at its original aspect ratio;
 application and tray icons keep the primary head.
-Supplied illustrations remain raster; Astro serves AVIF/WebP/PNG. The enlarged
-guardian still uses the 335px source (no additional detail). See DESIGN.md for
+Supplied illustrations remain raster; Astro serves AVIF/WebP/PNG. The guardian
+stays near its native 335px width and emerges from the section's bottom edge. See DESIGN.md for
 platform geometry, sizes and semantic contrast.
 A new surface reuses these assets; deviations need approval and an ADR.
 
@@ -288,9 +288,18 @@ stay static. Cloudflare Workers remains assets-only. `scripts/finalize.mjs` pres
 Use Node 24+, `pnpm run build`, then SEO, strict i18n, palette and Playwright checks
 (`pnpm run check` combines them). Lazy GSAP loops the guardian and download banner;
 the attach demo loops its connection sequence. A lazy Three.js route field is
-decorative. One localized control stops these, CSS motion and desktop Lenis;
+decorative. One localized icon beside "armed" in the bottom status bar stops these,
+CSS motion and desktop Lenis (the compact status bar remains on phones);
 reduced-motion and save-data keep static fallbacks. GSAP and WebGL suspend offscreen
 and in hidden tabs. Decorative digits and shapes never represent visitor data.
+
+<!-- feature:landing_navigation -->
+The landing header contains only logo, contextual download, GitHub and language;
+it hides on downward scroll and returns on upward scroll or keyboard focus.
+Every page shares the bottom Home/Guide/Privacy/Security/Terms links; section
+menus are separate and footer menus are not duplicated (ADR-0144).
+GitHub stars are a build-time public metadata snapshot (`scripts/github-stars.ts`);
+omit the number on failure. Never request it from a visitor's browser.
 
 **Product model.** One product, GUI-first, CLI-complete. Everyone (devs included) uses the
 app: installer, tray, dashboard to set up and connect. The CLI has full parity for

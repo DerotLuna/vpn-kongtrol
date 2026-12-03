@@ -65,6 +65,25 @@ features:
       - landing/README.md#landing_astro
       - docs/deploy-cloudflare.md
 
+  landing_navigation:
+    code:
+      - landing/src/components/ui/Nav.tsx
+      - landing/src/components/ui/TmuxBar.tsx
+      - landing/src/components/ui/Footer.tsx
+      - landing/src/components/ui/download-cta.css
+      - landing/src/components/HomeJump.tsx
+      - landing/src/components/LegalNavigation.tsx
+      - landing/src/components/ui/SectionJumpMenu.tsx
+      - landing/src/content/windows.ts
+      - landing/src/content/legal/**
+      - landing/src/components/sections/LegalDoc.tsx
+      - landing/scripts/github-stars.ts
+      - landing/src/index.css
+    surfaces:
+      - AGENTS.md#landing_navigation
+      - DESIGN.md#landing_navigation
+      - landing/README.md#landing_navigation
+
   brand_motion:
     code:
       - landing/src/components/NetworkStage.tsx
@@ -72,6 +91,7 @@ features:
       - landing/src/components/Guardian.astro
       - landing/src/components/DownloadArtwork.astro
       - landing/src/components/MotionControl.tsx
+      - landing/src/components/ui/TmuxBar.tsx
       - landing/src/components/motion-control.css
       - landing/src/components/NetworkField.tsx
       - landing/src/components/network-field.css
@@ -82,6 +102,7 @@ features:
     surfaces:
       - DESIGN.md#brand_motion
       - landing/README.md#brand_motion
+      - AGENTS.md#landing_astro
 
   killswitch:
     code:
@@ -254,6 +275,8 @@ features:
 
   providers:
     code:
+      - landing/src/components/sections/Providers.tsx
+      - landing/src/components/sections/providers.css
       - internal/vpn/appattach/**
       - internal/vpn/forticlient/**
       - internal/vpn/protonvpn/**
@@ -284,6 +307,8 @@ features:
       - landing/src/content/guide.es.tsx#providers
       - landing/src/content/guide.en.tsx#providers
       - landing/src/components/sections/Providers.tsx#providers
+      - DESIGN.md#providers
+      - landing/README.md#providers
 
   openvpn:
     code:
