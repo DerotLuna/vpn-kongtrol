@@ -1,10 +1,6 @@
 .guardian-section {
-  --bg: #f4f7f5; --text: #0b2538; --text-muted: #35535f; --signal: #006b57;
-  position: relative; padding-top: 100px; margin-top: 24px;
-  overflow: clip; background: var(--bg); color: var(--text); color-scheme: light;
+  position: relative; overflow: clip; margin-bottom: -1px;
 }
-.guardian-section::before { content: ''; position: absolute; inset: 0 0 auto; height: 100px;
-  background: linear-gradient(to bottom, #0b2538, #f4f7f5); }
 .guardian-layout { position: relative; display: grid; }
 .network-stage { position: relative; isolation: isolate; }
 .network-stage picture, .network-stage img { display: block; width: 100%; height: auto; }

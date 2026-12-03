@@ -363,6 +363,11 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
     radial-gradient(ellipse at 84% 26%, color-mix(in srgb, var(--signal-mark) 10%, transparent), transparent 56%),
     radial-gradient(ellipse at 0% 78%, color-mix(in srgb, var(--steel) 8%, transparent), transparent 48%);
 }
+.features-section::after {
+  content: ''; display: block; height: clamp(200px, 22vw, 360px); margin-top: clamp(32px, 5vw, 72px);
+  background: linear-gradient(to bottom, transparent, rgba(244,247,245,.03) 15%,
+    rgba(244,247,245,.20) 36%, rgba(244,247,245,.55) 62%, #f4f7f5);
+}
 
 .source-install {
   margin-top: 40px; padding: 26px 30px; border: 1px solid var(--border);
@@ -601,32 +606,22 @@ details[open] > summary .disclosure-mark::after { rotate: 180deg; opacity: 0; }
 .ic { font-family: var(--font-mono); font-size: 0.83em; color: var(--signal); background: var(--signal-soft); padding: 1px 6px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* ── Footer ─────────────────────────────────────────────────────────────────── */
-/* v2.9 (ADR-0060): exactly one screen above the tmux bar on laptops and up
-   (1366×768, 1440×900, 1920×1080), nothing cut: every vertical size is
-   clamped by svh, and the giant wordmark sits BEHIND the content (absolute),
-   so it never adds height. The header steps aside while the footer shows
-   (Nav.tsx). Phones and short windows keep the natural flow (min-height). */
+/* Use a full screen when there is room; short windows and phones grow naturally. */
 body:has(.tmux-bar) { --tmux-h: calc(34px + env(safe-area-inset-bottom, 0px)); }
 .footer {
   position: relative; overflow: hidden;
-  min-height: calc(100vh - var(--tmux-h, 0px));
-  min-height: calc(100svh - var(--tmux-h, 0px));
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex; flex-direction: column;
   padding: clamp(24px, 4.5svh, 80px) 0 clamp(16px, 3svh, 32px);
 }
 /* the giant wordmark's visible height; the content stops above it (ADR-0066) */
-.footer { --giant-size: min(16vw, 30svh, 300px); --giant-h: calc(var(--giant-size) * 0.62); }
+.footer { --giant-size: min(17vw, 32svh, 320px); --giant-h: calc(var(--giant-size) * 0.68); }
 .footer-inner {
   position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; min-height: 0;
   padding-bottom: max(0px, calc(var(--giant-h) - clamp(16px, 3svh, 32px) + clamp(14px, 2.5svh, 24px)));
 }
-.footer-navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px;
-  flex-wrap: wrap; padding-bottom: 20px; margin-bottom: clamp(20px, 3svh, 36px); border-bottom: 1px solid var(--border); }
-.footer-navigation ul { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; }
-.footer-navigation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); font-size: .85rem; font-weight: 500; }
-.footer-navigation a[aria-current="page"] { color: var(--signal); text-decoration: underline; text-underline-offset: 5px; }
-.footer-navigation a:hover { color: var(--signal); }
-.footer-motion { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font: .72rem var(--font-mono); }
+.footer-motion { align-self: flex-end; display: flex; align-items: center; gap: 6px; color: var(--text-muted); font: .72rem var(--font-mono); }
 .footer-motion .motion-control { width: 44px; height: 44px; color: var(--text-muted); }
 
 .footer-hero { display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); }
@@ -641,10 +636,14 @@ body:has(.tmux-bar) { --tmux-h: calc(34px + env(safe-area-inset-bottom, 0px)); }
 .footer-cta { display: grid; justify-items: start; gap: 4px; margin-top: clamp(4px, 1svh, 10px); }
 .footer-grid {
   margin-top: clamp(14px, 3svh, 56px);
-  display: flex; justify-content: space-between; flex-wrap: wrap;
+  display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, .9fr) minmax(0, 1.4fr);
   gap: 24px 44px; align-items: start;
 }
-.footer-license { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); font: .78rem var(--font-mono); }
+.footer-col ul { list-style: none; display: grid; }
+.footer-col-title { font: var(--text-min) var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); }
+.footer-legal-link { display: inline-flex; align-items: center; min-height: 36px; font-size: .86rem; color: var(--text-muted); text-decoration: none; }
+.footer-legal-link:hover { color: var(--signal); }
+.footer-legal-link[aria-current="page"] { color: var(--signal); text-decoration: underline; text-underline-offset: 4px; }
 
 .footer-facts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .footer-facts li {
@@ -674,12 +673,12 @@ body:has(.tmux-bar) { --tmux-h: calc(34px + env(safe-area-inset-bottom, 0px)); }
 /* giant cropped wordmark — a faint watermark pinned to the bottom, alone:
    .footer-inner keeps its content above it (padding-bottom = --giant-h) */
 .footer-giant {
-  position: absolute; z-index: 0; left: 0; right: 0; bottom: 0;
+  position: absolute; z-index: 0; left: 0; right: 0; bottom: -0.16em;
   pointer-events: none; user-select: none;
-  height: 0.62em; overflow: hidden;
+  height: 1em; overflow: hidden;
   font-family: var(--font-display); font-weight: 700;
   font-size: var(--giant-size);
-  line-height: 0.76; letter-spacing: -0.03em;
+  line-height: 1; letter-spacing: -0.03em;
   text-align: center; white-space: nowrap;
   color: color-mix(in srgb, var(--signal-mark) 22%, transparent);
 }
@@ -801,7 +800,10 @@ body:has(.tmux-bar) { --tmux-h: calc(34px + env(safe-area-inset-bottom, 0px)); }
   .footer-mark { width: clamp(144px, 40vw, 170px); grid-row: 1; }
   .footer-claim { grid-column: 2; font-size: 1.6rem; }
   .footer-tagline, .footer-cta { grid-column: 1 / -1; }
-  .footer-grid { gap: 10px; margin-top: 14px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+  .footer-col { display: flex; align-items: baseline; gap: 12px; }
+  .footer-col-title { flex: none; min-width: 6.5em; }
+  .footer-col ul { display: flex; flex-wrap: wrap; gap: 0 14px; }
   .footer-term-cmd { margin-top: 8px; }
   .footer-facts { display: none; }
   .footer-meta { padding-top: 12px; }

@@ -42,10 +42,10 @@ const guideContent = lang === 'es' ? guideES : guideEN
       <Start lang={lang} client:visible={{ rootMargin: '200px' }} />
       <HowItWorks lang={lang} />
       <Providers lang={lang} />
-      <Features lang={lang} client:visible={{ rootMargin: '200px' }}>
+      <Features lang={lang} client:visible={{ rootMargin: '200px' }} />
+      <Security lang={lang}>
         <Guardian lang={lang} />
-      </Features>
-      <Security lang={lang} />
+      </Security>
       <UnderTheHood lang={lang} />
       <div id="install" class="download-block">
         <DownloadArtwork />

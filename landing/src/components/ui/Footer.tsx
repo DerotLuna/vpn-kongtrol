@@ -2,11 +2,11 @@ import { useDetectedOS, useIsMobile } from '../../hooks/useVisitor'
 import { Lang } from '../../i18n'
 import { GITHUB_RELEASES, GITHUB_REPO } from '../../links'
 import { PageId, SITE_UPDATED, SITE_VERSION, pathFor } from '../../site'
-import { FOOTER_ID, PrimaryDownload } from './downloadCta'
+import { downloadHref, FOOTER_ID, PrimaryDownload } from './downloadCta'
 import SendToComputer from './SendToComputer'
 import BackToTop from './BackToTop'
 import MotionControl from '../MotionControl'
-import { navigationLabels, navigationPages } from './siteNavigation'
+import { navigationLabels } from './siteNavigation'
 
 interface Props {
   lang: Lang
@@ -28,6 +28,7 @@ export default function Footer({ lang, page = 'home' }: Props) {
       madeByHeart: 'cariño',
       latest: 'último release',
       license: 'Licencia (Apache-2.0)',
+      downloads: 'Descargas',
     }
     : {
       claim: 'All your VPNs under Kongtrol',
@@ -38,19 +39,13 @@ export default function Footer({ lang, page = 'home' }: Props) {
       madeByHeart: 'love',
       latest: 'latest release',
       license: 'License (Apache-2.0)',
+      downloads: 'Downloads',
     }
 
   return (
     <footer id={FOOTER_ID} className="footer">
       <div className="container footer-inner">
-        <div className="footer-navigation">
-          <nav aria-label={lang === 'es' ? 'Navegación del pie' : 'Footer navigation'}>
-            <ul>{navigationPages.map(id => <li key={id}>
-              <a href={pathFor(id, lang)} aria-current={page === id ? 'page' : undefined}>{labels[id]}</a>
-            </li>)}</ul>
-          </nav>
-          <div className="footer-motion"><span>{lang === 'es' ? 'Movimiento' : 'Motion'}</span><MotionControl lang={lang} /></div>
-        </div>
+        <div className="footer-motion"><span>{lang === 'es' ? 'Movimiento' : 'Motion'}</span><MotionControl lang={lang} /></div>
         <div className="footer-hero">
           <img
             className="footer-mark logo-mark"
@@ -71,6 +66,27 @@ export default function Footer({ lang, page = 'home' }: Props) {
         </div>
 
         <div className="footer-grid">
+          <nav className="footer-col" aria-label="Kongtrol">
+            <p className="footer-col-title">Kongtrol</p>
+            <ul>
+              {(['home', 'guia'] as const).map(id => <li key={id}>
+                <a className="footer-legal-link" data-site-page href={pathFor(id, lang)}
+                  aria-current={page === id ? 'page' : undefined}>{labels[id]}</a>
+              </li>)}
+              <li><a className="footer-legal-link" href={downloadHref(page, lang)}>{copy.downloads}</a></li>
+            </ul>
+          </nav>
+          <nav className="footer-col" aria-label="Legal">
+            <p className="footer-col-title">Legal</p>
+            <ul>
+              {(['privacidad', 'seguridad', 'terminos'] as const).map(id => <li key={id}>
+                <a className="footer-legal-link" data-site-page href={pathFor(id, lang)}
+                  aria-current={page === id ? 'page' : undefined}>{labels[id]}</a>
+              </li>)}
+              <li><a className="footer-legal-link" href={`${GITHUB_REPO}/blob/main/LICENSE`}
+                target="_blank" rel="noreferrer">{copy.license}</a></li>
+            </ul>
+          </nav>
           <div className="footer-term mono">
             <div>
               <span className="t-prompt">$ </span>
@@ -100,7 +116,6 @@ export default function Footer({ lang, page = 'home' }: Props) {
               </a>
             </div>
           </div>
-          <a className="footer-license" href={`${GITHUB_REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">{copy.license}</a>
         </div>
 
         <div className="footer-meta">

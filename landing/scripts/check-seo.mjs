@@ -36,7 +36,7 @@ for (const [, es, en, esFile, enFile] of pages) {
     assert.equal(navigation.length, 5, `${file}: persistent global navigation`)
     assert.equal(navigation.filter(a => a.getAttribute('aria-current') === 'page').length, 1)
     assert.equal(new URL(navigation.find(a => a.getAttribute('aria-current') === 'page').href, urls[lang]).href, urls[lang])
-    const footerNavigation = [...doc.querySelectorAll('.footer nav a')]
+    const footerNavigation = [...doc.querySelectorAll('.footer nav a[data-site-page]')]
     assert.deepEqual(footerNavigation.map(a => a.getAttribute('href')), navigation.map(a => a.getAttribute('href')),
       `${file}: footer provides the same localized destinations`)
     assert.equal(footerNavigation.filter(a => a.getAttribute('aria-current') === 'page').length, 1)

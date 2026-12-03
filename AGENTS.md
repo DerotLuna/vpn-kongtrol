@@ -278,7 +278,7 @@ symbol beside Kongtrol and beta; the footer keeps its larger full mark.
 Installer wizard side/header artwork uses the guardian at its original aspect ratio;
 application and tray icons keep the primary head.
 Supplied illustrations remain raster; Astro serves AVIF/WebP/PNG. The guardian
-stays near its native 335px width and emerges from the section's bottom edge. See DESIGN.md for
+stays near its native 335px width and rests on the security terminal. See DESIGN.md for
 platform geometry, sizes and semantic contrast.
 A new surface reuses these assets; deviations need approval and an ADR.
 
@@ -294,11 +294,11 @@ decorative. One localized icon beside "armed" in the bottom status bar stops the
 CSS motion and desktop Lenis (the compact status bar remains on phones);
 reduced-motion and save-data keep static fallbacks. GSAP and WebGL suspend offscreen
 and in hidden tabs. Decorative digits and shapes never represent visitor data.
-The interactive rule map and the native-scale guardian share one section: the
-map comes first and the guardian emerges from its lower edge. The home page
+The rule map fades gradually into the light security section. The guardian
+rests on the security terminal and follows its sticky scroll on desktop. The home page
 teases technical details; the guide has the full explanation and a return link.
 The provider story is a static petroleum/jade input-to-hub diagram, not another
-looping demo; its compact output leads into the light guardian/rules section.
+looping demo; it leads into the interactive rules map.
 Provider labels and the native compatibility disclosure work without JavaScript
 (ADR-0146).
 
@@ -309,9 +309,9 @@ it hides on downward scroll and returns on upward scroll or keyboard focus.
 Every page shares the bottom Home/Guide/Privacy/Security/Terms links in the
 original slim numbered tmux style, with its solid active window and clock.
 Inicio has no section menu. Guide/legal pages retain their existing lateral
-contents menu with only subtle visual polish. The footer repeats the global
-links and motion control; the bottom bar hides when the footer appears, except
-while focused, and returns when scrolling up (ADR-0148).
+contents menu with only subtle visual polish. The footer has its original
+Kongtrol and Legal link columns and a motion control; the bottom bar hides when
+the footer appears, except while focused, and returns when scrolling up (ADR-0149).
 GitHub stars are a build-time public metadata snapshot (`scripts/github-stars.ts`);
 omit the number on failure. Never request it from a visitor's browser.
 

@@ -1,10 +1,12 @@
 import { Lang } from '../../i18n'
+import type { ReactNode } from 'react'
 
 interface Props {
   lang: Lang
+  children?: ReactNode
 }
 
-export default function Security({ lang }: Props) {
+export default function Security({ lang, children }: Props) {
   const copy = lang === 'es'
     ? {
       label: '$ kongtrol ip',
@@ -61,6 +63,7 @@ export default function Security({ lang }: Props) {
           </div>
 
           <div className="security-terminal reveal">
+            {children}
             <div className="terminal crt tone-ink">
               <div className="terminal-bar">
                 <div className="terminal-dots">

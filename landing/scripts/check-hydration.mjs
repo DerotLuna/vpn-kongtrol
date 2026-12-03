@@ -102,6 +102,7 @@ async function checkArtworkLayout(page) {
     const section = document.querySelector('#guardian').getBoundingClientRect()
     const guardian = document.querySelector('.network-stage--guardian').getBoundingClientRect()
     const art = document.querySelector('.guardian-art').getBoundingClientRect()
+    const terminal = document.querySelector('.security-terminal .terminal').getBoundingClientRect()
     const banner = document.querySelector('.network-stage--download').getBoundingClientRect()
     const hood = document.querySelector('#hood')
     const download = document.querySelector('#install')
@@ -112,13 +113,15 @@ async function checkArtworkLayout(page) {
     const controls = document.querySelector('.dl-featured, .dl-mobile')?.getBoundingClientRect()
     const overlaps = r => r && r.left < face.right && r.right > face.left && r.top < face.bottom && r.bottom > face.top
     const gap = !controls ? 0 : controls.left >= heading.right ? controls.left - heading.right : controls.top - heading.bottom
-    return { artWidth: art.width, baseline: guardian.bottom - section.bottom,
+    return { artWidth: art.width, baseline: guardian.bottom - section.bottom, terminalGap: terminal.top - section.bottom,
+      aligned: art.left >= terminal.left - 1 && art.right <= terminal.right + 1,
       overlaps: overlaps(controls), gap,
       joinGap: download.getBoundingClientRect().top - hood.getBoundingClientRect().bottom,
       sameBackground: getComputedStyle(hood).backgroundColor === getComputedStyle(download).backgroundColor }
   })
   assert.ok(layout.artWidth <= 340, 'guardian must stay close to its native 335px width')
   assert.ok(Math.abs(layout.baseline - 18) < 1, 'guardian torso must meet the section boundary')
+  assert.ok(Math.abs(layout.terminalGap) < 2 && layout.aligned, 'guardian must rest directly on the terminal')
   assert.equal(layout.overlaps, false, 'download controls must leave the illustrated face clear')
   assert.ok(layout.gap >= 32, 'download title and controls need a clear gap')
   assert.ok(layout.joinGap >= -1.1 && layout.joinGap <= .1 && layout.sameBackground,
@@ -205,7 +208,7 @@ try {
         assert.equal(await page.locator('.tmux-windows a').count(), 5)
         assert.equal(await page.locator('.tmux-windows a[aria-current="page"]').count(), 1)
         for (const link of await page.locator('.tmux-windows a').all()) assert.equal(await link.isVisible(), true)
-        assert.equal(await page.locator('.footer nav a').count(), 5)
+        assert.equal(await page.locator('.footer nav a[data-site-page]').count(), 5)
         assert.equal(await page.locator('.footer nav a[aria-current="page"]').count(), 1)
         assert.equal(await page.locator('.tmux-bar .motion-control').count(), 1)
         assert.equal(await page.locator('html').getAttribute('data-theme'), null)
@@ -258,10 +261,8 @@ try {
             await page.locator('.providers-more').screenshot({ path: resolve(visuals, `compatibility-${visitor.name}.png`) })
           }
           await page.locator('.providers-more > summary').click()
-          assert.equal(await page.locator('#map #guardian').count(), 1)
+          assert.equal(await page.locator('.security-terminal #guardian').count(), 1)
           assert.equal(await page.locator('#map h2').count(), 1)
-          assert.equal(await page.locator('#map').evaluate(el =>
-            el.querySelector('.switchboard').compareDocumentPosition(el.querySelector('#guardian')) & Node.DOCUMENT_POSITION_FOLLOWING), 4)
           assert.equal(await page.locator('#hood a').getAttribute('href'),
             lang === 'es' ? '/guia#technical-details' : '/en/guide#technical-details')
           if (!visitor.mobile) assert.match(await page.locator('#hero-cta .th-ctas-desktop a.primary').innerText(), new RegExp(visitor.os))
@@ -279,7 +280,6 @@ try {
           await stage.scrollIntoViewIfNeeded()
           assert.equal(await page.locator('.network-pause, .network-caption, .network-canvas').count(), 0)
           assert.equal(await stage.locator('.banner-digits text').count(), 6)
-          assert.equal(await page.locator('#guardian').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(244, 247, 245)')
           await checkArtworkLayout(page)
           const sizes = await page.evaluate(() => {
             const stage = document.querySelector('.network-stage--download').getBoundingClientRect()
@@ -444,12 +444,17 @@ try {
     await checkProviderDiagram(layoutPage)
     await checkHeader(layoutPage, 'es')
     if (visuals && [320, 768, 1440].includes(width)) {
+      const chrome = await layoutPage.addStyleTag({
+        content: '.nav,.skip-link,.tmux-bar,.lang-suggest,.back-to-top,.to-top{visibility:hidden!important}',
+      })
       await layoutPage.locator('.providers-diagram').screenshot({ path: resolve(visuals, `provider-diagram-${width}.png`) })
       await layoutPage.locator('#map').screenshot({ path: resolve(visuals, `combined-map-${width}.png`) })
+      await layoutPage.locator('#check').screenshot({ path: resolve(visuals, `security-guardian-${width}.png`) })
       await layoutPage.locator('.providers-more > summary').click()
       await layoutPage.locator('.providers-more').screenshot({ path: resolve(visuals, `compatibility-${width}.png`) })
       await layoutPage.locator('.providers-more > summary').click()
       await layoutPage.locator('.footer').screenshot({ path: resolve(visuals, `footer-${width}.png`) })
+      await chrome.evaluate(el => el.remove())
       await layoutPage.locator('#vpns').scrollIntoViewIfNeeded()
       await layoutPage.waitForFunction(() => !document.querySelector('.tmux-bar').classList.contains('is-footer-visible'))
     }
@@ -475,6 +480,32 @@ try {
       })
     }
     assert.equal(await layoutPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
+  }
+  await layoutPage.setViewportSize({ width: 1440, height: 700 })
+  const anchor = async (delta) => layoutPage.evaluate(async delta => {
+    const grid = document.querySelector('.security-grid')
+    window.scrollTo(0, grid.getBoundingClientRect().top + scrollY + delta)
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    const guardian = document.querySelector('#guardian').getBoundingClientRect()
+    const terminal = document.querySelector('.security-terminal .terminal').getBoundingClientRect()
+    return { gap: terminal.top - guardian.bottom, top: guardian.top,
+      position: getComputedStyle(document.querySelector('.security-terminal')).position }
+  }, delta)
+  const beforeScroll = await anchor(-150)
+  const afterScroll = await anchor(50)
+  assert.equal(afterScroll.position, 'sticky')
+  assert.ok(Math.abs(beforeScroll.gap - afterScroll.gap) < 1 && Math.abs(afterScroll.gap) < 2,
+    'guardian must remain attached to the terminal as it scrolls')
+  for (const viewport of [{ width: 320, height: 600 }, { width: 1440, height: 700 }]) {
+    await layoutPage.setViewportSize(viewport)
+    assert.equal(await layoutPage.locator('.footer-inner').evaluate(el => {
+      const footer = el.closest('.footer').getBoundingClientRect()
+      return [...el.querySelectorAll('a,button')].every(control => {
+        const box = control.getBoundingClientRect()
+        return box.left >= footer.left && box.right <= footer.right && box.bottom <= footer.bottom
+      })
+    }), true, 'footer controls must fit on narrow and short screens')
   }
   // Directional hiding must not remove the header from keyboard navigation.
   await layoutPage.setViewportSize({ width: 1365, height: 900 })
@@ -536,7 +567,7 @@ try {
     assert.equal(await bar.isVisible(), true, 'focused navigation stays visible')
     await bar.locator('a').first().blur()
     await navigationPage.waitForFunction(() => getComputedStyle(document.querySelector('.tmux-bar')).visibility === 'hidden')
-    assert.equal(await navigationPage.locator('.footer nav a').count(), 5)
+    assert.equal(await navigationPage.locator('.footer nav a[data-site-page]').count(), 5)
     const footerMotion = navigationPage.locator('.footer .motion-control')
     await footerMotion.click()
     assert.equal(await navigationPage.locator('html').getAttribute('data-motion-paused'), '')
@@ -574,7 +605,7 @@ try {
       assert.equal(await page.locator('.hero-contour').evaluate(el => getComputedStyle(el, '::before').animationName), 'none')
       await page.locator('.providers-more > summary').click()
       await page.locator('.providers-table').waitFor({ state: 'visible' })
-      assert.equal(await page.locator('#map #guardian').count(), 1)
+      assert.equal(await page.locator('.security-terminal #guardian').count(), 1)
       assert.equal(await page.locator('#hood a').getAttribute('href'), lang === 'es' ? '/guia#technical-details' : '/en/guide#technical-details')
     }
     await page.close()

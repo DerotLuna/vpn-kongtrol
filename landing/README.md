@@ -38,7 +38,9 @@ All pages share the bottom Home/Guide/Privacy/Security/Terms links in the origin
 pause and clock. Phones keep one strip with horizontally scrollable links beside
 "armed"/pause. Inicio has no section menu. Guide/legal pages keep the existing
 left contents sidebar, lightly polished, and their narrow-screen selector.
-The footer repeats the global links and motion control. The strip fades away
+The footer restores the Kongtrol and Legal link columns and keeps the motion
+control. Its wordmark rests at the bottom, and the footer grows when needed.
+The strip fades away
 as the footer appears, stays visible while focused and returns on scrolling up;
 without JavaScript it remains visible (ADR-0148).
 GitHub stars are read once per build (`scripts/github-stars.ts`, five-second limit).
@@ -164,8 +166,9 @@ stubs to kongtrol.app, deployed by `.github/workflows/landing.yml`.
 <!-- feature:brand_motion -->
 ## Brand motion
 
-The guardian follows the interactive rule map in the same section, on a light
-background, and breathes with attached connection pulses (ADR-0148).
+The rules map fades gradually into the light security section. The guardian
+rests on its terminal and follows its desktop sticky scroll, breathing with
+attached connection pulses (ADR-0149).
 The download lead shares petroleum with technical details. Its natural-proportion
 banner fades in and out without a contrasting seam, before the light alternatives
 and help (ADR-0147). GSAP loops the connections and binary digits;
@@ -175,12 +178,12 @@ One localized icon next to "armed" in the bottom bar stops motion and Lenis and 
 the choice locally. Reduced motion and save-data leave static art; GSAP and
 Three.js suspend offscreen and in hidden tabs. WebGL failure keeps the CSS
 backdrop. The guardian stays near its native 335px width, emerging from the
-section's lower edge. The download heading and controls stay apart and clear of
+terminal's upper edge. The download heading and controls stay apart and clear of
 the central face. Phones retain a compact bottom status bar with the motion control.
 
 <!-- feature:providers -->
 The provider section is a static Petroleum/jade connection diagram: two input
-lanes feed a single Kongtrol hub, followed by the combined map/guardian section.
+lanes feed a single Kongtrol hub, followed by the interactive rules map.
 It stacks on phones without hiding names.
 Provider names remain non-interactive labels; the full per-OS matrix and limits
 are in a keyboard-accessible native disclosure that works without JavaScript;

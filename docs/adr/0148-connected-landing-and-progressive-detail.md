@@ -1,6 +1,6 @@
 # ADR-0148: Connected landing and progressive detail
 
-Status: Accepted · Date: 2026-12-03 · Decision-makers: project maintainer (owner)
+Status: Superseded by ADR-0149 · Date: 2026-12-03 · Decision-makers: project maintainer (owner)
 
 ## Context
 

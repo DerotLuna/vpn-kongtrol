@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Lang } from '../../i18n'
 import NetworkField from '../NetworkField'
 import './routeboard.css'
 
 interface Props {
   lang: Lang
-  children?: ReactNode
 }
 
 type Route = {
@@ -66,7 +65,7 @@ const stripCable = (i: number) => {
   return `M${x1} ${STRIP_T + JACK} C ${x1} 60, ${x2} 60, ${x2} ${STRIP_B - JACK}`
 }
 
-export default function Features({ lang, children }: Props) {
+export default function Features({ lang }: Props) {
   const [active, setActive] = useState(0)
   // bumps on every new example, so the keyed packet / trace / label remount
   // and their CSS timeline starts again even when the same route repeats
@@ -279,7 +278,6 @@ export default function Features({ lang, children }: Props) {
           <p className="sb-hint">{copy.hint}</p>
         </div>
       </div>
-      {children}
     </section>
   )
 }
