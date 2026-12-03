@@ -75,7 +75,7 @@ typography:
     fontSize: "0.6875rem"
     fontWeight: 400
 rounded:
-  tmux: "8px"
+  tmux: "3px"
   sm: "6px"
   tile: "11px"
   lg: "12px"
@@ -113,14 +113,14 @@ components:
     backgroundColor: "{colors.surface-2}"
     padding: "12px 16px"
   tmux-bar:
-    backgroundColor: "{colors.bg}"
+    backgroundColor: "{colors.surface-2} at 92%"
     typography: "{typography.label-min}"
-    height: "52px desktop / 72px mobile + safe area"
+    height: "32px + safe area"
   tmux-window-active:
-    backgroundColor: "{colors.signal-soft}"
-    textColor: "{colors.signal}"
+    backgroundColor: "{colors.signal-fill}"
+    textColor: "{colors.on-signal}"
     rounded: "{rounded.tmux}"
-    size: "44px"
+    size: "24px minimum"
   os-chip:
     textColor: "{colors.text-muted}"
     typography: "{typography.label-min}"
@@ -212,7 +212,7 @@ and text on composited soft states. Decorative separators need not look like con
 
 ## Layout
 
-Single column, max width 1160px, fluid gutter `clamp(16px, 3vw, 24px)` and a 4px spacing scale. Mineral and petroleum bands retain static contour edges (ADR-0070), with straight boundaries as rests. The terminal keeps a fixed-height scrollback; illustrations and downloads take their natural height. A 74px header and 52px desktop bottom bar frame scrolling, with offsets for section anchors. The mobile bar is 72px plus the device safe area. Grids collapse progressively; the routing patch panel stacks under 768px. Targets are 44px (24px minimum for dense inline controls).
+Single column, max width 1160px, fluid gutter `clamp(16px, 3vw, 24px)` and a 4px spacing scale. Mineral and petroleum bands retain static contour edges (ADR-0070), with straight boundaries as rests. The terminal keeps a fixed-height scrollback; illustrations and downloads take their natural height. A 74px header and the original 32px terminal status bar frame scrolling, with offsets for section anchors and the device safe area. Grids collapse progressively; the routing patch panel stacks under 768px. Targets are 44px (24px minimum for dense inline controls).
 
 ## Elevation & Depth
 
@@ -267,7 +267,8 @@ Mostly squared and technical: 6px controls, 12px panels, 8px navigation links an
 ### Navigation
 <!-- feature:landing_navigation -->
 - **Header:** primary color logo only, contextual download, GitHub with a build-time star count when available, and language. Always Petroleum. The language switch keeps the current section (`#fragment`); page changes cross-fade where supported, never under reduced motion. The download CTA hides while the hero CTA or download section is visible. The header hides on downward scroll, returns on upward scroll or near the top, and always reveals focused controls. No hover-only discovery.
-- **Bottom navigation:** identical on every page: Home, Guide, Privacy, Security and Terms, localized, with `aria-current="page"`, a jade inset underline and soft fill. Always Petroleum; links remain visible on phones, with "armed" and the motion button in a compact second row. Local sections use a separate petroleum home selector or guide/legal sidebar; narrow guide/legal pages use the section selector. No clock or numbered global links.
+- **Bottom navigation:** preserve the original slim tmux aesthetic: `[kongtrol]`, numbered mono links, a solid jade active window with a trailing `*`, "armed", its discreet motion button and the clock. Only the destinations change to Home, Guide, Privacy, Security and Terms, localized, with `aria-current="page"`. Keep one 32px strip, not a row of rounded tabs or a two-row mobile redesign. On phones the links scroll horizontally while "armed" and pause remain available; the session label and clock step aside.
+- **Local navigation:** Inicio has no section menu. Guide, Terms, Privacy and Security keep their existing left sidebar and narrow-screen selector. Polish only the sidebar's spacing, title separator and active number/rail; no new card or replacement navigation layout (ADR-0145).
 - **Footer:** large primary mark, tagline, primary download and its installation alternatives, version, license, facts and credits. No repeated global menu or guide link. The giant faint jade wordmark remains behind the content, never clipping it. GitHub appears as the `$ git clone` line.
 - **Back to top:** a round 48px Petroleum icon button (up arrow), fixed bottom-right above the tmux bar on every page, shown after about one screen of scrolling; accessible name and tooltip "Volver al inicio" / "Back to top", 2px focus ring; it scrolls to the top (instantly under reduced motion) and focuses `<main>`.
 - **Download section:** the network banner fades into the dark lead behind the heading and recommended download; alternatives and help use a light surface (ADR-0143). "¿Qué descargo?", system alternatives and the install script remain available. The featured file is the app on every system (ADR-0077): Windows installer, universal macOS app, and Linux install command with packages.

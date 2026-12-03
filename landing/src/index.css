@@ -308,7 +308,6 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 /* Anchors land on the section CONTENT, not on its top padding: html already adds
    scroll-padding-top (nav + 12px), so pull the target up by the section padding. */
 .section[id] { scroll-margin-top: calc(12px - var(--section-y)); }
-.home-jump-scope > .section[id] { scroll-margin-top: calc(84px - var(--section-y)); }
 /* Rhythm (ADR-0060): sections alternate Mineral (the page) and Petroleum bands
    (.tone-ink), so the change of tone is the divider — no hairlines. The hero
    and the attach demo share one Petroleum band (the demo continues the hero). */
@@ -415,7 +414,7 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 
 /* ── Guide ──────────────────────────────────────────────────────────────────── */
 .guide-layout { display: grid; grid-template-columns: 230px 1fr; gap: 64px; align-items: start; padding: 0 0 96px; }
-.guide-sidebar { position: sticky; top: calc(var(--nav-h) + 24px); padding: 18px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.guide-sidebar { position: sticky; top: calc(var(--nav-h) + 24px); }
 
 .guide-mobile-nav { display: none; }
 
@@ -434,16 +433,17 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 /* only 3+ column tables need a floor; two columns fit a phone as they are */
 .table-scroll .data-table { margin: 0; }
 .table-scroll .data-table:has(th:nth-child(3)) { min-width: 480px; }
-.guide-nav-title { font-family: var(--font-mono); font-size: var(--text-min); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 16px; }
-.guide-nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.guide-nav-title { font-family: var(--font-mono); font-size: var(--text-min); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 14px; padding: 0 12px 12px; border-bottom: 1px solid var(--border); }
+.guide-nav-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .guide-nav-list a {
   display: block; font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);
-  padding: 10px 12px; border-radius: 8px; border-left: 2px solid transparent;
+  padding: 9px 12px; border-radius: 6px; border-left: 2px solid transparent;
   letter-spacing: 0.02em;
   transition: color var(--dur-short) var(--ease-standard), background-color var(--dur-short) var(--ease-standard), border-color var(--dur-short) var(--ease-standard);
 }
 .guide-nav-list a:hover { color: var(--text); text-decoration: none; border-left-color: var(--border-2); }
 .guide-nav-list a.active { color: var(--signal); border-left-color: var(--signal); background: var(--signal-soft); }
+.guide-nav-list a.active .guide-num { color: var(--signal); }
 .guide-num { color: var(--text-dim); margin-right: 8px; }
 
 .guide-content { display: flex; flex-direction: column; gap: 80px; min-width: 0; }
@@ -605,8 +605,7 @@ details[open] > summary .disclosure-mark::after { rotate: 180deg; opacity: 0; }
    clamped by svh, and the giant wordmark sits BEHIND the content (absolute),
    so it never adds height. The header steps aside while the footer shows
    (Nav.tsx). Phones and short windows keep the natural flow (min-height). */
-body:has(.tmux-bar) { --tmux-h: calc(52px + env(safe-area-inset-bottom, 0px)); }
-@media (max-width: 720px) { body:has(.tmux-bar) { --tmux-h: calc(72px + env(safe-area-inset-bottom, 0px)); } }
+body:has(.tmux-bar) { --tmux-h: calc(34px + env(safe-area-inset-bottom, 0px)); }
 .footer {
   position: relative; overflow: hidden;
   min-height: calc(100vh - var(--tmux-h, 0px));
@@ -750,21 +749,6 @@ body:has(.tmux-bar) { --tmux-h: calc(52px + env(safe-area-inset-bottom, 0px)); }
   .nav-inner { gap: 10px; padding: 0 16px; }
   .nav-right { gap: 10px; }
 }
-
-.home-jump {
-  display: flex; align-items: center; gap: 14px; position: sticky;
-  top: calc(var(--nav-h) + 10px); z-index: 92; width: min(460px, calc(100% - 32px));
-  margin: 12px auto 28px; padding: 6px 6px 6px 16px;
-  background: #0b2538; color: #f4f7f5; border: 1px solid #285469; border-radius: 12px;
-  box-shadow: 0 8px 24px #0b253814; transition: top .25s var(--ease-standard);
-}
-.home-jump .guide-mobile-nav-label { font: 500 11px var(--font-mono); color: #b6cbd1; white-space: nowrap; }
-.home-jump .jump-select { position: relative; flex: 1; min-width: 0; }
-.home-jump .jump-select-trigger { color: #f4f7f5; background: #103044; border-color: #285469; }
-.home-jump .jump-select-list { background: #103044; color: #f4f7f5; border-color: #285469; }
-.home-jump .jump-select-list a { color: #b6cbd1; }
-.home-jump .jump-select-list a:hover, .home-jump .jump-select-list a[aria-current='true'] { color: #42d6ac; background: #153b4f; }
-body:has(.nav.is-away) .home-jump { top: 10px; }
 
 /* ── SectionJumpMenu — custom listbox replacing the mobile "jump to
    section" native <select> so the open state matches the site's styling */
@@ -1143,21 +1127,27 @@ html:not([data-motion-ready]) .attach * { animation: none !important; }
 /* feature:landing_navigation */
 .tmux-bar {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 90;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  height: var(--tmux-h); padding: 0 24px env(safe-area-inset-bottom, 0px);
-  background: var(--bg);
+  display: flex; align-items: center; gap: 16px;
+  height: calc(var(--tmux-h) - 2px); padding: 0 16px env(safe-area-inset-bottom, 0px);
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
   font-family: var(--font-mono); font-size: var(--text-min); letter-spacing: 0.02em;
 }
-.tmux-windows { display: flex; gap: 4px; list-style: none; min-width: 0; }
+.tmux-session { color: var(--signal); font-weight: 600; }
+.tmux-windows { display: flex; align-items: center; gap: 4px; list-style: none; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tmux-windows::-webkit-scrollbar { display: none; }
+.tmux-windows li { flex-shrink: 0; }
 .tmux-windows a {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 2px 14px; border-radius: 8px;
-  color: var(--text-muted); text-decoration: none; transition: color 0.15s, background 0.15s;
+  display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border-radius: 3px;
+  color: var(--text-dim); text-decoration: none; white-space: nowrap; transition: color 0.15s, background 0.15s;
 }
 .tmux-windows a:hover { color: var(--text); text-decoration: none; }
-.tmux-windows a[aria-current='page'] { background: var(--signal-soft); color: var(--signal); box-shadow: inset 0 -2px var(--signal); font-weight: 600; }
+.tmux-windows a:focus-visible { outline-offset: -2px; }
+.tmux-windows a.active { background: var(--signal-fill); color: var(--on-signal); font-weight: 600; }
 .tmux-right { display: flex; align-items: center; gap: 8px; color: var(--text-dim); white-space: nowrap; }
 .tmux-shield { color: var(--signal); }
+.tmux-sep { opacity: 0.4; }
 body:has(.tmux-bar) { padding-bottom: var(--tmux-h); }
 
 /* ── v2 responsive ── */
@@ -1169,11 +1159,8 @@ body:has(.tmux-bar) { padding-bottom: var(--tmux-h); }
 }
 
 @media (max-width: 720px) {
-  .tmux-bar { flex-direction: column; gap: 0; padding-inline: 8px; }
-  .tmux-windows { width: 100%; gap: 2px; justify-content: center; }
-  .tmux-windows li { flex: 1 1 auto; }
-  .tmux-windows a { width: 100%; min-height: 44px; padding: 0 3px; font-size: 11px; border-radius: 6px; }
-  .tmux-right { height: 28px; align-self: flex-end; padding-right: 4px; font-size: 11px; }
+  .tmux-bar { gap: 8px; padding-inline: 8px; }
+  .tmux-session, .tmux-sep, .tmux-clock { display: none; }
 }
 
 @media (max-width: 640px) {

@@ -37,6 +37,10 @@ for (const [, es, en, esFile, enFile] of pages) {
     assert.equal(navigation.filter(a => a.getAttribute('aria-current') === 'page').length, 1)
     assert.equal(new URL(navigation.find(a => a.getAttribute('aria-current') === 'page').href, urls[lang]).href, urls[lang])
     assert.equal(doc.querySelectorAll('.footer nav').length, 0, `${file}: no duplicate footer menu`)
+    if (file === 'index.html' || file === 'en/index.html') {
+      assert.equal(doc.querySelectorAll('.guide-mobile-nav,.guide-sidebar,.home-jump').length, 0,
+        `${file}: no homepage section menu, including without JavaScript`)
+    }
     assert.ok(doc.querySelector('main').textContent.trim().length > 2000, `${file}: static content`)
     assert.equal(doc.querySelector('link[rel=canonical]').href, urls[lang])
     for (const alternate of ['es', 'en', 'x-default']) assert.equal(

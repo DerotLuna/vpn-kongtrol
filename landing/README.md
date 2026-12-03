@@ -30,9 +30,12 @@ pick is stored (`kglang`) and wins; switching keeps the section being read and c
 <!-- feature:landing_navigation -->
 The minimal header holds the logo, contextual download action, GitHub and language.
 It hides when scrolling down and returns on upward scroll or keyboard focus.
-All pages share the bottom Home/Guide/Privacy/Security/Terms navigation, with a
-compact "armed"/motion-control row on phones. Local section menus remain separate;
-the footer does not repeat the global links.
+All pages share the bottom Home/Guide/Privacy/Security/Terms links in the original
+32px tmux strip: session label, numbered windows, solid jade active state, "armed",
+pause and clock. Phones keep one strip with horizontally scrollable links beside
+"armed"/pause. Inicio has no section menu. Guide/legal pages keep the existing
+left contents sidebar, lightly polished, and their narrow-screen selector.
+The footer does not repeat the global links (ADR-0145).
 GitHub stars are read once per build (`scripts/github-stars.ts`, five-second limit).
 The number is omitted on failure and refreshed on the next build, never fetched
 by the visitor's browser (ADR-0144).

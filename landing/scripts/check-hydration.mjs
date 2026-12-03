@@ -61,7 +61,17 @@ async function checkArtworkLayout(page) {
     const content = text.getBoundingClientRect()
     const box = link.getBoundingClientRect()
     return content.left >= box.left && content.right <= box.right
-  })), true, 'global navigation labels must fit their targets, including at 320px')
+  })), true, 'terminal navigation labels must not wrap or overlap')
+  assert.equal(await page.locator('.tmux-bar').evaluate(el => el.getBoundingClientRect().height), 32,
+    'bottom navigation must retain the original slim terminal bar')
+  const lastLink = page.locator('.tmux-windows a').last()
+  await lastLink.focus()
+  assert.equal(await lastLink.evaluate(link => {
+    const box = link.getBoundingClientRect()
+    const viewport = link.closest('.tmux-windows').getBoundingClientRect()
+    return box.left >= viewport.left - 1 && box.right <= viewport.right + 1
+  }), true, 'all global links must be reachable inside the narrow terminal strip')
+  await page.locator('.tmux-windows a').first().focus()
 }
 try {
   browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge', headless: true } : { headless: true })
@@ -158,6 +168,8 @@ try {
         assert.equal(await page.evaluate(() => [...window.__ssrNodes].every(([island, node]) => !island.isConnected || island.contains(node))), true,
           'hydration replaced server-rendered DOM')
         if (kind === 'home') {
+          assert.equal(await page.locator('.guide-mobile-nav, .guide-sidebar, .home-jump').count(), 0,
+            'Inicio must not contain a section navigation menu')
           assert.equal(await page.locator('.providers-roster li').count(), 15)
           assert.equal(await page.locator('.providers-more').getAttribute('open'), null)
           if (visuals && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
@@ -212,6 +224,18 @@ try {
           assert.ok(await reference.count() > 5, 'OS changes must preserve the static command reference')
           const copy = page.locator('.copy-btn').first()
           if (await copy.count()) { await context.grantPermissions(['clipboard-read', 'clipboard-write']); await copy.click() }
+        }
+        if (kind !== 'home' && !visitor.mobile) {
+          const sidebar = page.locator('.guide-sidebar')
+          assert.equal(await sidebar.isVisible(), true)
+          assert.equal(await sidebar.evaluate(el =>
+            el.getBoundingClientRect().right < document.querySelector('.guide-content').getBoundingClientRect().left), true,
+          'document navigation must remain in the existing left column')
+          const sectionLink = sidebar.locator('a').nth(1)
+          const href = await sectionLink.getAttribute('href')
+          await sectionLink.click()
+          await page.waitForFunction(href =>
+            document.querySelector('.guide-sidebar a[aria-current="location"]')?.getAttribute('href') === href, href)
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'horizontal overflow')
         const footerFit = await page.locator('.footer').evaluate(el => {
@@ -329,11 +353,16 @@ try {
   for (const width of [320, 768, 960, 1080, 1440, 1920]) {
     await layoutPage.setViewportSize({ width, height: 900 })
     await checkArtworkLayout(layoutPage)
+    if (visuals && width === 320) await layoutPage.locator('.tmux-bar').screenshot({ path: resolve(visuals, 'terminal-bar-320.png') })
     assert.equal(await layoutPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
   }
   // Directional hiding must not remove the header from keyboard navigation.
   await layoutPage.setViewportSize({ width: 1365, height: 900 })
-  await layoutPage.evaluate(() => window.scrollTo(0, 0))
+  await layoutPage.evaluate(async () => {
+    window.scrollTo(0, 0)
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+  })
   await layoutPage.waitForFunction(() => !document.querySelector('.nav').classList.contains('is-away'))
   await layoutPage.evaluate(() => window.scrollTo(0, 900))
   await layoutPage.waitForFunction(() => document.querySelector('.nav').classList.contains('is-away'))

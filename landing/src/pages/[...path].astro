@@ -5,7 +5,6 @@ import { pathFor, type PageId } from '../site'
 import type { Lang } from '../i18n'
 import HeroIsland from '../components/HeroIsland'
 import GuideIsland from '../components/GuideIsland'
-import HomeJump from '../components/HomeJump'
 import Start from '../components/sections/Start'
 import HowItWorks from '../components/sections/HowItWorks'
 import Providers from '../components/sections/Providers'
@@ -40,19 +39,16 @@ const guideContent = lang === 'es' ? guideES : guideEN
   {page === 'home' ? (
     <>
       <HeroIsland lang={lang} client:load />
-      <div class="home-jump-scope">
-        <HomeJump lang={lang} client:load />
-        <Start lang={lang} client:visible={{ rootMargin: '200px' }} />
-        <HowItWorks lang={lang} />
-        <Providers lang={lang} />
-        <Guardian lang={lang} />
-        <Features lang={lang} client:visible={{ rootMargin: '200px' }} />
-        <Security lang={lang} />
-        <UnderTheHood lang={lang} />
-        <div id="install" class="download-block">
-          <DownloadArtwork />
-          <Download lang={lang} client:visible={{ rootMargin: '200px' }} />
-        </div>
+      <Start lang={lang} client:visible={{ rootMargin: '200px' }} />
+      <HowItWorks lang={lang} />
+      <Providers lang={lang} />
+      <Guardian lang={lang} />
+      <Features lang={lang} client:visible={{ rootMargin: '200px' }} />
+      <Security lang={lang} />
+      <UnderTheHood lang={lang} />
+      <div id="install" class="download-block">
+        <DownloadArtwork />
+        <Download lang={lang} client:visible={{ rootMargin: '200px' }} />
       </div>
     </>
   ) : page === 'guia' ? (

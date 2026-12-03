@@ -296,8 +296,11 @@ and in hidden tabs. Decorative digits and shapes never represent visitor data.
 <!-- feature:landing_navigation -->
 The landing header contains only logo, contextual download, GitHub and language;
 it hides on downward scroll and returns on upward scroll or keyboard focus.
-Every page shares the bottom Home/Guide/Privacy/Security/Terms links; section
-menus are separate and footer menus are not duplicated (ADR-0144).
+Every page shares the bottom Home/Guide/Privacy/Security/Terms links in the
+original slim numbered tmux style, with its solid active window and clock.
+Inicio has no section menu. Guide/legal pages retain their existing lateral
+contents menu with only subtle visual polish; footer menus are not duplicated
+(ADR-0144/0145).
 GitHub stars are a build-time public metadata snapshot (`scripts/github-stars.ts`);
 omit the number on failure. Never request it from a visitor's browser.
 
