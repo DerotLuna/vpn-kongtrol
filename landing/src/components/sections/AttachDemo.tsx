@@ -10,12 +10,12 @@ interface Props {
 }
 
 // Attach mode in three beats: your VPN app connects → Kongtrol detects the
-// tunnel → the tray icon turns green. Pure CSS loop (see attachdemo.css);
+// tunnel → the tray icon turns green. One short CSS sequence (see attachdemo.css);
 // under prefers-reduced-motion it renders the final state only.
 // The moving parts are decorative (aria-hidden); the ordered captions carry
 // the meaning for screen readers and for anyone who skips the animation.
 export default function AttachDemo({ lang }: Props) {
-  // the loop runs only while the demo is on screen (ADR-0031)
+  // The sequence runs only while the demo is on screen.
   const ref = useRef<HTMLElement>(null)
   const live = useInView(ref)
   const es = lang === 'es'
@@ -69,7 +69,7 @@ export default function AttachDemo({ lang }: Props) {
             <em>{t.app}</em>
           </div>
           <div className="attach-app-body">
-            {/* off and on shields stacked: the loop cross-fades them (opacity
+            {/* off and on shields stacked: the sequence cross-fades them (opacity
                 only — a color animation would repaint on every frame) */}
             <span className="attach-shield">
               <svg className="sh-off" viewBox="0 0 24 24" width="30" height="30">
@@ -124,7 +124,7 @@ export default function AttachDemo({ lang }: Props) {
           <div className="attach-taskbar">
             <span className="tb-icon" />
             <span className="tb-icon" />
-            {/* the real tray icon: the solid glyph with the status badge in
+            {/* the tray icon: the primary color mark with the status badge in
                 its corner (assets.BadgeGeometry: r = 15 % of the icon, a gap
                 ring of size/16); hollow grey while stopped, live green once
                 the tunnel is detected */}

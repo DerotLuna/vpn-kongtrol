@@ -8,7 +8,7 @@ const { lang } = Astro.props
 const es = lang === 'es'
 ---
 <!-- feature:brand_motion -->
-<section id="guardian" class="section guardian-section tone-ink edge edge-t edge-b">
+<section id="guardian" class="section guardian-section">
   <div class="container guardian-layout">
     <div class="guardian-copy">
       <p class="section-label cmd-label">$ kongtrol policy explain</p>
@@ -19,7 +19,7 @@ const es = lang === 'es'
         : 'One profile for work, another for browsing. Your rules decide where destinations go; the dashboard shows what is connected. All on your computer.'}</p>
       <p class="guardian-signature">{es ? 'LOCAL · SIN CUENTA · BAJO TU CONTROL' : 'LOCAL · NO ACCOUNT · UNDER YOUR CONTROL'}</p>
     </div>
-    <NetworkStage mode="guardian" lang={lang} client:visible={{ rootMargin: '100px' }}>
+    <NetworkStage mode="guardian" client:visible={{ rootMargin: '100px' }}>
       <div class="guardian-art" data-breathe>
         <Picture src={guardian} formats={['avif','webp']} fallbackFormat="png" quality={90} widths={[guardian.width]} sizes="(max-width:700px) 90vw, 335px"
           alt={es ? 'Kongtrol sosteniendo una red de conexiones jade' : 'Kongtrol holding a network of jade connections'}

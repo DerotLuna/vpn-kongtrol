@@ -83,6 +83,30 @@ func TestPreparePrimary(t *testing.T) {
 	}
 }
 
+func TestCompactMark(t *testing.T) {
+	t.Parallel()
+	src := image.NewNRGBA(image.Rect(0, 0, 100, 100))
+	green := color.NRGBA{R: 10, G: 160, B: 130, A: 255}
+	face := color.NRGBA{R: 244, G: 247, B: 245, A: 255}
+	src.SetNRGBA(20, 30, green)
+	src.SetNRGBA(79, 69, face)
+	out := compactMark(src)
+	if out.Bounds().Dx() >= src.Bounds().Dx() || out.Bounds().Dx() != out.Bounds().Dy() {
+		t.Fatal("transparent margin was not reduced to a square")
+	}
+	var foundGreen, foundFace bool
+	for y := range out.Bounds().Dy() {
+		for x := range out.Bounds().Dx() {
+			p := out.NRGBAAt(x, y)
+			foundGreen = foundGreen || p == green
+			foundFace = foundFace || p == face
+		}
+	}
+	if !foundGreen || !foundFace {
+		t.Fatal("compacting the mark clipped or changed its colors")
+	}
+}
+
 func TestSocialCard(t *testing.T) {
 	t.Parallel()
 	banner := image.NewNRGBA(image.Rect(0, 0, 120, 35))

@@ -2,13 +2,26 @@
 import { Picture } from 'astro:assets'
 import banner from '@brand/network-banner.png'
 import NetworkStage from './NetworkStage'
-import type { Lang } from '../i18n'
-interface Props { lang: Lang }
-const { lang } = Astro.props
 ---
 <!-- feature:brand_motion -->
-<NetworkStage mode="download" lang={lang} client:visible>
+<NetworkStage mode="download" client:visible>
   <Picture src={banner} formats={['avif','webp']} fallbackFormat="png" quality={90} widths={[640,banner.width]}
     sizes="(max-width:700px) 100vw, 1160px" alt="" loading="lazy" decoding="async" />
-  <span class="network-caption">{lang === 'es' ? 'Red ilustrativa · destinos de ejemplo' : 'Illustrative network · example destinations'}</span>
+  <svg class="banner-connections" viewBox="0 0 1132 304" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+    <path data-pulse d="M80 151 Q205 101 378 159 Q435 155 481 163 Q535 191 577 226 Q618 190 663 172 Q735 143 805 158 Q951 102 1050 151" />
+    <path data-pulse d="M268 74 Q320 70 378 159 M663 172 Q745 76 882 72" />
+    <circle data-node cx="378" cy="159" r="6" />
+    <circle data-node cx="481" cy="163" r="6" />
+    <circle data-node cx="577" cy="226" r="6" />
+    <circle data-node cx="663" cy="172" r="6" />
+    <circle data-node cx="805" cy="158" r="6" />
+    <g class="banner-digits">
+      <text data-digit x="144" y="46">0101 1010 01</text>
+      <text data-digit x="162" y="63">1010 0101 10</text>
+      <text data-digit x="326" y="32">0010 1011 01</text>
+      <text data-digit x="721" y="33">0101 1001 10</text>
+      <text data-digit x="941" y="46">1010 0110 01</text>
+      <text data-digit x="960" y="63">0101 1001 10</text>
+    </g>
+  </svg>
 </NetworkStage>

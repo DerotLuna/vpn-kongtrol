@@ -70,6 +70,9 @@ func renderIdentity() error {
 			return err
 		}
 	}
+	if err := writePNG(filepath.Join(dir, "favicon-64.png"), resizeMark(compactMark(primaryMark), 64)); err != nil {
+		return err
+	}
 	if err := renderLockup(); err != nil {
 		return err
 	}
@@ -178,6 +181,28 @@ func outlinePrimary(src *image.NRGBA) *image.NRGBA {
 func resizeMark(src image.Image, px int) *image.NRGBA {
 	out := image.NewNRGBA(image.Rect(0, 0, px, px))
 	draw.CatmullRom.Scale(out, out.Bounds(), src, src.Bounds(), draw.Src, nil)
+	return out
+}
+
+func compactMark(src *image.NRGBA) *image.NRGBA {
+	bounds := image.Rectangle{}
+	for y := src.Bounds().Min.Y; y < src.Bounds().Max.Y; y++ {
+		for x := src.Bounds().Min.X; x < src.Bounds().Max.X; x++ {
+			if src.NRGBAAt(x, y).A != 0 {
+				bounds = bounds.Union(image.Rect(x, y, x+1, y+1))
+			}
+		}
+	}
+	if bounds.Empty() {
+		return src
+	}
+	side := max(bounds.Dx(), bounds.Dy())
+	side += max(2, side/25)
+	center := bounds.Min.Add(bounds.Max)
+	left, top := (center.X-side)/2, (center.Y-side)/2
+	crop := image.Rect(left, top, left+side, top+side)
+	out := image.NewNRGBA(image.Rect(0, 0, side, side))
+	draw.Draw(out, out.Bounds(), src, crop.Min, draw.Src)
 	return out
 }
 

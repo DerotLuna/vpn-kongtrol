@@ -171,7 +171,7 @@ export default function Nav({ page, lang }: Props) {
     <nav ref={navRef} className={`nav tone-ink${scrolled ? ' is-sticky' : ''}${footerInView && !menuOpen ? ' is-away' : ''}`} aria-label={lang === 'es' ? 'Principal' : 'Main'}>
       <div className="nav-inner">
         <a href={page === 'home' ? '#motd' : pathFor('home', lang)} className="nav-logo">
-          <img className="logo-mark" src={logoSrc} alt="Kongtrol" width={54} height={54} />
+          <img className="logo-mark" src={logoSrc} alt="Kongtrol" width={64} height={64} />
           <span className="nav-logo-name">
             <strong aria-hidden="true">K O N G T R O L</strong>
             <small className="beta">BETA</small>

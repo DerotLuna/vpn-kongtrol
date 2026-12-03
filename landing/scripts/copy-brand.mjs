@@ -23,6 +23,7 @@ const FILES = {
   'logo-kong.png': 'logo-kong.png',
   'logo-kong-on-dark.png': 'logo-kong-on-dark.png',
   'logo-kong-32.png': 'logo-kong-32.png',
+  'favicon-64.png': 'favicon-64.png',
   // App icon plate (ADR-0052): iOS home screen, no transparency.
   'app-icon-180.png': 'apple-touch-icon.png',
   'og-1200x630.jpg': 'og-1200x630.jpg',

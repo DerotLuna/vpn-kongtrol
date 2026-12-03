@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-12-02
 
-Status: Accepted · Date: 2026-12-02 · Decision-makers: project maintainer (owner)
+Status: Superseded by ADR-0141 · Date: 2026-12-02 · Decision-makers: project maintainer (owner)
 
 ## Context and Problem Statement
 

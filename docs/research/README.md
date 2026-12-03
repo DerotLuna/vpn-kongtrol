@@ -18,6 +18,8 @@ reasoned but unverified.
 | [Raster fidelity and social cards](2026-12-02-raster-fidelity-and-social-cards.md) | Rejected vectorizations, honest formats and localized network-banner sharing | ADR-0138 |
 | [Illustration glow](2026-12-02-illustration-glow.md) | Why thresholded tints flattened the aura; lightness-preserving OKLCH grading | ADR-0139 |
 | [Color identity icons](2026-12-02-color-identity-icons.md) | Faithful color downsampling, native formats and badge/face separation | ADR-0140 |
+| [Bounded illustration motion](2026-12-02-bounded-illustration-motion.md) | Short decorative motion and optimized image fallbacks | ADR-0141 |
+| [Landing mark visibility](2026-12-02-landing-mark-visibility.md) | Favicon framing and responsive logo sizing | ADR-0142 |
 | [Linux WireGuard confinement and firewall multicall](2026-11-26-linux-wireguard-apparmor-iptables.md) | wg-quick AppArmor paths and iptables argv[0] dispatch | ADR-0133 |
 | [2026-11-17-adr-templates](2026-11-17-adr-templates.md) | ADR formats: Nygard vs MADR | ADR-0001 |
 | [2026-11-17-kill-switch-mechanisms](2026-11-17-kill-switch-mechanisms.md) | VPN kill switch mechanisms and semantics | ADR-0005, ADR-0009 |

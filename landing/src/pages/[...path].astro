@@ -52,9 +52,7 @@ const guideContent = lang === 'es' ? guideES : guideEN
         <Security lang={lang} />
         <UnderTheHood lang={lang} />
         <div id="install" class="download-block">
-          <div class="download-artwork tone-signal"><div class="container">
-            <DownloadArtwork lang={lang} />
-          </div></div>
+          <DownloadArtwork />
           <Download lang={lang} client:visible={{ rootMargin: '200px' }} />
         </div>
       </div>

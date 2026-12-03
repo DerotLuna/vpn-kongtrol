@@ -2,7 +2,7 @@
 
 Version 1.0.0 · 2026-12-02
 
-Status: Accepted owner direction · Date: 2026-12-02
+Status: Partially superseded by ADR-0142 (landing favicon framing) · Date: 2026-12-02
 
 ## Context and Problem Statement
 

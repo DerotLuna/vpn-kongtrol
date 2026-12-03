@@ -95,7 +95,6 @@ try {
             scripts: performance.getEntriesByType('resource').filter(entry => entry.initiatorType === 'script')
               .map(entry => ({ url: entry.name, bytes: entry.encodedBodySize })),
           }))
-          assert.equal(initial.scripts.some(entry => /\/network[.-]/.test(entry.url)), false, 'Three.js entered initial loading')
           measurements.push({ path, ...initial })
         }
         if (visuals && kind === 'home' && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
@@ -127,31 +126,28 @@ try {
           assert.notEqual(await board.getAttribute('data-played'), null)
           const stage = page.locator('.network-stage--download')
           await stage.scrollIntoViewIfNeeded()
-          if (visitor.name === 'default') {
-            await page.waitForFunction(() => !!document.querySelector('.network-canvas canvas'))
-            if (lang === 'es') {
-              const host = stage.locator('.network-canvas')
-              const box = await host.boundingBox()
-              let grabbed = false
-              for (let x = box.x + box.width * .3; x < box.x + box.width * .75; x += 20) {
-                await page.mouse.move(x, box.y + box.height / 2)
-                if (await host.evaluate(el => el.style.cursor) === 'grab') { grabbed = true; break }
-              }
-              assert.equal(grabbed, true, 'network nodes cannot be reached by the pointer')
-              await page.mouse.down()
-              assert.equal(await host.getAttribute('data-dragging'), 'true')
-              await page.mouse.move(box.x + box.width / 2, box.y + box.height * .4)
-              await page.mouse.up()
-              assert.equal(await host.getAttribute('data-dragging'), null)
-            }
-          }
+          assert.equal(await page.locator('.network-pause, .network-caption, .network-canvas').count(), 0)
+          assert.equal(await stage.locator('.banner-digits text').count(), 6)
+          assert.equal(await page.locator('#guardian').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(244, 247, 245)')
+          const sizes = await page.evaluate(() => {
+            const stage = document.querySelector('.network-stage--download').getBoundingClientRect()
+            const section = document.querySelector('#install').getBoundingClientRect()
+            return { stage: { width: stage.width, height: stage.height }, section: { width: section.width, height: section.height } }
+          })
+          assert.ok(Math.abs(sizes.stage.width - sizes.section.width) < 1 && Math.abs(sizes.stage.height - sizes.section.height) < 1,
+            'banner must cover the entire download section')
           if (visuals && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
             await stage.screenshot({ path: resolve(visuals, `network-${visitor.name}.png`) })
             await page.locator('#guardian').screenshot({ path: resolve(visuals, `guardian-${visitor.name}.png`) })
           }
-          await stage.locator('.network-pause').click()
-          assert.equal(await stage.getAttribute('data-paused'), 'true')
-          assert.equal(await stage.locator('canvas').count(), 0, 'paused scene must release WebGL resources')
+          const downloadLink = page.locator('.dl-ways a[download]').first()
+          if (await downloadLink.count()) {
+            await downloadLink.scrollIntoViewIfNeeded()
+            assert.equal(await downloadLink.evaluate(el => {
+              const r = el.getBoundingClientRect()
+              return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+            }), true, 'background must not intercept download controls')
+          }
         } else if (kind === 'guide') {
           const reference = page.locator('#daily .data-table')
           assert.ok(await reference.count() > 5)
@@ -162,6 +158,15 @@ try {
           if (await copy.count()) { await context.grantPermissions(['clipboard-read', 'clipboard-write']); await copy.click() }
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'horizontal overflow')
+        const footerFit = await page.locator('.footer').evaluate(el => {
+          const footer = el.getBoundingClientRect()
+          const meta = el.querySelector('.footer-meta').getBoundingClientRect()
+          return meta.bottom <= footer.bottom
+        })
+        assert.ok(footerFit, 'footer content must not be clipped by the larger logo')
+        if (visuals && kind === 'home' && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
+          await page.locator('.footer').screenshot({ path: resolve(visuals, `footer-${visitor.name}.png`) })
+        }
         assert.deepEqual(problems, [])
         console.log(`ok ${path} [${visitor.name}]`)
         runs++
@@ -172,14 +177,52 @@ try {
   const context = await browser.newContext({ reducedMotion: 'reduce' })
   const page = await context.newPage()
   await page.goto(origin)
+  await page.locator('.attach-radar img').scrollIntoViewIfNeeded()
+  assert.equal(await page.locator('.attach-radar img').evaluate(el => getComputedStyle(el).opacity), '1')
+  assert.equal(await page.locator('.attach-taskbar .tb-kong img').evaluate(el => getComputedStyle(el).filter), 'none')
   await page.locator('.network-stage--download').scrollIntoViewIfNeeded()
   await page.waitForTimeout(400)
-  assert.equal(await page.locator('.network-canvas canvas').count(), 0)
+  assert.equal(await page.locator('.banner-connections [data-pulse]').first().evaluate(el => el.style.strokeDashoffset), '')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.waitForFunction(() => !!document.querySelector('.network-canvas canvas'))
+  await page.waitForFunction(() => !!document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.waitForFunction(() => !document.querySelector('.network-canvas canvas'))
+  await page.waitForFunction(() => !document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
   await context.close()
+  const motionContext = await browser.newContext({ reducedMotion: 'no-preference' })
+  const motionPage = await motionContext.newPage()
+  await motionPage.goto(origin + '#install')
+  const motionStage = motionPage.locator('.network-stage--download')
+  await motionStage.waitFor()
+  await motionPage.waitForFunction(() => !!document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
+  await motionPage.waitForFunction(() => document.querySelector('.network-stage--download')?.dataset.motionFinished === 'true', null, { timeout: 5000 })
+  assert.equal(await motionStage.locator('[data-pulse]').first().evaluate(el => el.style.strokeDashoffset), '', 'motion must stop without a control')
+  await motionContext.close()
+  const attachContext = await browser.newContext({ reducedMotion: 'no-preference' })
+  const attachPage = await attachContext.newPage()
+  await attachPage.goto(origin + '#start')
+  await attachPage.locator('.attach.is-live .attach-radar img').waitFor()
+  const attachFrames = await attachPage.locator('.attach-radar img').evaluate(el => {
+    const animation = el.getAnimations().find(a => a.animationName === 'atKong')
+    if (!animation) return null
+    animation.pause()
+    animation.currentTime = 200
+    const before = Number(getComputedStyle(el).opacity)
+    animation.currentTime = 1600
+    const after = Number(getComputedStyle(el).opacity)
+    return { before, after, duration: animation.effect.getTiming().duration }
+  })
+  assert.ok(attachFrames && attachFrames.before === 0 && attachFrames.after > .95 && attachFrames.duration <= 5000,
+    'Kong must appear after the connection starts and finish within five seconds')
+  await attachContext.close()
+  const narrowContext = await browser.newContext({ viewport: { width: 320, height: 800 } })
+  const narrowPage = await narrowContext.newPage()
+  await narrowPage.goto(origin)
+  assert.equal(await narrowPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false,
+    'larger header and footer must fit narrow phones')
+  assert.ok(await narrowPage.locator('.footer').evaluate(el =>
+    el.querySelector('.footer-meta').getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom),
+  'footer content must fit narrow phones')
+  await narrowContext.close()
   const staticContext = await browser.newContext({ javaScriptEnabled: false })
   for (const [path, , kind] of entries) {
     const page = await staticContext.newPage()
@@ -187,6 +230,7 @@ try {
     assert.equal(await page.locator('h1').count(), 1)
     assert.ok((await page.locator('main').innerText()).length > 300)
     if (kind === 'guide') assert.equal(await page.locator('#no-script-platforms').isVisible(), true)
+    if (kind === 'home') assert.equal(await page.locator('.attach-radar img').evaluate(el => getComputedStyle(el).opacity), '1')
     await page.close()
   }
   const notFound = await staticContext.newPage()
@@ -194,7 +238,7 @@ try {
   assert.match(await notFound.locator('body').innerText(), /404/)
   await staticContext.close()
   if (visuals) await writeFile(resolve(visuals, 'browser-measurements.json'), JSON.stringify(measurements, null, 2))
-  console.log(`hydration: ${runs} interactive + 11 no-JS/404 runs; CSP, drag, pause, mobile and live reduced motion passed`)
+  console.log(`hydration: ${runs} interactive + 11 no-JS/404 runs; CSP, full-section artwork, bounded motion and live reduced motion passed`)
 } finally {
   if (browser) await browser.close()
   await new Promise(resolve => server.close(resolve))

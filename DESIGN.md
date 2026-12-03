@@ -161,7 +161,7 @@ proposal were rejected. Do not claim a true vector master or recovered resolutio
 
 The site is not a page about Kongtrol; it is a guest session inside Kongtrol's control tower (window title `kongtrol — terminal`). Everything a visitor reads arrives as terminal output: a "Last login" line, a block-letter ASCII banner, `#` comments, commands with `$`, tunnel rows with `✔`, navigation written as CLI flags (`--inicio`, `--guia`) and a tmux status bar pinned to the bottom with numbered windows (`0:motd`, `1:empezar`…), the kill-switch state (`armed`) and a clock. Plain-language sentences (Inter) sit inside that session so non-technical visitors are never left decoding jargon; the terminal is the frame, not a test.
 
-The landing has **one designed theme**: mineral sections alternate with petroleum, with a short luminous-jade download band; terminals remain petroleum. The guardian and download network are progressive enhancements, not prerequisites for reading or downloading. Components stay precise and quiet; expressive motion belongs to illustrations and demos.
+The landing has **one designed theme**: mineral sections alternate with petroleum; the guardian is on a light background and the download illustration sits behind the full dark section. Terminals remain petroleum. Illustrations are progressive enhancements, not prerequisites for reading or downloading. Components stay precise and quiet; expressive motion belongs to illustrations and demos.
 
 **Key Characteristics:**
 - Terminal session as the page frame (window chrome, ASCII banner, tmux bar, CLI-flag navigation).
@@ -276,13 +276,13 @@ Mostly squared and technical: 6px controls, 12px panels, 11px provider tiles, 3p
 - **tmux bar:** fixed bottom bar, always Petroleum, `[kongtrol]` session in jade, numbered windows mapped to sections with the active one in solid jade (Petroleum text), right side shows kill-switch state and clock. Between 721 and 960px the right side keeps only the clock; under 720px the bar is hidden and a "Ir a" jump menu replaces it. The bar lists only the sections of the page it is on; other pages are reached from the header (`--guia`).
 - **Footer:** exactly one screen above the tmux bar on laptops, and one screen on phones from 760 px of height (mark beside the claim, links in rows, no chips; ADR-0079) (sizes clamped by `svh`, nothing cut): the large primary mark (≥ 128 px) with the tagline, one primary "Descargar para <sistema>" (the same component as the hero and the download section) with its note and "Otras formas de instalar" link, a "Guía de instalación" link, link columns, the `kongtrol version` lines, the facts, and then the facts row and the `no place like 127.0.0.1` wink, a "Hecho con ♥ por Rubén Luna" line (jade heart, link to the GitHub profile; ADR-0081), and the giant faint jade wordmark alone at the bottom (absolute, no extra height; the content keeps above it, ADR-0066). GitHub appears once, as the `$ git clone` line (no column link).
 - **Back to top:** a round 48px Petroleum icon button (up arrow), fixed bottom-right above the tmux bar on every page, shown after about one screen of scrolling; accessible name and tooltip "Volver al inicio" / "Back to top", 2px focus ring; it scrolls to the top (instantly under reduced motion) and focuses `<main>`.
-- **Download section:** a short Signal band, jade with Petroleum text (ADR-0066), holding only the call to action (ADR-0070): heading, then not a boxed card but a terminal comment `# Tu equipo: <sistema>`, the filled button (Petroleum, jade text) and the file line, set off by an Petroleum hairline. The band ends on the `ring` contour edge, echoed by two thin jade contour lines that draw in on scroll (static with reduced motion). The featured file is the app on every system (ADR-0077): the Windows installer, the universal macOS app, and on Linux the one-line install with a link to the .deb/.rpm packages. Then, on Mineral, a "¿Qué descargo?" block (three short definitions: the app, command only, the icon needs the command) and one "Otras formas de instalar" row (bare binaries labelled "Solo el comando"): every other file exactly once, grouped by system, and the install script with a tab and a copy button per shell.
+- **Download section:** the network banner and dark backing extend behind the section, with a gradient for readable text (ADR-0141). The heading and recommended download sit above it, followed by "¿Qué descargo?", alternatives grouped by system and the install script. The featured file is the app on every system (ADR-0077): Windows installer, universal macOS app, and Linux install command with packages.
 
 ### Logo (name and sizes)
 - **Name:** the product is just **Kongtrol** (ADR-0047). "VPN" lives only in the tagline ("Todas tus VPN bajo Kongtrol" / "All your VPNs under Kongtrol", a play on "control", ADR-0048), never in the name or the lockup.
 - **One face at every size:** `source/logo-head.png` is the supplied 307 × 260 source. `logo-kong.png` pads it to a transparent square and recolors it without tracing; `logo-kong-on-dark.png` adds only a restrained perimeter. Never invert the whole face or substitute another illustration's face.
 - **Compact identity:** the favicon and `tray-<px>.png` are transparent color derivatives of the same primary PNG (ADR-0140), not thresholded silhouettes. No theme tint or macOS template conversion. The status badge has a transparent gap, radius 12% (minimum 2px), and never erases the light face; state words remain.
-- **Sizes:** headers retain 54/44px on the landing and 48px in the dashboard; the flyout uses 28px. Footer and README reuse the same PNG. Always set image width and height. Larger platform PNGs are resamples, not additional source detail.
+- **Sizes:** the landing header uses 64/56px desktop/mobile, the dashboard 48px, and the flyout 28px. The landing footer uses a larger responsive mark. The landing favicon removes transparent margin without clipping the primary mark (ADR-0142); browser chrome controls its displayed size. Always set image width and height. Larger platform PNGs are resamples, not additional source detail.
 - **App icon:** the only backed logo, full-color Kong on petroleum. Platform plate margins remain: macOS 824/1024, Windows/Linux 44/48, full-bleed touch icon. ICO frames ≤24px use the plateless primary color logo; larger frames use the plate.
 - **Installer wizard:** use the guardian illustration, not the primary head, in both the large petroleum side panels (with the wordmark) and transparent small header images. Preserve its aspect ratio at every DPI; application/tray icons still use the primary head.
 - **Formats:** PNG for the full-color web mark and favicon; real SVG geometry for the wordmark and social lettering; generated ICO/PNG for operating systems and installers; JPEG for Open Graph compatibility. A PNG wrapped in SVG is not a vector. Supplied illustrations use responsive AVIF/WebP at quality 90 with PNG fallback. Do not upscale the 335px guardian; do not duplicate brand files in clients.
@@ -310,13 +310,11 @@ the PNG merely to claim more definition.
 <!-- feature:brand_motion -->
 ### Expressive brand motion
 
-The guardian breathes as one unit; node pulses stay attached to its connection paths.
-The download illustration layers a lazy Three.js network, falling fictional numbers,
-TEST-NET IPs and `.example` domains, with desktop pointer parallax and node dragging.
-GSAP drives illustration motion; Lenis enhances fine-pointer desktop wheel scrolling only.
-Animations pause offscreen and in hidden tabs. A visible pause control releases WebGL
-resources; reduced motion and save-data keep the static artwork. Rendering is capped
-at 30fps and pixel ratio 1.5. These are illustrations, never actual visitor connections.
+The light guardian breathes as one unit, with pulses attached to its connections.
+The download banner adds connection pulses and binary digits, not floating addresses
+or visitor data. GSAP motion ends within 4.5 seconds; reduced motion and save-data
+leave static artwork. The attach demo shows Kong only after the illustrated VPN connects,
+in a short distinct sequence. Lenis enhances fine-pointer desktop wheel scrolling only.
 
 ### Terminal Window (signature)
 macOS-style title bar with three dots and a centered mono title (`kongtrol — terminal`), always Petroleum (also on Mineral sections), body in `surface`, 14px mono text at full opacity (every line ≥ 4.5:1), a blinking idle caret at the prompt, 12px corners, the only floating element. Content boots on a CSS timeline already present in the prerendered HTML (no layout shift); visitors can type `help`.
@@ -330,7 +328,7 @@ macOS-style title bar with three dots and a centered mono title (`kongtrol — t
 - **Do** use the shared petroleum/jade roles and one primary action per section.
 - **Do** show connected, connecting, caution and error with words or icons as well as their semantic colors.
 - **Do** write anything machine-like in IBM Plex Mono and anything for people in Inter.
-- **Do** keep motion for explanatory demos and brand illustrations, only on screen and respecting reduced motion. DOM animation uses transform/opacity; the confined Three.js scene also updates its geometry. The only UI motion is state feedback the visitor triggers: disclosures open/close by height (`::details-content`), tab panels and copy confirmations fade in, never on load.
+- **Do** keep motion for explanatory demos and brand illustrations, only on screen and respecting reduced motion. The only UI motion is state feedback the visitor triggers: disclosures open/close by height (`::details-content`), tab panels and copy confirmations fade in, never on load.
 - **Do** use the shared motion tokens in the panel (`web/ui/src/theme/tokens.css`): arrivals (page change, dialog and sheet open, toast, a newly added row) rise `--rise` over `--dur-med` with `--ease-enter`; exits (dialog and sheet close, toast) fade over the shorter `--dur-exit` with `--ease-exit`; switches answer a press with a slightly larger thumb. Nothing animates on first load or on live data ticks.
 - **Do** keep the terminal frame (window chrome, ASCII banner, CLI-flag nav, tmux bar) when adding sections.
 

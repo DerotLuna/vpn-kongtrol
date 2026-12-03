@@ -22,7 +22,7 @@ React islands (ADR-0136). No whole-page hydration or custom prerender pass:
 English twins (localized slugs): `/en/`, `/en/guide`, `/en/terms`, `/en/privacy`, `/en/security`.
 
 <!-- feature:brand_identity -->
-The landing has one designed theme (mineral/petroleum sections and a jade download band), so
+The landing has one designed theme (mineral/petroleum sections and a dark illustrated download section), so
 there is no theme switch. Language follows the browser until the visitor picks one; an explicit
 pick is stored (`kglang`) and wins; switching keeps the section being read and cross-fades
 (cross-document View Transitions where supported).
@@ -38,8 +38,9 @@ grading preserves the source's perceived lightness and glow gradients (ADR-0139)
 The generated banner is cropped to a clean rectangle with no white rim; any rounded
 container is a CSS treatment. Responsive exports stop at the cropped source width,
 and OG JPEGs use a higher-quality encoding, not an invented high-resolution source.
-AVIF/WebP illustration exports use quality 90. The favicon and attach-demo mark use the
-same 32px primary color logo, not the retired silhouette (ADR-0140).
+AVIF/WebP illustration exports use quality 90. The favicon uses a 64px primary color
+logo with less transparent padding; the attach-demo tray keeps the color logo
+(ADR-0140/0142). Browser chrome determines the favicon's displayed size.
 
 The footer's `kongtrol version` line shows the latest stable release, resolved at build time
 (`scripts/latest-release.ts`: `KONGTROL_RELEASE`, else the GitHub Releases API, else the newest stable git
@@ -144,17 +145,14 @@ stubs to kongtrol.app, deployed by `.github/workflows/landing.yml`.
 <!-- feature:brand_motion -->
 ## Brand motion
 
-The guardian breathes with GSAP and attached connection/node pulses. The download
-picture layers a lazy Three.js network: falling fictional digits, TEST-NET IPs,
-`.example` domains, desktop parallax and draggable nodes. Lenis enhances desktop
-wheel scrolling only. All three libraries are bundled locally; there are no
-visitor traffic reads, analytics or third-party browser requests.
-
-Motion pauses offscreen and in hidden tabs. A localized pause control disposes
-GPU resources; live reduced motion, save-data or absent WebGL leave static art.
-Three.js renders at most 30fps and pixel ratio 1.5; its substantial deferred
-bundle is deliberately excluded from initial page loading. The 335px guardian
-is not upscaled. No local test implies a production Lighthouse/ranking guarantee.
+The guardian is on a light section and breathes with attached connection pulses.
+The dark download section layers its controls over the banner, with animated
+connections and binary digits. Lazy GSAP motion stops within 4.5 seconds and
+pauses offscreen or in hidden tabs; reduced motion and save-data leave static art.
+The attach demo shows Kong after the illustrated connection in a short CSS sequence.
+Lenis enhances desktop wheel scrolling only. Neither illustration reads visitor
+traffic or needs third-party browser requests. The 335px guardian is not upscaled.
+No local test implies a production Lighthouse/ranking guarantee.
 
 The canonical host is `https://kongtrol.app/`. If it ever changes, update `SITE_URL` in
 `src/site.ts`, `robots.txt`, `llms.txt`, `.well-known/security.txt` and the redirect stubs in

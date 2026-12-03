@@ -12,7 +12,7 @@
   --radius:   6px;
   --radius-lg:12px;
   --max-w:    1160px;
-  --nav-h:    66px;
+  --nav-h:    74px;
   --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
   --quart-out: cubic-bezier(0.25, 1, 0.5, 1);
 
@@ -187,10 +187,8 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 
 .nav-logo { display: flex; align-items: center; gap: 11px; text-decoration: none; }
 .nav-logo:hover { text-decoration: none; }
-/* the primary mark, large enough for its concentric lines to read
-   (ADR-0060 refines ADR-0051 for the header) */
 .nav-logo img {
-  width: 54px; height: 54px;
+  width: 64px; height: 64px;
   transition: transform 0.4s cubic-bezier(.2,.8,.2,1), filter 0.3s;
 }
 .nav-logo:hover img { transform: rotate(-8deg) scale(1.06); }
@@ -712,7 +710,7 @@ body:has(.tmux-bar) { --tmux-h: 34px; }
 
 .footer-hero { display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); }
 /* the primary mark, never under 128 px (DESIGN.md Logo) */
-.footer-mark { width: clamp(128px, 20svh, 208px); height: auto; flex-shrink: 0; opacity: 0.92; }
+.footer-mark { width: clamp(160px, 24svh, 248px); height: auto; flex-shrink: 0; opacity: 0.92; }
 .footer-hero-text { display: grid; gap: clamp(6px, 1.2svh, 12px); min-width: 0; }
 .footer-claim {
   font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 1rem + 2.4vw, 3rem);
@@ -850,8 +848,7 @@ body:has(.nav.is-away) .home-jump { transform: translateY(calc(-100% - var(--nav
      BETA badge stays, it's a status signal, not branding */
   .nav-logo-name strong, .nav-logo-name small:not(.beta) { display: none; }
   .nav-logo-name { gap: 0; }
-  /* a step smaller, next to the 37px hamburger and toggle boxes */
-  .nav-logo img { width: 44px; height: 44px; }
+  .nav-logo img { width: 56px; height: 56px; }
 
   /* outline-button treatment, sized to match the language toggle box
      (31px icon + 3px padding on each side = 37px) so it reads as one of
@@ -969,7 +966,7 @@ body:has(.nav.is-away) .home-jump { transform: translateY(calc(-100% - var(--nav
      and the links) */
   .footer-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 10px; align-items: center; }
   .footer-hero-text { display: contents; }
-  .footer-mark { width: 128px; grid-row: 1; }
+  .footer-mark { width: clamp(144px, 40vw, 170px); grid-row: 1; }
   .footer-claim { grid-column: 2; font-size: 1.6rem; }
   .footer-tagline, .footer-cta { grid-column: 1 / -1; }
   .footer-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }

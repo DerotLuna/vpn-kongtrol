@@ -225,11 +225,8 @@ shasum -a 256 -c --ignore-missing checksums.txt`,
     }
 
   return (
-    <section className="section dl-section">
-      {/* ADR-0070: jade only for the call to action (heading + the visitor's
-          file); it ends on a contour edge and everything after it is
-          reference on the Mineral page. Two contour lines echo the edge. */}
-      <div className="dl-band tone-signal edge edge-b-ring">
+    <section className="section dl-section tone-ink">
+      <div className="dl-band">
         <div className="container">
           {/* laptops: heading left, the recommended file right (one row) */}
           <div className="dl-lead">
@@ -281,10 +278,6 @@ shasum -a 256 -c --ignore-missing checksums.txt`,
           </div>
         </div>
       </div>
-      <svg className="dl-echo" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M0 12 C380 98 1060 98 1440 12" />
-        <path d="M0 12 C380 98 1060 98 1440 12" />
-      </svg>
       <div className="container dl-rest">
 
         {/* feature:distribution — every other file and the one-line script,

@@ -58,8 +58,8 @@ export default function Footer({ lang, page = 'home' }: Props) {
             className="footer-mark logo-mark"
             src={`${import.meta.env.BASE_URL}logo-kong-on-dark.png`}
             alt="Kongtrol"
-            width={176}
-            height={176}
+            width={208}
+            height={208}
             loading="lazy"
             decoding="async"
           />

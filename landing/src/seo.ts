@@ -151,7 +151,7 @@ export function headFor(page: PageId, lang: Lang): string {
     `<link rel="canonical" href="${url}" />`,
     ...LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${urlFor(page, l)}" />`),
     `<link rel="alternate" hreflang="x-default" href="${urlFor(page, X_DEFAULT)}" />`,
-    `<link rel="icon" type="image/png" sizes="32x32" href="/logo-kong-32.png" />`,
+    `<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
     `<link type="text/plain" rel="author" href="/humans.txt" />`,
     // Fonts: bundled by src/index.css (@import '@brand/fonts/fonts.css') with

@@ -4,7 +4,7 @@
 
 Version 1.0.0 · 2026-11-20
 
-Status: Partially superseded by ADR-0135/0137 (palette/imagery; terminal and static edges retained) · Date: 2026-11-20 · Decision-makers: project maintainer (owner)
+Status: Partially superseded by ADR-0135/0137/0141 (palette, imagery and download band; terminal and static edges retained) · Date: 2026-11-20 · Decision-makers: project maintainer (owner)
 
 ## Context and Problem Statement
 
