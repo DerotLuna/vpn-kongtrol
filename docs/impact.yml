@@ -70,6 +70,7 @@ features:
       - landing/src/components/ui/Nav.tsx
       - landing/src/components/ui/TmuxBar.tsx
       - landing/src/components/ui/Footer.tsx
+      - landing/src/components/ui/siteNavigation.ts
       - landing/src/components/ui/download-cta.css
       - landing/src/components/LegalNavigation.tsx
       - landing/src/components/ui/SectionJumpMenu.tsx

@@ -1,6 +1,6 @@
 # ADR-0145: Preserve the terminal bar and existing document sidebars
 
-Status: Accepted · Date: 2026-12-03 · Decision-makers: project maintainer (owner)
+Status: Superseded by ADR-0148 · Date: 2026-12-03 · Decision-makers: project maintainer (owner)
 
 ## Context
 

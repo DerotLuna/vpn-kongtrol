@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Lang } from '../../i18n'
 import NetworkField from '../NetworkField'
 import './routeboard.css'
 
 interface Props {
   lang: Lang
+  children?: ReactNode
 }
 
 type Route = {
@@ -65,7 +66,7 @@ const stripCable = (i: number) => {
   return `M${x1} ${STRIP_T + JACK} C ${x1} 60, ${x2} 60, ${x2} ${STRIP_B - JACK}`
 }
 
-export default function Features({ lang }: Props) {
+export default function Features({ lang, children }: Props) {
   const [active, setActive] = useState(0)
   // bumps on every new example, so the keyed packet / trace / label remount
   // and their CSS timeline starts again even when the same route repeats
@@ -74,8 +75,8 @@ export default function Features({ lang }: Props) {
   const copy = lang === 'es'
     ? {
       label: '$ kongtrol policy show claude.ai',
-      title: 'Cada sitio, por la VPN correcta.',
-      sub: 'Elige qué sitios y redes van por cada perfil VPN. Por ejemplo, el sistema de tu empresa por el perfil del trabajo y otro sitio por tu perfil personal.',
+      title: 'Cada conexión, en su lugar.',
+      sub: 'Tú eliges el camino. Tus reglas llevan cada sitio o red al perfil VPN que prefieras, y el panel te muestra qué está conectado.',
       boardIn: 'Sitio o red',
       boardOut: 'Conexión que usa',
       boardName: 'Mapa de rutas: qué destino sale por qué perfil',
@@ -89,8 +90,8 @@ export default function Features({ lang }: Props) {
     }
     : {
       label: '$ kongtrol policy show claude.ai',
-      title: 'Every site, through the right VPN.',
-      sub: 'Choose which sites and networks use each VPN profile. For example, send your company system through your work profile and another site through your personal profile.',
+      title: 'Every connection, in its place.',
+      sub: 'You choose the path. Your rules send each site or network through the VPN profile you prefer, and the dashboard shows what is connected.',
       boardIn: 'Site or network',
       boardOut: 'Connection it uses',
       boardName: 'Route map: which destination goes out through which profile',
@@ -116,7 +117,7 @@ export default function Features({ lang }: Props) {
     `${extra}${i === active ? ' active' : ''}${routes[i].direct ? ' direct' : ''}`
 
   return (
-    <section id="map" className="section features-section tone-ink edge edge-b edge-b-drift">
+    <section id="map" className="section features-section tone-ink">
       <NetworkField />
       <div className="container">
         <div className="section-label cmd-label">{copy.label}</div>
@@ -278,6 +279,7 @@ export default function Features({ lang }: Props) {
           <p className="sb-hint">{copy.hint}</p>
         </div>
       </div>
+      {children}
     </section>
   )
 }

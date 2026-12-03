@@ -73,12 +73,11 @@ export default function Providers({ lang }: Props) {
         { title: 'No pierdes de vista una caída', desc: 'Reconexión cuando es posible; aviso cuando te toca actuar.' },
         { title: 'Decides por dónde salir', desc: 'Cada destino, por el perfil que tú eliges.' },
       ],
-      outputLabel: 'EL SIGUIENTE PASO',
-      outputTitle: 'Conectar es solo el principio.',
-      next: 'Elige el camino de tus conexiones',
       unsupported: 'No compatible',
       tableCaption: 'Compatibilidad de cada cliente o protocolo por sistema',
       details: 'Ver compatibilidad por sistema',
+      detailsHint: 'Qué hace Kongtrol en cada sistema',
+      scrollHint: 'Desliza la tabla para ver todos los sistemas.',
       guide: 'Consulta los requisitos en la Guía',
       attachTitle: 'Tu app sigue siendo tu app.',
       attachDesc: 'Conecta como siempre. Kongtrol detecta la VPN y la vigila; también la conecta si el proveedor lo permite.',
@@ -117,12 +116,11 @@ export default function Providers({ lang }: Props) {
         { title: 'Keep track of a dropped connection', desc: 'Reconnection when possible; a notice when you need to act.' },
         { title: 'Choose where traffic goes', desc: 'Each destination, through the profile you choose.' },
       ],
-      outputLabel: 'THE NEXT STEP',
-      outputTitle: 'Connecting is just the beginning.',
-      next: 'Choose the path for your connections',
       unsupported: 'Not supported',
       tableCaption: 'Compatibility of each client or protocol by operating system',
       details: 'Check compatibility by operating system',
+      detailsHint: 'What Kongtrol does on each system',
+      scrollHint: 'Scroll the table to see every system.',
       guide: 'See requirements in the guide',
       attachTitle: 'Your app stays your app.',
       attachDesc: 'Connect as usual. Kongtrol detects and watches the VPN; it also connects it where the provider allows.',
@@ -217,9 +215,14 @@ export default function Providers({ lang }: Props) {
 
         <div className="providers-foot">
           <details className="providers-more">
-            <summary>{t.details}</summary>
+            <summary>
+              <span className="providers-summary-icon" aria-hidden="true">⌘</span>
+              <span className="providers-summary-text"><strong>{t.details}</strong><small>{t.detailsHint}</small></span>
+              <span className="providers-summary-toggle" aria-hidden="true">+</span>
+            </summary>
             <div className="providers-compatibility">
               {legend([...t.attachKey, { s: 'partial', text: t.stateLong.partial }])}
+              <p className="providers-scroll-hint">{t.scrollHint}</p>
               <div className="providers-table-scroll" tabIndex={0} role="region" aria-label={t.tableCaption}>
                 <table className="providers-table">
                   <caption className="sr-only">{t.tableCaption}</caption>
@@ -242,10 +245,6 @@ export default function Providers({ lang }: Props) {
             </div>
           </details>
           <p className="providers-note">{t.note} <a href={`${pathFor('guia', lang)}#prereqs`}>{t.guide}</a></p>
-        </div>
-        <div className="providers-output">
-          <div><p className="providers-output-label">{t.outputLabel}</p><p className="providers-output-title">{t.outputTitle}</p></div>
-          <a className="providers-next" href="#guardian">{t.next}<span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>

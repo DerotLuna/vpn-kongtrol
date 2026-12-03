@@ -36,7 +36,10 @@ for (const [, es, en, esFile, enFile] of pages) {
     assert.equal(navigation.length, 5, `${file}: persistent global navigation`)
     assert.equal(navigation.filter(a => a.getAttribute('aria-current') === 'page').length, 1)
     assert.equal(new URL(navigation.find(a => a.getAttribute('aria-current') === 'page').href, urls[lang]).href, urls[lang])
-    assert.equal(doc.querySelectorAll('.footer nav').length, 0, `${file}: no duplicate footer menu`)
+    const footerNavigation = [...doc.querySelectorAll('.footer nav a')]
+    assert.deepEqual(footerNavigation.map(a => a.getAttribute('href')), navigation.map(a => a.getAttribute('href')),
+      `${file}: footer provides the same localized destinations`)
+    assert.equal(footerNavigation.filter(a => a.getAttribute('aria-current') === 'page').length, 1)
     assert.match(doc.querySelector('.nav-brand').textContent, /Kongtrol\s*beta/i, `${file}: static name and beta`)
     if (file === 'index.html' || file === 'en/index.html') {
       assert.equal(doc.querySelectorAll('.guide-mobile-nav,.guide-sidebar,.home-jump').length, 0,

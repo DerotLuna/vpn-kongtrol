@@ -78,7 +78,7 @@ async function checkProviderDiagram(page) {
     const diagram = document.querySelector('.providers-diagram').getBoundingClientRect()
     const inputs = document.querySelector('.providers-inputs').getBoundingClientRect()
     const hub = document.querySelector('.providers-hub').getBoundingClientRect()
-    const guardian = document.querySelector('#guardian').getBoundingClientRect()
+    const map = document.querySelector('#map').getBoundingClientRect()
     const section = document.querySelector('#vpns').getBoundingClientRect()
     return {
       stacked: innerWidth <= 700 ? hub.top >= inputs.bottom : hub.left > inputs.right,
@@ -87,14 +87,14 @@ async function checkProviderDiagram(page) {
         return box.left >= diagram.left && box.right <= diagram.right
       }) && [...document.querySelectorAll('.providers-diagram p, .providers-diagram h3, .providers-diagram h4, .providers-roster li')].every(el =>
         el.scrollWidth <= el.clientWidth + 1),
-      sectionGap: guardian.top - section.bottom,
-      headingInset: document.querySelector('#guardian .section-title').getBoundingClientRect().top - guardian.top,
+      sectionGap: map.top - section.bottom,
+      topPadding: parseFloat(getComputedStyle(document.querySelector('#map')).paddingTop),
     }
   })
   assert.equal(layout.stacked, true, 'connection inputs must lead into the hub horizontally or stack on phones')
   assert.equal(layout.contained, true, 'diagram and provider names must fit without clipping')
-  assert.ok(Math.abs(layout.sectionGap) < 1 && layout.headingInset < 100,
-    'the diagram must continue into the rules section without an empty spacer')
+  assert.ok(Math.abs(layout.sectionGap) < 1 && layout.topPadding <= 88,
+    `the diagram must continue into the rules section without an empty spacer: ${JSON.stringify(layout)}`)
 }
 async function checkArtworkLayout(page) {
   await page.locator('.dl-featured, .dl-mobile').waitFor({ state: 'visible' })
@@ -123,7 +123,7 @@ async function checkArtworkLayout(page) {
   assert.ok(layout.gap >= 32, 'download title and controls need a clear gap')
   assert.ok(layout.joinGap >= -1.1 && layout.joinGap <= .1 && layout.sameBackground,
     'technical details and download artwork must share an uninterrupted petroleum background')
-  const control = page.getByRole('button', { name: /Pausar animaciones|Pause animations/ })
+  const control = page.locator('.tmux-bar').getByRole('button', { name: /Pausar animaciones|Pause animations/ })
   await control.waitFor({ state: 'visible' })
   assert.equal(await control.isVisible(), true, 'motion control must remain accessible at every width')
   assert.equal(await control.evaluate(el => !!el.closest('.tmux-right') && !el.closest('[aria-hidden="true"]')), true,
@@ -205,8 +205,9 @@ try {
         assert.equal(await page.locator('.tmux-windows a').count(), 5)
         assert.equal(await page.locator('.tmux-windows a[aria-current="page"]').count(), 1)
         for (const link of await page.locator('.tmux-windows a').all()) assert.equal(await link.isVisible(), true)
-        assert.equal(await page.locator('.footer nav').count(), 0)
-        assert.equal(await page.locator('.motion-control').count(), 1)
+        assert.equal(await page.locator('.footer nav a').count(), 5)
+        assert.equal(await page.locator('.footer nav a[aria-current="page"]').count(), 1)
+        assert.equal(await page.locator('.tmux-bar .motion-control').count(), 1)
         assert.equal(await page.locator('html').getAttribute('data-theme'), null)
         assert.equal(await page.locator('html').getAttribute('data-device'), visitor.mobile ? 'mobile' : null)
         if (kind === 'home' && visitor.name === 'default') {
@@ -253,17 +254,16 @@ try {
           await page.keyboard.press('Enter')
           assert.equal(await page.locator('.providers-table tbody tr').count(), 15)
           await page.locator('.providers-table').waitFor({ state: 'visible' })
-          await page.locator('.providers-more > summary').click()
-          assert.equal(await page.locator('.providers-next').getAttribute('href'), '#guardian')
-          await page.locator('.providers-next').click()
-          await page.waitForFunction(() => {
-            const box = document.querySelector('#guardian').getBoundingClientRect()
-            return box.top >= -1 && box.top < innerHeight / 3
-          })
-          if (visuals && lang === 'es' && visitor.name === 'default') {
-            await page.locator('.providers-output').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
-            await page.screenshot({ path: resolve(visuals, 'providers-guardian-transition.png') })
+          if (visuals && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
+            await page.locator('.providers-more').screenshot({ path: resolve(visuals, `compatibility-${visitor.name}.png`) })
           }
+          await page.locator('.providers-more > summary').click()
+          assert.equal(await page.locator('#map #guardian').count(), 1)
+          assert.equal(await page.locator('#map h2').count(), 1)
+          assert.equal(await page.locator('#map').evaluate(el =>
+            el.querySelector('.switchboard').compareDocumentPosition(el.querySelector('#guardian')) & Node.DOCUMENT_POSITION_FOLLOWING), 4)
+          assert.equal(await page.locator('#hood a').getAttribute('href'),
+            lang === 'es' ? '/guia#technical-details' : '/en/guide#technical-details')
           if (!visitor.mobile) assert.match(await page.locator('#hero-cta .th-ctas-desktop a.primary').innerText(), new RegExp(visitor.os))
           else assert.equal(await page.locator('#hero-cta .th-ctas-mobile').isVisible(), true)
           const board = page.locator('#map .switchboard')
@@ -301,6 +301,8 @@ try {
             }), true, 'background must not intercept download controls')
           }
         } else if (kind === 'guide') {
+          assert.equal(await page.locator('#technical-details dt').count(), 9)
+          assert.equal(await page.locator('.guide-return').getAttribute('href'), lang === 'es' ? '/#hood' : '/en/#hood')
           const reference = page.locator('#daily .data-table')
           assert.ok(await reference.count() > 5)
           const tabs = page.locator('.guide-content .os-tab')
@@ -368,21 +370,21 @@ try {
   await motionPage.waitForFunction(() => !!document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
   await motionPage.waitForTimeout(5100)
   assert.notEqual(await motionStage.locator('[data-pulse]').first().evaluate(el => el.style.strokeDashoffset), '', 'illustration must continue beyond five seconds')
-  const motionButton = motionPage.getByRole('button', { name: 'Pausar animaciones' })
+  const motionButton = motionPage.locator('.tmux-bar').getByRole('button', { name: 'Pausar animaciones' })
   await motionButton.click()
   await motionPage.waitForFunction(() => !document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
   assert.equal(await motionPage.locator('html').getAttribute('data-motion-paused'), '')
   await motionPage.locator('#start').scrollIntoViewIfNeeded()
   assert.equal(await motionPage.locator('.attach-radar img').evaluate(el => getComputedStyle(el).opacity), '1', 'paused demo must show its connected frame')
   await motionPage.reload()
-  await motionPage.getByRole('button', { name: 'Reanudar animaciones' }).click()
+  await motionPage.locator('.tmux-bar').getByRole('button', { name: 'Reanudar animaciones' }).click()
   assert.equal(await motionPage.locator('html').getAttribute('data-motion-paused'), null)
   await motionPage.locator('#install').scrollIntoViewIfNeeded()
   await motionPage.waitForFunction(() => !!document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
   await motionPage.locator('#map').scrollIntoViewIfNeeded()
   await motionPage.waitForFunction(() => document.querySelector('.network-field')?.width > 300)
   await motionPage.waitForFunction(() => window.__networkDraws > 0)
-  await motionPage.getByRole('button', { name: 'Pausar animaciones' }).click()
+  await motionPage.locator('.tmux-bar').getByRole('button', { name: 'Pausar animaciones' }).click()
   await motionPage.waitForTimeout(300)
   const draws = await motionPage.evaluate(() => window.__networkDraws)
   await motionPage.waitForTimeout(250)
@@ -431,16 +433,25 @@ try {
   const layoutContext = await browser.newContext({ reducedMotion: 'reduce' })
   const layoutPage = await layoutContext.newPage()
   await layoutPage.goto(origin)
-  await layoutPage.getByRole('button', { name: 'Pausar animaciones' }).waitFor()
+  await layoutPage.locator('.tmux-bar').getByRole('button', { name: 'Pausar animaciones' }).waitFor()
   await layoutPage.locator('#install').scrollIntoViewIfNeeded()
   await layoutPage.locator('.dl-featured, .dl-mobile').waitFor({ state: 'visible' })
   for (const width of [320, 768, 960, 1080, 1440, 1920]) {
     await layoutPage.setViewportSize({ width, height: 900 })
+    await layoutPage.locator('#vpns').scrollIntoViewIfNeeded()
+    await layoutPage.waitForFunction(() => !document.querySelector('.tmux-bar').classList.contains('is-footer-visible'))
     await checkArtworkLayout(layoutPage)
     await checkProviderDiagram(layoutPage)
     await checkHeader(layoutPage, 'es')
     if (visuals && [320, 768, 1440].includes(width)) {
       await layoutPage.locator('.providers-diagram').screenshot({ path: resolve(visuals, `provider-diagram-${width}.png`) })
+      await layoutPage.locator('#map').screenshot({ path: resolve(visuals, `combined-map-${width}.png`) })
+      await layoutPage.locator('.providers-more > summary').click()
+      await layoutPage.locator('.providers-more').screenshot({ path: resolve(visuals, `compatibility-${width}.png`) })
+      await layoutPage.locator('.providers-more > summary').click()
+      await layoutPage.locator('.footer').screenshot({ path: resolve(visuals, `footer-${width}.png`) })
+      await layoutPage.locator('#vpns').scrollIntoViewIfNeeded()
+      await layoutPage.waitForFunction(() => !document.querySelector('.tmux-bar').classList.contains('is-footer-visible'))
     }
     if (visuals && width === 320) await layoutPage.locator('.tmux-bar').screenshot({ path: resolve(visuals, 'terminal-bar-320.png') })
     if (visuals && [320, 768, 1440].includes(width)) {
@@ -496,6 +507,46 @@ try {
   await layoutPage.locator('.nav-logo').blur()
   await switchLanguageAtProviders(layoutPage, '/')
   await layoutContext.close()
+  for (const [home, guide] of [['/', '/guia'], ['/en/', '/en/guide']]) {
+    const navigationContext = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: 'reduce' })
+    const navigationPage = await navigationContext.newPage()
+    await navigationPage.goto(origin + home)
+    await navigationPage.locator('#hood a').click()
+    await navigationPage.waitForURL(origin + guide + '#technical-details')
+    await navigationPage.waitForFunction(() => {
+      const top = document.querySelector('#technical-details').getBoundingClientRect().top
+      return top >= 0 && top < innerHeight / 2
+    })
+    assert.equal(await navigationPage.locator('#technical-details dt').count(), 9)
+    await navigationPage.locator('.guide-return').click()
+    await navigationPage.waitForURL(origin + home + '#hood')
+    await navigationPage.waitForFunction(() => {
+      const top = document.querySelector('#hood').getBoundingClientRect().top
+      return top > -innerHeight / 2 && top < innerHeight / 2
+    })
+    await navigationPage.locator('.providers-more > summary').click()
+    const scrollRegion = navigationPage.locator('.providers-table-scroll')
+    await scrollRegion.focus()
+    await navigationPage.keyboard.press('ArrowRight')
+    await navigationPage.waitForFunction(() => document.querySelector('.providers-table-scroll').scrollLeft > 0)
+    const bar = navigationPage.locator('.tmux-bar')
+    await bar.locator('a').first().focus()
+    await navigationPage.locator('.footer').scrollIntoViewIfNeeded()
+    await navigationPage.waitForFunction(() => document.querySelector('.tmux-bar').classList.contains('is-footer-visible'))
+    assert.equal(await bar.isVisible(), true, 'focused navigation stays visible')
+    await bar.locator('a').first().blur()
+    await navigationPage.waitForFunction(() => getComputedStyle(document.querySelector('.tmux-bar')).visibility === 'hidden')
+    assert.equal(await navigationPage.locator('.footer nav a').count(), 5)
+    const footerMotion = navigationPage.locator('.footer .motion-control')
+    await footerMotion.click()
+    assert.equal(await navigationPage.locator('html').getAttribute('data-motion-paused'), '')
+    assert.match(await footerMotion.getAttribute('aria-label'), /Reanudar|Resume/)
+    await navigationPage.evaluate(() => window.scrollTo(0, 0))
+    await navigationPage.waitForFunction(() => !document.querySelector('.tmux-bar').classList.contains('is-footer-visible'))
+    assert.match(await bar.locator('.motion-control').getAttribute('aria-label'), /Reanudar|Resume/)
+    assert.equal(await bar.isVisible(), true, 'navigation returns after scrolling up')
+    await navigationContext.close()
+  }
   if (visuals) {
     const icons = await browser.newPage({ viewport: { width: 640, height: 220 } })
     await icons.setContent(`<body style="margin:0;font:14px system-ui;display:flex">
@@ -508,17 +559,23 @@ try {
     await icons.close()
   }
   const staticContext = await browser.newContext({ javaScriptEnabled: false })
-  for (const [path, , kind] of entries) {
+  for (const [path, lang, kind] of entries) {
     const page = await staticContext.newPage()
     assert.equal((await page.goto(origin + path)).status(), 200)
     assert.equal(await page.locator('h1').count(), 1)
     assert.ok((await page.locator('main').innerText()).length > 300)
-    if (kind === 'guide') assert.equal(await page.locator('#no-script-platforms').isVisible(), true)
+    if (kind === 'guide') {
+      assert.equal(await page.locator('#no-script-platforms').isVisible(), true)
+      assert.equal(await page.locator('#technical-details dt').count(), 9)
+      assert.equal(await page.locator('.guide-return').getAttribute('href'), lang === 'es' ? '/#hood' : '/en/#hood')
+    }
     if (kind === 'home') {
       assert.equal(await page.locator('.attach-radar img').evaluate(el => getComputedStyle(el).opacity), '1')
       assert.equal(await page.locator('.hero-contour').evaluate(el => getComputedStyle(el, '::before').animationName), 'none')
       await page.locator('.providers-more > summary').click()
       await page.locator('.providers-table').waitFor({ state: 'visible' })
+      assert.equal(await page.locator('#map #guardian').count(), 1)
+      assert.equal(await page.locator('#hood a').getAttribute('href'), lang === 'es' ? '/guia#technical-details' : '/en/guide#technical-details')
     }
     await page.close()
   }

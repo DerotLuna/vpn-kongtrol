@@ -38,7 +38,9 @@ All pages share the bottom Home/Guide/Privacy/Security/Terms links in the origin
 pause and clock. Phones keep one strip with horizontally scrollable links beside
 "armed"/pause. Inicio has no section menu. Guide/legal pages keep the existing
 left contents sidebar, lightly polished, and their narrow-screen selector.
-The footer does not repeat the global links (ADR-0145).
+The footer repeats the global links and motion control. The strip fades away
+as the footer appears, stays visible while focused and returns on scrolling up;
+without JavaScript it remains visible (ADR-0148).
 GitHub stars are read once per build (`scripts/github-stars.ts`, five-second limit).
 The number is omitted on failure and refreshed on the next build, never fetched
 by the visitor's browser (ADR-0144).
@@ -162,7 +164,8 @@ stubs to kongtrol.app, deployed by `.github/workflows/landing.yml`.
 <!-- feature:brand_motion -->
 ## Brand motion
 
-The guardian is on a light section and breathes with attached connection pulses.
+The guardian follows the interactive rule map in the same section, on a light
+background, and breathes with attached connection pulses (ADR-0148).
 The download lead shares petroleum with technical details. Its natural-proportion
 banner fades in and out without a contrasting seam, before the light alternatives
 and help (ADR-0147). GSAP loops the connections and binary digits;
@@ -177,10 +180,12 @@ the central face. Phones retain a compact bottom status bar with the motion cont
 
 <!-- feature:providers -->
 The provider section is a static Petroleum/jade connection diagram: two input
-lanes feed a single Kongtrol hub, with a compact output row leading into the
-light guardian/rules section (ADR-0146). It stacks on phones without hiding names.
+lanes feed a single Kongtrol hub, followed by the combined map/guardian section.
+It stacks on phones without hiding names.
 Provider names remain non-interactive labels; the full per-OS matrix and limits
-are in a keyboard-accessible native disclosure that works without JavaScript.
+are in a keyboard-accessible native disclosure that works without JavaScript;
+the semantic table has a horizontal-scroll hint on phones. Technical details
+are in the guide, linked from and back to the home page (ADR-0148).
 No provider support changed.
 No local test implies a production Lighthouse/ranking guarantee.
 

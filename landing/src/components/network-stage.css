@@ -1,13 +1,11 @@
 .guardian-section {
   --bg: #f4f7f5; --text: #0b2538; --text-muted: #35535f; --signal: #006b57;
-  padding-bottom: 0;
+  position: relative; padding-top: 100px; margin-top: 24px;
   overflow: clip; background: var(--bg); color: var(--text); color-scheme: light;
 }
-.guardian-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: end; }
-.guardian-copy { padding-bottom: var(--section-y); }
-.guardian-copy .section-sub { margin-bottom: 20px; }
-.guardian-note { max-width: 48ch; color: var(--text-muted); line-height: 1.7; }
-.guardian-signature { margin-top: 28px; font: 500 12px/1.7 var(--font-mono); color: var(--signal); letter-spacing: .08em; }
+.guardian-section::before { content: ''; position: absolute; inset: 0 0 auto; height: 100px;
+  background: linear-gradient(to bottom, #0b2538, #f4f7f5); }
+.guardian-layout { position: relative; display: grid; }
 .network-stage { position: relative; isolation: isolate; }
 .network-stage picture, .network-stage img { display: block; width: 100%; height: auto; }
 .network-stage--guardian { width: 100%; min-width: 0; margin-bottom: -18px; }
@@ -33,8 +31,3 @@
 .banner-connections circle { fill: #f4f7f5; stroke: #42d6ac; stroke-width: 2; opacity: .45; }
 .banner-digits { fill: #42d6ac; font: 8px var(--font-mono); opacity: .16; }
 .banner-digits text { opacity: .25; }
-@media (max-width: 700px) {
-  .guardian-layout { grid-template-columns: 1fr; gap: 8px; }
-  .guardian-copy { padding-bottom: 32px; }
-  .network-stage--guardian { max-width: 335px; margin-inline: auto; }
-}

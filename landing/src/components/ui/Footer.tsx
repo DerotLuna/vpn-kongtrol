@@ -1,20 +1,23 @@
 import { useDetectedOS, useIsMobile } from '../../hooks/useVisitor'
 import { Lang } from '../../i18n'
 import { GITHUB_RELEASES, GITHUB_REPO } from '../../links'
-import { PageId, SITE_UPDATED, SITE_VERSION } from '../../site'
+import { PageId, SITE_UPDATED, SITE_VERSION, pathFor } from '../../site'
 import { FOOTER_ID, PrimaryDownload } from './downloadCta'
 import SendToComputer from './SendToComputer'
 import BackToTop from './BackToTop'
+import MotionControl from '../MotionControl'
+import { navigationLabels, navigationPages } from './siteNavigation'
 
 interface Props {
   lang: Lang
   page?: PageId
 }
 
-// Global navigation stays in the bottom bar, not duplicated in the footer.
+// feature:landing_navigation
 export default function Footer({ lang, page = 'home' }: Props) {
   const os = useDetectedOS()
   const mobile = useIsMobile()
+  const labels = navigationLabels(lang)
   const copy = lang === 'es'
     ? {
       claim: 'Todas tus VPN bajo Kongtrol',
@@ -40,6 +43,14 @@ export default function Footer({ lang, page = 'home' }: Props) {
   return (
     <footer id={FOOTER_ID} className="footer">
       <div className="container footer-inner">
+        <div className="footer-navigation">
+          <nav aria-label={lang === 'es' ? 'Navegación del pie' : 'Footer navigation'}>
+            <ul>{navigationPages.map(id => <li key={id}>
+              <a href={pathFor(id, lang)} aria-current={page === id ? 'page' : undefined}>{labels[id]}</a>
+            </li>)}</ul>
+          </nav>
+          <div className="footer-motion"><span>{lang === 'es' ? 'Movimiento' : 'Motion'}</span><MotionControl lang={lang} /></div>
+        </div>
         <div className="footer-hero">
           <img
             className="footer-mark logo-mark"

@@ -9,6 +9,7 @@ import { useActiveSection } from '../../hooks/useActiveSection'
 import CodeBlock from '../ui/CodeBlock'
 import OsTabs from '../ui/OsTabs'
 import SectionJumpMenu from '../ui/SectionJumpMenu'
+import UnderTheHood from './UnderTheHood'
 import { GUIDE_SECTIONS_EN, GUIDE_SECTIONS_ES } from '../../content/guideSections'
 import guideES, { GuideStep } from '../../content/guide.es'
 import guideEN from '../../content/guide.en'
@@ -104,6 +105,7 @@ export default function Guide({ os, setOS, lang, commandReference: cmdref }: Pro
                 </div>
                 <div className="guide-flow-footer">{t.how.foot}</div>
               </div>
+              <UnderTheHood lang={lang} details />
             </div>
 
             {/* 2 — Antes de empezar */}

@@ -294,6 +294,9 @@ decorative. One localized icon beside "armed" in the bottom status bar stops the
 CSS motion and desktop Lenis (the compact status bar remains on phones);
 reduced-motion and save-data keep static fallbacks. GSAP and WebGL suspend offscreen
 and in hidden tabs. Decorative digits and shapes never represent visitor data.
+The interactive rule map and the native-scale guardian share one section: the
+map comes first and the guardian emerges from its lower edge. The home page
+teases technical details; the guide has the full explanation and a return link.
 The provider story is a static petroleum/jade input-to-hub diagram, not another
 looping demo; its compact output leads into the light guardian/rules section.
 Provider labels and the native compatibility disclosure work without JavaScript
@@ -306,8 +309,9 @@ it hides on downward scroll and returns on upward scroll or keyboard focus.
 Every page shares the bottom Home/Guide/Privacy/Security/Terms links in the
 original slim numbered tmux style, with its solid active window and clock.
 Inicio has no section menu. Guide/legal pages retain their existing lateral
-contents menu with only subtle visual polish; footer menus are not duplicated
-(ADR-0144/0145).
+contents menu with only subtle visual polish. The footer repeats the global
+links and motion control; the bottom bar hides when the footer appears, except
+while focused, and returns when scrolling up (ADR-0148).
 GitHub stars are a build-time public metadata snapshot (`scripts/github-stars.ts`);
 omit the number on failure. Never request it from a visitor's browser.
 

@@ -269,7 +269,7 @@ Mostly squared and technical: 6px controls, 12px panels, 8px navigation links an
 - **Header:** full primary symbol beside Kongtrol and a quiet beta tag, a single filled contextual download, secondary GitHub with a build-time star count when available, and an unboxed destination-language link ("English"/"Español", EN/ES on phones). Always Petroleum, with real 44px targets. Keep the name and beta on phones; never rotate the mark on hover (ADR-0147). The language switch keeps the current section (`#fragment`); page changes cross-fade where supported, never under reduced motion. The download CTA hides while the hero CTA or download section is visible. The header hides on downward scroll, returns on upward scroll or near the top, and always reveals focused controls. No hover-only discovery.
 - **Bottom navigation:** preserve the original slim tmux aesthetic: `[kongtrol]`, numbered mono links, a solid jade active window with a trailing `*`, "armed", its discreet motion button and the clock. Only the destinations change to Home, Guide, Privacy, Security and Terms, localized, with `aria-current="page"`. Keep one 32px strip, not a row of rounded tabs or a two-row mobile redesign. On phones the links scroll horizontally while "armed" and pause remain available; the session label and clock step aside.
 - **Local navigation:** Inicio has no section menu. Guide, Terms, Privacy and Security keep their existing left sidebar and narrow-screen selector. Polish only the sidebar's spacing, title separator and active number/rail; no new card or replacement navigation layout (ADR-0145).
-- **Footer:** large primary mark, tagline, primary download and its installation alternatives, version, license, facts and credits. No repeated global menu or guide link. The giant faint jade wordmark remains behind the content, never clipping it. GitHub appears as the `$ git clone` line.
+- **Footer:** repeats the five localized global links and motion control, followed by the primary mark, tagline, download, version, license, facts and credits. The bottom strip fades away when the footer enters view, but stays visible while focused; it returns when the footer leaves view. Without JavaScript the strip remains. The giant faint jade wordmark stays behind the content, never clipping it (ADR-0148).
 - **Back to top:** a round 48px Petroleum icon button (up arrow), fixed bottom-right above the tmux bar on every page, shown after about one screen of scrolling; accessible name and tooltip "Volver al inicio" / "Back to top", 2px focus ring; it scrolls to the top (instantly under reduced motion) and focuses `<main>`.
 - **Download section:** technical details and the download lead share exact petroleum. The natural-proportion network banner fades in at its top and out at its bottom, without a contrasting section seam (ADR-0147); alternatives and help use a light surface (ADR-0143). "¿Qué descargo?", system alternatives and the install script remain available. The featured file is the app on every system (ADR-0077): Windows installer, universal macOS app, and Linux install command with packages.
 
@@ -305,7 +305,8 @@ the PNG merely to claim more definition.
 <!-- feature:brand_motion -->
 ### Expressive brand motion
 
-The light guardian breathes as one unit, with pulses attached to its connections.
+The light guardian follows the interactive rule map in the same section and
+breathes as one unit, with pulses attached to its connections (ADR-0148).
 The download banner adds connection pulses and binary digits, not floating addresses
 or visitor data. GSAP and the attach sequence loop, with Kong appearing after the
 illustrated VPN connects. A lazy Three.js route field adds depth without labels.
@@ -326,9 +327,11 @@ hub with the primary color mark and three plain-language capabilities.
 Provider names are non-interactive labels, never imitation logos or links.
 On phones the input lanes stack above the hub. The diagram is deliberately
 static, not another looping demo, and remains complete without JavaScript.
-Compatibility and its limits stay in a secondary native disclosure.
-A compact output row links directly into the light guardian/rules section,
-without a floating arrow, decorative brace or empty transition (ADR-0146).
+Compatibility and its limits stay in a secondary native disclosure, with a
+semantic table and a scroll hint on narrow screens. The following rules section
+combines the interactive map and guardian under one heading. The landing links
+to the technical detail in the guide, which links back to the same home section
+(ADR-0148).
 
 ### Terminal Window (signature)
 macOS-style title bar with three dots and a centered mono title (`kongtrol — terminal`), always Petroleum (also on Mineral sections), body in `surface`, 14px mono text at full opacity (every line ≥ 4.5:1), a blinking idle caret at the prompt, 12px corners, the only floating element. Content boots on a CSS timeline already present in the prerendered HTML (no layout shift); visitors can type `help`.

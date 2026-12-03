@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import type { Lang } from '../../i18n'
 import { type PageId, pathFor } from '../../site'
 import MotionControl from '../MotionControl'
+import { navigationLabels, navigationPages } from './siteNavigation'
 
 // feature:landing_navigation
 export default function TmuxBar({ lang, page }: { lang: Lang; page: PageId }) {
   const [clock, setClock] = useState('')
+  const [footerVisible, setFooterVisible] = useState(false)
   useEffect(() => {
     const tick = () => {
       const date = new Date()
@@ -15,14 +17,20 @@ export default function TmuxBar({ lang, page }: { lang: Lang; page: PageId }) {
     const timer = window.setInterval(tick, 20_000)
     return () => window.clearInterval(timer)
   }, [])
-  const labels = lang === 'es'
-    ? { home: 'Inicio', guia: 'Guía', privacidad: 'Privacidad', seguridad: 'Seguridad', terminos: 'Términos' }
-    : { home: 'Home', guia: 'Guide', privacidad: 'Privacy', seguridad: 'Security', terminos: 'Terms' }
-  const pages: PageId[] = ['home', 'guia', 'privacidad', 'seguridad', 'terminos']
-  return <nav className="tmux-bar tone-ink" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
+  useEffect(() => {
+    const footer = document.querySelector('.footer')
+    if (!footer || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => setFooterVisible(entry.isIntersecting),
+      { rootMargin: '0px 0px -32px 0px' })
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
+  const labels = navigationLabels(lang)
+  return <nav className={`tmux-bar tone-ink${footerVisible ? ' is-footer-visible' : ''}`}
+    aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
     <span className="tmux-session" aria-hidden="true">[kongtrol]</span>
     <ul className="tmux-windows">
-      {pages.map((id, index) => <li key={id}><a href={pathFor(id, lang)} className={page === id ? 'active' : undefined}
+      {navigationPages.map((id, index) => <li key={id}><a href={pathFor(id, lang)} className={page === id ? 'active' : undefined}
         aria-current={page === id ? 'page' : undefined}>
         <span aria-hidden="true">{index}:</span>{labels[id]}{page === id && <span aria-hidden="true">*</span>}
       </a></li>)}
