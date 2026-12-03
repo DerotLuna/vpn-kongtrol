@@ -146,12 +146,14 @@ stubs to kongtrol.app, deployed by `.github/workflows/landing.yml`.
 ## Brand motion
 
 The guardian is on a light section and breathes with attached connection pulses.
-The dark download section layers its controls over the banner, with animated
-connections and binary digits. Lazy GSAP motion stops within 4.5 seconds and
-pauses offscreen or in hidden tabs; reduced motion and save-data leave static art.
-The attach demo shows Kong after the illustrated connection in a short CSS sequence.
-Lenis enhances desktop wheel scrolling only. Neither illustration reads visitor
-traffic or needs third-party browser requests. The 335px guardian is not upscaled.
+The download lead overlays the banner, which fades into petroleum before the
+light alternatives and help. GSAP loops the connections and binary digits;
+the attach demo loops with Kong appearing after the illustrated connection.
+A lazy Three.js field adds decorative routes without addresses or visitor data.
+One localized control stops the motion and Lenis throughout the page and saves
+the choice locally. Reduced motion and save-data leave static art; GSAP and
+Three.js suspend offscreen and in hidden tabs. WebGL failure keeps the CSS
+backdrop. The enlarged 335px guardian contains no added source detail.
 No local test implies a production Lighthouse/ranking guarantee.
 
 The canonical host is `https://kongtrol.app/`. If it ever changes, update `SITE_URL` in

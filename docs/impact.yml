@@ -71,6 +71,12 @@ features:
       - landing/src/components/network-stage.css
       - landing/src/components/Guardian.astro
       - landing/src/components/DownloadArtwork.astro
+      - landing/src/components/MotionControl.tsx
+      - landing/src/components/motion-control.css
+      - landing/src/components/NetworkField.tsx
+      - landing/src/components/network-field.css
+      - landing/src/components/sections/attachdemo.css
+      - landing/src/components/sections/download.css
       - landing/src/motion/**
       - landing/src/hooks/useSmoothScroll.ts
     surfaces:

@@ -161,7 +161,7 @@ proposal were rejected. Do not claim a true vector master or recovered resolutio
 
 The site is not a page about Kongtrol; it is a guest session inside Kongtrol's control tower (window title `kongtrol — terminal`). Everything a visitor reads arrives as terminal output: a "Last login" line, a block-letter ASCII banner, `#` comments, commands with `$`, tunnel rows with `✔`, navigation written as CLI flags (`--inicio`, `--guia`) and a tmux status bar pinned to the bottom with numbered windows (`0:motd`, `1:empezar`…), the kill-switch state (`armed`) and a clock. Plain-language sentences (Inter) sit inside that session so non-technical visitors are never left decoding jargon; the terminal is the frame, not a test.
 
-The landing has **one designed theme**: mineral sections alternate with petroleum; the guardian is on a light background and the download illustration sits behind the full dark section. Terminals remain petroleum. Illustrations are progressive enhancements, not prerequisites for reading or downloading. Components stay precise and quiet; expressive motion belongs to illustrations and demos.
+The landing has **one designed theme**: mineral sections alternate with petroleum; the guardian is on a light background and the download lead sits over the dark illustration before light alternatives and help. Terminals remain petroleum. Illustrations are progressive enhancements, not prerequisites for reading or downloading. Components stay precise and quiet; expressive motion belongs to illustrations and demos.
 
 **Key Characteristics:**
 - Terminal session as the page frame (window chrome, ASCII banner, tmux bar, CLI-flag navigation).
@@ -276,7 +276,7 @@ Mostly squared and technical: 6px controls, 12px panels, 11px provider tiles, 3p
 - **tmux bar:** fixed bottom bar, always Petroleum, `[kongtrol]` session in jade, numbered windows mapped to sections with the active one in solid jade (Petroleum text), right side shows kill-switch state and clock. Between 721 and 960px the right side keeps only the clock; under 720px the bar is hidden and a "Ir a" jump menu replaces it. The bar lists only the sections of the page it is on; other pages are reached from the header (`--guia`).
 - **Footer:** exactly one screen above the tmux bar on laptops, and one screen on phones from 760 px of height (mark beside the claim, links in rows, no chips; ADR-0079) (sizes clamped by `svh`, nothing cut): the large primary mark (≥ 128 px) with the tagline, one primary "Descargar para <sistema>" (the same component as the hero and the download section) with its note and "Otras formas de instalar" link, a "Guía de instalación" link, link columns, the `kongtrol version` lines, the facts, and then the facts row and the `no place like 127.0.0.1` wink, a "Hecho con ♥ por Rubén Luna" line (jade heart, link to the GitHub profile; ADR-0081), and the giant faint jade wordmark alone at the bottom (absolute, no extra height; the content keeps above it, ADR-0066). GitHub appears once, as the `$ git clone` line (no column link).
 - **Back to top:** a round 48px Petroleum icon button (up arrow), fixed bottom-right above the tmux bar on every page, shown after about one screen of scrolling; accessible name and tooltip "Volver al inicio" / "Back to top", 2px focus ring; it scrolls to the top (instantly under reduced motion) and focuses `<main>`.
-- **Download section:** the network banner and dark backing extend behind the section, with a gradient for readable text (ADR-0141). The heading and recommended download sit above it, followed by "¿Qué descargo?", alternatives grouped by system and the install script. The featured file is the app on every system (ADR-0077): Windows installer, universal macOS app, and Linux install command with packages.
+- **Download section:** the network banner fades into the dark lead behind the heading and recommended download; alternatives and help use a light surface (ADR-0143). "¿Qué descargo?", system alternatives and the install script remain available. The featured file is the app on every system (ADR-0077): Windows installer, universal macOS app, and Linux install command with packages.
 
 ### Logo (name and sizes)
 - **Name:** the product is just **Kongtrol** (ADR-0047). "VPN" lives only in the tagline ("Todas tus VPN bajo Kongtrol" / "All your VPNs under Kongtrol", a play on "control", ADR-0048), never in the name or the lockup.
@@ -285,7 +285,7 @@ Mostly squared and technical: 6px controls, 12px panels, 11px provider tiles, 3p
 - **Sizes:** the landing header uses 64/56px desktop/mobile, the dashboard 48px, and the flyout 28px. The landing footer uses a larger responsive mark. The landing favicon removes transparent margin without clipping the primary mark (ADR-0142); browser chrome controls its displayed size. Always set image width and height. Larger platform PNGs are resamples, not additional source detail.
 - **App icon:** the only backed logo, full-color Kong on petroleum. Platform plate margins remain: macOS 824/1024, Windows/Linux 44/48, full-bleed touch icon. ICO frames ≤24px use the plateless primary color logo; larger frames use the plate.
 - **Installer wizard:** use the guardian illustration, not the primary head, in both the large petroleum side panels (with the wordmark) and transparent small header images. Preserve its aspect ratio at every DPI; application/tray icons still use the primary head.
-- **Formats:** PNG for the full-color web mark and favicon; real SVG geometry for the wordmark and social lettering; generated ICO/PNG for operating systems and installers; JPEG for Open Graph compatibility. A PNG wrapped in SVG is not a vector. Supplied illustrations use responsive AVIF/WebP at quality 90 with PNG fallback. Do not upscale the 335px guardian; do not duplicate brand files in clients.
+- **Formats:** PNG for the full-color web mark and favicon; real SVG geometry for the wordmark and social lettering; generated ICO/PNG for operating systems and installers; JPEG for Open Graph compatibility. A PNG wrapped in SVG is not a vector. Supplied illustrations use responsive AVIF/WebP at quality 90 with PNG fallback. The enlarged guardian displays the 335px source without inventing detail; do not duplicate brand files in clients.
 
 <!-- feature:brand_identity -->
 ### Social cards
@@ -312,9 +312,11 @@ the PNG merely to claim more definition.
 
 The light guardian breathes as one unit, with pulses attached to its connections.
 The download banner adds connection pulses and binary digits, not floating addresses
-or visitor data. GSAP motion ends within 4.5 seconds; reduced motion and save-data
-leave static artwork. The attach demo shows Kong only after the illustrated VPN connects,
-in a short distinct sequence. Lenis enhances fine-pointer desktop wheel scrolling only.
+or visitor data. GSAP and the attach sequence loop, with Kong appearing after the
+illustrated VPN connects. A lazy Three.js route field adds depth without labels.
+One localized control stops all decorative motion and Lenis; reduced motion and
+save-data retain static artwork. GSAP and WebGL suspend offscreen and in hidden tabs.
+The guardian is enlarged without claiming new source detail (ADR-0143).
 
 ### Terminal Window (signature)
 macOS-style title bar with three dots and a centered mono title (`kongtrol — terminal`), always Petroleum (also on Mineral sections), body in `surface`, 14px mono text at full opacity (every line ≥ 4.5:1), a blinking idle caret at the prompt, 12px corners, the only floating element. Content boots on a CSS timeline already present in the prerendered HTML (no layout shift); visitors can type `help`.

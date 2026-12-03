@@ -1067,6 +1067,16 @@ body:has(.nav.is-away) .home-jump { transform: translateY(calc(-100% - var(--nav
       via IntersectionObserver; what is already on screen is never hidden.
    Opacity + transform only; reduced motion and no-JS keep everything visible. */
 @keyframes revealUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+html[data-motion-paused] *, html[data-motion-paused] *::before, html[data-motion-paused] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion-paused] .reveal { opacity: 1 !important; transform: none !important; }
+html[data-motion-paused] { scroll-behavior: auto !important; }
+html:not([data-motion-ready]) .hero-contour::before,
+html:not([data-motion-ready]) .hero-contour::after,
+html:not([data-motion-ready]) .t-cursor,
+html:not([data-motion-ready]) .attach * { animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .reveal {

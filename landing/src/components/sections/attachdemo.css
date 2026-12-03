@@ -121,24 +121,24 @@
 .attach-step-n { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; color: var(--signal); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .attach.is-live .attach-app-btn      { animation: atBtn 4s var(--expo-out); }
-  .attach.is-live .attach-app-btn .b-idle  { animation: atBtnIdle 4s var(--expo-out); }
-  .attach.is-live .attach-app-btn .b-press { animation: atBtnPress 4s var(--expo-out); }
-  .attach.is-live .attach-app-btn .b-done  { animation: atBtnDone 4s var(--expo-out); }
-  .attach.is-live .attach-shield .sh-off   { animation: atOff 4s ease; }
-  .attach.is-live .attach-shield .sh-on    { animation: atOn 4s ease; }
-  .attach.is-live .attach-app-state .st-off { animation: atOff 4s ease; }
-  .attach.is-live .attach-app-state .st-on  { animation: atOn 4s ease; }
-  .attach.is-live .attach-link.l1 i    { animation: atLink1 4s var(--expo-out); }
-  .attach.is-live .attach-radar img    { animation: atKong 4s ease; }
-  .attach.is-live .attach-radar .ring  { animation: atRing 3.5s ease-out; }
+  .attach.is-live .attach-app-btn      { animation: atBtn 7s var(--expo-out) infinite; }
+  .attach.is-live .attach-app-btn .b-idle  { animation: atBtnIdle 7s var(--expo-out) infinite; }
+  .attach.is-live .attach-app-btn .b-press { animation: atBtnPress 7s var(--expo-out) infinite; }
+  .attach.is-live .attach-app-btn .b-done  { animation: atBtnDone 7s var(--expo-out) infinite; }
+  .attach.is-live .attach-shield .sh-off   { animation: atOff 7s ease infinite; }
+  .attach.is-live .attach-shield .sh-on    { animation: atOn 7s ease infinite; }
+  .attach.is-live .attach-app-state .st-off { animation: atOff 7s ease infinite; }
+  .attach.is-live .attach-app-state .st-on  { animation: atOn 7s ease infinite; }
+  .attach.is-live .attach-link.l1 i    { animation: atLink1 7s var(--expo-out) infinite; }
+  .attach.is-live .attach-radar img    { animation: atKong 7s ease infinite; }
+  .attach.is-live .attach-radar .ring  { animation: atRing 7s ease-out infinite; }
   .attach.is-live .attach-radar .r2    { animation-delay: 0.25s; }
   .attach.is-live .attach-radar .r3    { animation-delay: 0.5s; }
-  .attach.is-live .attach-detect-line .d-off { animation: atDOff 4s ease; }
-  .attach.is-live .attach-detect-line .d-on  { animation: atDOn 4s ease; }
-  .attach.is-live .attach-link.l2 i    { animation: atLink2 4s var(--expo-out); }
-  .attach.is-live .attach-menu .m-dot::after, .attach.is-live .attach-taskbar .tb-dot::after { animation: atDot 4s ease; }
-  .attach.is-live .attach-menu         { animation: atMenu 4s var(--expo-out); }
+  .attach.is-live .attach-detect-line .d-off { animation: atDOff 7s ease infinite; }
+  .attach.is-live .attach-detect-line .d-on  { animation: atDOn 7s ease infinite; }
+  .attach.is-live .attach-link.l2 i    { animation: atLink2 7s var(--expo-out) infinite; }
+  .attach.is-live .attach-menu .m-dot::after, .attach.is-live .attach-taskbar .tb-dot::after { animation: atDot 7s ease infinite; }
+  .attach.is-live .attach-menu         { animation: atMenu 7s var(--expo-out) infinite; }
 }
 /* the button is pressed, then returns to its connected state */
 @keyframes atBtn      { 0%, 8% { transform: scale(1); } 10% { transform: scale(0.92); } 16%, 100% { transform: scale(1); } }

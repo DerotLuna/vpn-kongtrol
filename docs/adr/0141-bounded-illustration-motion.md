@@ -1,6 +1,6 @@
 # ADR-0141: Light guardian and bounded illustrated download section
 
-Status: Accepted · Date: 2026-12-02 · Decision-makers: project maintainer (owner)
+Status: Superseded by ADR-0143 · Date: 2026-12-02 · Decision-makers: project maintainer (owner)
 
 ## Context
 

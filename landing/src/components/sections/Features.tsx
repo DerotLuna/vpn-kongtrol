@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Lang } from '../../i18n'
+import NetworkField from '../NetworkField'
 import './routeboard.css'
 
 interface Props {
@@ -116,6 +117,7 @@ export default function Features({ lang }: Props) {
 
   return (
     <section id="map" className="section features-section tone-ink edge edge-b edge-b-drift">
+      <NetworkField />
       <div className="container">
         <div className="section-label cmd-label">{copy.label}</div>
         <h2 className="section-title">{copy.title}</h2>

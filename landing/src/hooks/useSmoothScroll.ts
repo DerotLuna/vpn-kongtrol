@@ -1,8 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { motionDisabled, subscribeMotion } from '../motion/preference'
 
 export function useSmoothScroll(enabled: boolean) {
+  const disabled = useSyncExternalStore(subscribeMotion, motionDisabled, () => true)
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || disabled) return
     const query = matchMedia('(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 900px)')
     if (!query.matches) return
     let disposed = false
@@ -36,5 +38,5 @@ export function useSmoothScroll(enabled: boolean) {
       }).catch(() => {})
     }, 1500)
     return () => { disposed = true; clearTimeout(timer); cleanup() }
-  }, [enabled])
+  }, [enabled, disabled])
 }

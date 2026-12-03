@@ -275,20 +275,22 @@ The landing favicon has a tighter transparent frame and the landing header/foote
 larger marks (ADR-0142); browser chrome determines the favicon's displayed size.
 Installer wizard side/header artwork uses the guardian at its original aspect ratio;
 application and tray icons keep the primary head.
-Supplied illustrations remain raster; Astro serves AVIF/WebP/PNG, without upscaling the
-335px guardian. See DESIGN.md for platform geometry, sizes and semantic contrast.
+Supplied illustrations remain raster; Astro serves AVIF/WebP/PNG. The enlarged
+guardian still uses the 335px source (no additional detail). See DESIGN.md for
+platform geometry, sizes and semantic contrast.
 A new surface reuses these assets; deviations need approval and an ADR.
 
 <!-- feature:landing_astro -->
-**Landing architecture (ADR-0136/0141).** Astro generates the ten static ES/EN pages;
+**Landing architecture (ADR-0136/0143).** Astro generates the ten static ES/EN pages;
 React islands hydrate only interactive regions. Legal bodies and guide command tables
 stay static. Cloudflare Workers remains assets-only. `scripts/finalize.mjs` preserves
 `/en/` and hashes emitted inline scripts into built `_headers`; no script unsafe-inline.
 Use Node 24+, `pnpm run build`, then SEO, strict i18n, palette and Playwright checks
-(`pnpm run check` combines them). Lazy GSAP animates the guardian and download banner
-for at most 4.5 seconds, with reduced-motion and save-data static fallbacks and
-offscreen/hidden-tab suspension. The attach demo runs a short connection sequence.
-Lenis is desktop-only. Decorative binary digits never represent visitor data.
+(`pnpm run check` combines them). Lazy GSAP loops the guardian and download banner;
+the attach demo loops its connection sequence. A lazy Three.js route field is
+decorative. One localized control stops these, CSS motion and desktop Lenis;
+reduced-motion and save-data keep static fallbacks. GSAP and WebGL suspend offscreen
+and in hidden tabs. Decorative digits and shapes never represent visitor data.
 
 **Product model.** One product, GUI-first, CLI-complete. Everyone (devs included) uses the
 app: installer, tray, dashboard to set up and connect. The CLI has full parity for
@@ -358,7 +360,7 @@ ProfileService.Disconnect(name)
 | `internal/api` | Embedded HTTP server + REST handlers (tunnels, routes, policies, VPN profiles, groups, security toggles, settings, scheduler rules, audit) + WebSocket live feed; imports `web` package for `//go:embed` |
 | `web/` | the dashboard `web/ui/` (see below), embedded by `web/ui_embed.go` and served at `/` |
 | `assets/` | Shared petroleum/jade palette and supplied primary PNG; generated transparent color tray icons and favicon, platform icons (`assets/logo.ico`, `brand/app-icon-*.png`), installer PNGs and localized social JPEGs. Regenerate with `go run -tags brandgen assets/brand/generate.go` (ADR-0138/0139/0140). Native badges use `TrayMark`/`TrayICO`/`TrayPNG`; Windows resources still use `akavel/rsrc`, macOS uses `.icns`. |
-| `landing/` | Astro static ES/EN pages with selective React islands and lazy brand motion, deployed by Cloudflare Workers Builds as static assets (`landing/wrangler.jsonc`, ADR-0022/0136/0141). |
+| `landing/` | Astro static ES/EN pages with selective React islands and lazy brand motion, deployed by Cloudflare Workers Builds as static assets (`landing/wrangler.jsonc`, ADR-0022/0136/0143). |
 | `cmd/kongtrol` | cobra CLI: `main.go` (commands + wiring) + `wizard.go` (`kongtrol init`) |
 | `cmd/kongtrol-tray` | systray app; client of the shared daemon (spawns `kongtrol daemon` via `internal/daemonctl` if absent). Two exit items: "Salir y desconectar todo" (shutdown daemon + close tray) and "Cerrar ícono (las VPN siguen)" (close tray only). Left click on Windows opens the flyout (`flyout*.go`, `web/ui` `/tray`, ADR-0036); right click and other OSes keep the native menu. Native menu (ADR-0037): header → actions → version → exits; VPN lines are always "name · <state word>" (`tray_state.go`, never a raw status), connected ones checked and first, a DESIGN.md state dot per line; icon badge = aggregate state; per-OS icon code in `trayicon_<os>.go` |
 

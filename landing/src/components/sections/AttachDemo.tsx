@@ -10,7 +10,7 @@ interface Props {
 }
 
 // Attach mode in three beats: your VPN app connects → Kongtrol detects the
-// tunnel → the tray icon turns green. One short CSS sequence (see attachdemo.css);
+// tunnel → the tray icon turns green. A repeating CSS sequence (see attachdemo.css);
 // under prefers-reduced-motion it renders the final state only.
 // The moving parts are decorative (aria-hidden); the ordered captions carry
 // the meaning for screen readers and for anyone who skips the animation.

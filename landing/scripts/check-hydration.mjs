@@ -124,6 +124,9 @@ try {
           await buttons.nth(1).click()
           assert.equal(await buttons.nth(1).getAttribute('aria-pressed'), 'true')
           assert.notEqual(await board.getAttribute('data-played'), null)
+          if (visuals && lang === 'es' && ['default', 'mobile'].includes(visitor.name)) {
+            await page.locator('#map').screenshot({ path: resolve(visuals, `map-${visitor.name}.png`) })
+          }
           const stage = page.locator('.network-stage--download')
           await stage.scrollIntoViewIfNeeded()
           assert.equal(await page.locator('.network-pause, .network-caption, .network-canvas').count(), 0)
@@ -189,14 +192,55 @@ try {
   await page.waitForFunction(() => !document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
   await context.close()
   const motionContext = await browser.newContext({ reducedMotion: 'no-preference' })
+  await motionContext.addInitScript(() => {
+    window.__networkDraws = 0
+    const original = WebGL2RenderingContext.prototype.drawArrays
+    WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+      window.__networkDraws++
+      return original.apply(this, args)
+    }
+  })
   const motionPage = await motionContext.newPage()
   await motionPage.goto(origin + '#install')
   const motionStage = motionPage.locator('.network-stage--download')
   await motionStage.waitFor()
   await motionPage.waitForFunction(() => !!document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
-  await motionPage.waitForFunction(() => document.querySelector('.network-stage--download')?.dataset.motionFinished === 'true', null, { timeout: 5000 })
-  assert.equal(await motionStage.locator('[data-pulse]').first().evaluate(el => el.style.strokeDashoffset), '', 'motion must stop without a control')
+  await motionPage.waitForTimeout(5100)
+  assert.notEqual(await motionStage.locator('[data-pulse]').first().evaluate(el => el.style.strokeDashoffset), '', 'illustration must continue beyond five seconds')
+  const motionButton = motionPage.getByRole('button', { name: 'Pausar animaciones' })
+  await motionButton.click()
+  await motionPage.waitForFunction(() => !document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
+  assert.equal(await motionPage.locator('html').getAttribute('data-motion-paused'), '')
+  await motionPage.locator('#start').scrollIntoViewIfNeeded()
+  assert.equal(await motionPage.locator('.attach-radar img').evaluate(el => getComputedStyle(el).opacity), '1', 'paused demo must show its connected frame')
+  await motionPage.reload()
+  await motionPage.getByRole('button', { name: 'Reanudar animaciones' }).click()
+  assert.equal(await motionPage.locator('html').getAttribute('data-motion-paused'), null)
+  await motionPage.locator('#install').scrollIntoViewIfNeeded()
+  await motionPage.waitForFunction(() => !!document.querySelector('.banner-connections [data-pulse]')?.style.strokeDashoffset)
+  await motionPage.locator('#map').scrollIntoViewIfNeeded()
+  await motionPage.waitForFunction(() => document.querySelector('.network-field')?.width > 300)
+  await motionPage.waitForFunction(() => window.__networkDraws > 0)
+  await motionPage.getByRole('button', { name: 'Pausar animaciones' }).click()
+  await motionPage.waitForTimeout(300)
+  const draws = await motionPage.evaluate(() => window.__networkDraws)
+  await motionPage.waitForTimeout(250)
+  assert.equal(await motionPage.evaluate(() => window.__networkDraws), draws, 'pause must stop WebGL rendering')
+  assert.equal(await motionPage.locator('.hero-contour').evaluate(el => getComputedStyle(el, '::before').animationName), 'none')
   await motionContext.close()
+  const noWebGLContext = await browser.newContext()
+  await noWebGLContext.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === 'webgl' || type === 'webgl2') return null
+      return original.call(this, type, ...args)
+    }
+  })
+  const noWebGLPage = await noWebGLContext.newPage()
+  await noWebGLPage.goto(origin + '#map')
+  assert.equal(await noWebGLPage.locator('#map h2').isVisible(), true, 'map remains readable without WebGL')
+  assert.ok(await noWebGLPage.locator('#map .switchboard').count())
+  await noWebGLContext.close()
   const attachContext = await browser.newContext({ reducedMotion: 'no-preference' })
   const attachPage = await attachContext.newPage()
   await attachPage.goto(origin + '#start')
@@ -207,12 +251,12 @@ try {
     animation.pause()
     animation.currentTime = 200
     const before = Number(getComputedStyle(el).opacity)
-    animation.currentTime = 1600
+    animation.currentTime = 2800
     const after = Number(getComputedStyle(el).opacity)
-    return { before, after, duration: animation.effect.getTiming().duration }
+    return { before, after, iterations: animation.effect.getTiming().iterations }
   })
-  assert.ok(attachFrames && attachFrames.before === 0 && attachFrames.after > .95 && attachFrames.duration <= 5000,
-    'Kong must appear after the connection starts and finish within five seconds')
+  assert.ok(attachFrames && attachFrames.before === 0 && attachFrames.after > .95 && attachFrames.iterations === Infinity,
+    'Kong must appear after the connection starts in an infinite loop')
   await attachContext.close()
   const narrowContext = await browser.newContext({ viewport: { width: 320, height: 800 } })
   const narrowPage = await narrowContext.newPage()
@@ -230,7 +274,10 @@ try {
     assert.equal(await page.locator('h1').count(), 1)
     assert.ok((await page.locator('main').innerText()).length > 300)
     if (kind === 'guide') assert.equal(await page.locator('#no-script-platforms').isVisible(), true)
-    if (kind === 'home') assert.equal(await page.locator('.attach-radar img').evaluate(el => getComputedStyle(el).opacity), '1')
+    if (kind === 'home') {
+      assert.equal(await page.locator('.attach-radar img').evaluate(el => getComputedStyle(el).opacity), '1')
+      assert.equal(await page.locator('.hero-contour').evaluate(el => getComputedStyle(el, '::before').animationName), 'none')
+    }
     await page.close()
   }
   const notFound = await staticContext.newPage()
@@ -238,7 +285,7 @@ try {
   assert.match(await notFound.locator('body').innerText(), /404/)
   await staticContext.close()
   if (visuals) await writeFile(resolve(visuals, 'browser-measurements.json'), JSON.stringify(measurements, null, 2))
-  console.log(`hydration: ${runs} interactive + 11 no-JS/404 runs; CSP, full-section artwork, bounded motion and live reduced motion passed`)
+  console.log(`hydration: ${runs} interactive + 11 no-JS/404 runs; CSP, looping motion, pause and live reduced motion passed`)
 } finally {
   if (browser) await browser.close()
   await new Promise(resolve => server.close(resolve))

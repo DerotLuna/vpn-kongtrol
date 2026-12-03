@@ -1,8 +1,9 @@
-/* Download controls sit above the full-section artwork (ADR-0141). */
+/* The download lead sits over the artwork; alternatives use a light surface. */
 
-.section.dl-section { padding-top: 0; background: transparent; }
-.dl-band { padding: var(--section-y) 0 calc(var(--section-y) * 0.5); }
-.dl-rest { padding-top: clamp(16px, 2vw, 28px); }
+.section.dl-section { padding: 0; background: transparent; }
+.dl-band { padding: var(--section-y) 0 calc(var(--section-y) * 0.8); background: transparent; }
+.dl-rest-shell { background: #f4f7f5; color: var(--text); padding: 36px 0 var(--section-y); }
+.dl-rest { padding-top: 0; }
 
 /* heading + recommended file: one row from 1080 px, stacked below */
 @media (min-width: 1080px) {
@@ -11,16 +12,13 @@
 }
 .dl-lead-text .section-sub { max-width: 44ch; }
 
-/* the recommended file: no box — a terminal comment with the detected
-   system, the filled button, the file line; an Petroleum hairline sets it off from
-   the heading (left on laptops, top when stacked) */
+/* The recommended file sits beside the heading without a dividing line. */
 .dl-featured {
-  margin-top: 24px; padding: 20px 0 0;
-  border-top: 1px solid var(--signal-line);
+  margin-top: 24px; padding: 0;
   display: grid; gap: 14px; justify-items: start;
 }
 @media (min-width: 1080px) {
-  .dl-lead .dl-featured { padding: 6px 0 6px clamp(28px, 3vw, 44px); border-top: 0; border-left: 1px solid var(--signal-line); }
+  .dl-lead .dl-featured { padding: 0; }
 }
 .dl-featured-head, .dl-featured-body { display: grid; gap: 8px; min-width: 0; }
 .dl-featured-title {
@@ -104,6 +102,7 @@
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); overflow: hidden;
 }
+.dl-technical { margin-top: 12px; }
 .dl-more > summary {
   display: flex; align-items: center; gap: 12px; min-height: var(--tap);
   padding: 12px 16px; cursor: pointer; list-style: none; user-select: none;

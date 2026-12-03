@@ -1,29 +1,22 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { motionDisabled, subscribeMotion } from '../motion/preference'
 import './network-stage.css'
-
-const subscribeMotion = (notify: () => void) => {
-  const query = matchMedia('(prefers-reduced-motion: reduce)')
-  query.addEventListener('change', notify)
-  return () => query.removeEventListener('change', notify)
-}
 
 // feature:brand_motion
 export default function NetworkStage({ mode, children }: {
   mode: 'guardian' | 'download'; children?: ReactNode
 }) {
   const root = useRef<HTMLDivElement>(null)
-  const [finished, setFinished] = useState(false)
-  const reducedMotion = useSyncExternalStore(subscribeMotion, () => matchMedia('(prefers-reduced-motion: reduce)').matches, () => true)
+  const disabled = useSyncExternalStore(subscribeMotion, motionDisabled, () => true)
   useEffect(() => {
     const element = root.current
-    if (!element || finished || reducedMotion) return
+    if (!element || disabled) return
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
     if (reduced.matches || saveData) return
     let disposed = false
     let cleanup = () => {}
-    let visible = true
-    const timer = window.setTimeout(() => setFinished(true), 4500)
+    let visible = false
     const observer = new IntersectionObserver(entries => {
       visible = entries[0].isIntersecting
       element.dispatchEvent(new CustomEvent('network-visibility', { detail: visible && !document.hidden }))
@@ -51,15 +44,14 @@ export default function NetworkStage({ mode, children }: {
     }).catch(() => { /* The static illustration remains usable without animation. */ })
     return () => {
       disposed = true
-      window.clearTimeout(timer)
       cleanup()
       observer.disconnect()
       document.removeEventListener('visibilitychange', visibility)
     }
-  }, [mode, finished, reducedMotion])
+  }, [mode, disabled])
 
   return (
-    <div className={`network-stage network-stage--${mode}`} ref={root} data-motion-finished={finished || undefined}>
+    <div className={`network-stage network-stage--${mode}`} ref={root}>
       {children}
     </div>
   )

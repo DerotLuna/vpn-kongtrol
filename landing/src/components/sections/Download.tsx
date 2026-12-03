@@ -225,8 +225,8 @@ shasum -a 256 -c --ignore-missing checksums.txt`,
     }
 
   return (
-    <section className="section dl-section tone-ink">
-      <div className="dl-band">
+    <section className="section dl-section">
+      <div className="dl-band tone-ink">
         <div className="container">
           {/* laptops: heading left, the recommended file right (one row) */}
           <div className="dl-lead">
@@ -278,7 +278,7 @@ shasum -a 256 -c --ignore-missing checksums.txt`,
           </div>
         </div>
       </div>
-      <div className="container dl-rest">
+      <div className="dl-rest-shell"><div className="container dl-rest">
 
         {/* feature:distribution — every other file and the one-line script,
             each exactly once */}
@@ -366,19 +366,19 @@ shasum -a 256 -c --ignore-missing checksums.txt`,
           <a href={`${GITHUB_REPO}/issues`} target="_blank" rel="noreferrer">{copy.betaLink}</a>.
         </div>
 
-        <div className="source-install reveal" style={{ marginTop: 20 }}>
-          <div className="source-label">{copy.verifyTitle}</div>
-          <div>
+        <details className="dl-more dl-technical">
+          <summary><span className="disclosure-mark" aria-hidden="true" />{copy.verifyTitle}</summary>
+          <div className="dl-more-body">
             <p className="source-desc" style={{ marginTop: 8, marginBottom: 12 }}>{copy.verifyText}</p>
             <CodeBlock ui={lang} lang="bash">{copy.verifyScript}</CodeBlock>
           </div>
-        </div>
+        </details>
 
-        <div className="source-install reveal">
-          <div className="source-label">{copy.source}</div>
-          <CodeBlock ui={lang} lang="bash">{copy.sourceScript}</CodeBlock>
-        </div>
-      </div>
+        <details className="dl-more dl-technical">
+          <summary><span className="disclosure-mark" aria-hidden="true" />{copy.source}</summary>
+          <div className="dl-more-body"><CodeBlock ui={lang} lang="bash">{copy.sourceScript}</CodeBlock></div>
+        </details>
+      </div></div>
     </section>
   )
 }

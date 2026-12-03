@@ -1,0 +1,7 @@
+.features-section { position: relative; overflow: hidden; }
+.features-section > .container { position: relative; z-index: 1; }
+.network-field {
+  position: absolute; pointer-events: none; left: 0; top: 0;
+  width: min(72%, 820px); height: min(540px, 65vw); opacity: .8;
+  mask-image: radial-gradient(ellipse at 45% 45%, #000, transparent 75%);
+}
