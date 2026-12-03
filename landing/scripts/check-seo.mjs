@@ -37,6 +37,7 @@ for (const [, es, en, esFile, enFile] of pages) {
     assert.equal(navigation.filter(a => a.getAttribute('aria-current') === 'page').length, 1)
     assert.equal(new URL(navigation.find(a => a.getAttribute('aria-current') === 'page').href, urls[lang]).href, urls[lang])
     assert.equal(doc.querySelectorAll('.footer nav').length, 0, `${file}: no duplicate footer menu`)
+    assert.match(doc.querySelector('.nav-brand').textContent, /Kongtrol\s*beta/i, `${file}: static name and beta`)
     if (file === 'index.html' || file === 'en/index.html') {
       assert.equal(doc.querySelectorAll('.guide-mobile-nav,.guide-sidebar,.home-jump').length, 0,
         `${file}: no homepage section menu, including without JavaScript`)
@@ -46,12 +47,15 @@ for (const [, es, en, esFile, enFile] of pages) {
     for (const alternate of ['es', 'en', 'x-default']) assert.equal(
       doc.querySelector(`link[hreflang="${alternate}"]`).href, urls[alternate === 'x-default' ? 'en' : alternate])
     assert.ok(doc.querySelector('meta[name=description]').content.length > 50)
-    assert.equal(doc.querySelectorAll('link[rel=icon]').length, 1, `${file}: one favicon, no retired silhouette`)
-    const favicon = doc.querySelector('link[rel=icon]')
-    assert.equal(favicon.type, 'image/png', `${file}: primary color favicon`)
-    assert.equal(favicon.getAttribute('sizes'), '64x64')
-    assert.equal(favicon.getAttribute('href'), '/favicon-64.png')
-    await readFile(resolve(dist, 'favicon-64.png'))
+    assert.equal(doc.querySelectorAll('link[rel=icon]').length, 3, `${file}: dedicated small-size face favicons`)
+    for (const px of [16, 32, 64]) {
+      const favicon = doc.querySelector(`link[rel=icon][sizes="${px}x${px}"]`)
+      assert.equal(favicon?.type, 'image/png', `${file}: original-color face favicon`)
+      assert.equal(favicon.getAttribute('href'), `/favicon-face-${px}.png`)
+      const image = await readFile(resolve(dist, `favicon-face-${px}.png`))
+      assert.equal(image.readUInt32BE(16), px, `${file}: favicon pixel width matches its declaration`)
+      assert.equal(image.readUInt32BE(20), px, `${file}: favicon pixel height matches its declaration`)
+    }
     assert.ok(!titles.has(doc.title), `${file}: unique title`)
     titles.add(doc.title)
     assert.equal(doc.querySelector('meta[property="og:image:width"]').content, '1200')

@@ -30,6 +30,48 @@ let runs = 0
 const measurements = []
 const visuals = process.env.KONGTROL_VISUAL_DIR
 if (visuals) await mkdir(visuals, { recursive: true })
+async function checkHeader(page, lang) {
+  await page.evaluate(() => document.fonts.ready)
+  assert.match(await page.locator('.nav-brand').innerText(), /Kongtrol\s*beta/i)
+  assert.equal(await page.locator('.nav-lang-name').innerText(), lang === 'es' ? 'English' : 'Español')
+  assert.equal(await page.locator('.nav-lang-toggle').getAttribute('hreflang'), lang === 'es' ? 'en' : 'es')
+  const layout = await page.locator('.nav-inner').evaluate(el => {
+    const brand = el.querySelector('.nav-logo').getBoundingClientRect()
+    const actions = el.querySelector('.nav-right').getBoundingClientRect()
+    const controls = [...el.querySelectorAll('.nav-logo, .nav-right a, .stc-icon-btn')]
+      .filter(control => getComputedStyle(control).visibility !== 'hidden')
+    return {
+      fits: brand.left >= 0 && brand.right <= actions.left && actions.right <= innerWidth,
+      targets: controls.every(control => {
+        const box = control.getBoundingClientRect()
+        return box.width >= 44 && box.height >= 44
+      }),
+    }
+  })
+  assert.equal(layout.fits, true, 'brand, beta and all header controls must fit without overlapping')
+  assert.equal(layout.targets, true, 'header actions need actual 44px targets, not overlapping pseudo-elements')
+}
+async function switchLanguageAtProviders(page, path) {
+  await page.evaluate(async () => {
+    const section = document.querySelector('#vpns')
+    window.scrollTo(0, section.getBoundingClientRect().top + scrollY + 100)
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    window.scrollBy(0, -24)
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+  })
+  await page.waitForFunction(() => {
+    const nav = document.querySelector('.nav')
+    return !nav.classList.contains('is-away') && nav.getBoundingClientRect().top === 0
+  })
+  const box = await page.locator('.nav-lang-toggle').boundingBox()
+  // Locator clicks can scroll sticky controls to the viewport center first,
+  // changing the section under test. Click the already-visible control instead.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await page.waitForURL(origin + path + '#vpns')
+  await page.waitForFunction(() => document.documentElement.hasAttribute('data-ready'))
+}
 async function checkProviderDiagram(page) {
   await page.evaluate(() => document.fonts.ready)
   const layout = await page.evaluate(() => {
@@ -61,6 +103,8 @@ async function checkArtworkLayout(page) {
     const guardian = document.querySelector('.network-stage--guardian').getBoundingClientRect()
     const art = document.querySelector('.guardian-art').getBoundingClientRect()
     const banner = document.querySelector('.network-stage--download').getBoundingClientRect()
+    const hood = document.querySelector('#hood')
+    const download = document.querySelector('#install')
     const scale = banner.width / 1132
     const face = { left: banner.left + 500 * scale, right: banner.left + 635 * scale,
       top: banner.top + 65 * scale, bottom: banner.top + 170 * scale }
@@ -69,13 +113,18 @@ async function checkArtworkLayout(page) {
     const overlaps = r => r && r.left < face.right && r.right > face.left && r.top < face.bottom && r.bottom > face.top
     const gap = !controls ? 0 : controls.left >= heading.right ? controls.left - heading.right : controls.top - heading.bottom
     return { artWidth: art.width, baseline: guardian.bottom - section.bottom,
-      overlaps: overlaps(controls), gap }
+      overlaps: overlaps(controls), gap,
+      joinGap: download.getBoundingClientRect().top - hood.getBoundingClientRect().bottom,
+      sameBackground: getComputedStyle(hood).backgroundColor === getComputedStyle(download).backgroundColor }
   })
   assert.ok(layout.artWidth <= 340, 'guardian must stay close to its native 335px width')
   assert.ok(Math.abs(layout.baseline - 18) < 1, 'guardian torso must meet the section boundary')
   assert.equal(layout.overlaps, false, 'download controls must leave the illustrated face clear')
   assert.ok(layout.gap >= 32, 'download title and controls need a clear gap')
+  assert.ok(layout.joinGap >= -1.1 && layout.joinGap <= .1 && layout.sameBackground,
+    'technical details and download artwork must share an uninterrupted petroleum background')
   const control = page.getByRole('button', { name: /Pausar animaciones|Pause animations/ })
+  await control.waitFor({ state: 'visible' })
   assert.equal(await control.isVisible(), true, 'motion control must remain accessible at every width')
   assert.equal(await control.evaluate(el => !!el.closest('.tmux-right') && !el.closest('[aria-hidden="true"]')), true,
     'motion control belongs in the accessible status bar')
@@ -152,6 +201,7 @@ try {
       try {
         assert.equal((await page.goto(origin + path)).status(), 200)
         await page.waitForFunction(() => document.documentElement.hasAttribute('data-ready'))
+        await checkHeader(page, lang)
         assert.equal(await page.locator('.tmux-windows a').count(), 5)
         assert.equal(await page.locator('.tmux-windows a[aria-current="page"]').count(), 1)
         for (const link of await page.locator('.tmux-windows a').all()) assert.equal(await link.isVisible(), true)
@@ -388,10 +438,31 @@ try {
     await layoutPage.setViewportSize({ width, height: 900 })
     await checkArtworkLayout(layoutPage)
     await checkProviderDiagram(layoutPage)
+    await checkHeader(layoutPage, 'es')
     if (visuals && [320, 768, 1440].includes(width)) {
       await layoutPage.locator('.providers-diagram').screenshot({ path: resolve(visuals, `provider-diagram-${width}.png`) })
     }
     if (visuals && width === 320) await layoutPage.locator('.tmux-bar').screenshot({ path: resolve(visuals, 'terminal-bar-320.png') })
+    if (visuals && [320, 768, 1440].includes(width)) {
+      await layoutPage.locator('.nav-logo').focus()
+      await layoutPage.locator('.nav').screenshot({ path: resolve(visuals, `header-${width}.png`) })
+      await layoutPage.locator('.nav-logo').blur()
+      await layoutPage.evaluate(() => window.scrollTo(0,
+        document.querySelector('#install').getBoundingClientRect().top + scrollY - 140))
+      const chrome = await layoutPage.addStyleTag({
+        content: '.nav,.skip-link,.tmux-bar,.lang-suggest,.back-to-top{visibility:hidden!important}',
+      })
+      await layoutPage.evaluate(async () => {
+        await new Promise(requestAnimationFrame)
+        await new Promise(requestAnimationFrame)
+      })
+      await layoutPage.screenshot({ path: resolve(visuals, `download-join-${width}.png`) })
+      await chrome.evaluate(el => el.remove())
+      await layoutPage.evaluate(async () => {
+        await new Promise(requestAnimationFrame)
+        await new Promise(requestAnimationFrame)
+      })
+    }
     assert.equal(await layoutPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
   }
   // Directional hiding must not remove the header from keyboard navigation.
@@ -411,7 +482,31 @@ try {
   await layoutPage.locator('.nav-logo').focus()
   await layoutPage.waitForFunction(() => document.querySelector('.nav').getBoundingClientRect().top >= 0)
   assert.equal(await layoutPage.locator('.nav-logo').evaluate(el => el === document.activeElement), true)
+  await layoutPage.locator('.nav-logo').blur()
+  await switchLanguageAtProviders(layoutPage, '/en/')
+  assert.equal(await layoutPage.evaluate(() => localStorage.getItem('kglang')), 'en')
+  for (const width of [320, 768, 1440]) {
+    await layoutPage.setViewportSize({ width, height: 900 })
+    await checkHeader(layoutPage, 'en')
+    if (visuals) {
+      await layoutPage.locator('.nav-logo').focus()
+      await layoutPage.locator('.nav').screenshot({ path: resolve(visuals, `header-en-${width}.png`) })
+    }
+  }
+  await layoutPage.locator('.nav-logo').blur()
+  await switchLanguageAtProviders(layoutPage, '/')
   await layoutContext.close()
+  if (visuals) {
+    const icons = await browser.newPage({ viewport: { width: 640, height: 220 } })
+    await icons.setContent(`<body style="margin:0;font:14px system-ui;display:flex">
+      ${['#f4f7f5', '#0b2538'].map(background => `<div style="background:${background};color:${background === '#0b2538' ? '#f4f7f5' : '#0b2538'};padding:24px;width:50%">
+        <p>16 / 20 / 32 / 64 px</p><div style="display:flex;align-items:center;gap:24px">
+        ${[16, 20, 32, 64].map(px => `<img src="${origin}/favicon-face-${px === 20 ? 32 : px}.png" width="${px}" height="${px}">`).join('')}
+        </div></div>`).join('')}</body>`)
+    await icons.locator('img').evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())))
+    await icons.screenshot({ path: resolve(visuals, 'favicon-native-sizes.png') })
+    await icons.close()
+  }
   const staticContext = await browser.newContext({ javaScriptEnabled: false })
   for (const [path, , kind] of entries) {
     const page = await staticContext.newPage()

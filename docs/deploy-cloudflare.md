@@ -95,7 +95,7 @@ The file sets:
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Sends only the origin to other sites. |
 | `Permissions-Policy` | camera, microphone, geolocation, payment, usb off | The site uses none of them. `interest-cohort` (FLoC) was removed: Chrome no longer knows it and logs "Unrecognized feature" (ADR-0031). |
 | `Cache-Control` (`/assets/*`) | `public, max-age=31536000, immutable` | Astro output (JS, fonts, pictures) is content-hashed: new content gets a new URL (RFC 8246). |
-| `Cache-Control` (`/logo*`, including the color favicon; `/apple-touch-icon.png`; `/og-1200x630*.jpg`, ES+EN) | `public, max-age=86400` | Stable URLs linked from outside; one day fresh, then revalidated by ETag. The former `/favicon.svg` redirects to the color PNG. HTML keeps Cloudflare's default `public, max-age=0, must-revalidate`. |
+| `Cache-Control` (`/logo*`; `/favicon-face-*.png`; `/apple-touch-icon.png`; `/og-1200x630*.jpg`, ES+EN) | `public, max-age=86400` | Stable URLs linked from outside; one day fresh, then revalidated by ETag. Former favicon URLs redirect to the original-face PNGs (ADR-0147). HTML keeps Cloudflare's default `public, max-age=0, must-revalidate`. |
 | `X-Frame-Options` | `DENY` | Clickjacking protection for old browsers (`frame-ancestors` covers modern ones). |
 | `Cross-Origin-Opener-Policy` | `same-origin` | Isolates the browsing context from cross-origin popups. |
 

@@ -9,4 +9,5 @@
 # scripts (--uninstall / -Uninstall), so it needs no rule of its own.
 /install.sh   https://github.com/DerotLuna/vpn-kongtrol/releases/latest/download/install.sh   302
 /install.ps1  https://github.com/DerotLuna/vpn-kongtrol/releases/latest/download/install.ps1  302
-/favicon.svg /favicon-64.png 301
+/favicon.svg /favicon-face-32.png 301
+/favicon-64.png /favicon-face-64.png 301

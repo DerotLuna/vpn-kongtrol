@@ -70,8 +70,12 @@ func renderIdentity() error {
 			return err
 		}
 	}
-	if err := writePNG(filepath.Join(dir, "favicon-64.png"), resizeMark(compactMark(primaryMark), 64)); err != nil {
-		return err
+	face := faviconFace(primaryMark)
+	for _, px := range []int{16, 32, 64} {
+		name := fmt.Sprintf("favicon-face-%d.png", px)
+		if err := writePNG(filepath.Join(dir, name), resizeMark(face, px)); err != nil {
+			return err
+		}
 	}
 	if err := renderLockup(); err != nil {
 		return err
@@ -184,22 +188,13 @@ func resizeMark(src image.Image, px int) *image.NRGBA {
 	return out
 }
 
-func compactMark(src *image.NRGBA) *image.NRGBA {
-	bounds := image.Rectangle{}
-	for y := src.Bounds().Min.Y; y < src.Bounds().Max.Y; y++ {
-		for x := src.Bounds().Min.X; x < src.Bounds().Max.X; x++ {
-			if src.NRGBAAt(x, y).A != 0 {
-				bounds = bounds.Union(image.Rect(x, y, x+1, y+1))
-			}
-		}
-	}
-	if bounds.Empty() {
-		return src
-	}
-	side := max(bounds.Dx(), bounds.Dy())
-	side += max(2, side/25)
-	center := bounds.Min.Add(bounds.Max)
-	left, top := (center.X-side)/2, (center.Y-side)/2
+// The owner-approved browser-only crop enlarges the original face, without
+// redrawing it or changing the complete mark used on every other surface.
+func faviconFace(src *image.NRGBA) *image.NRGBA {
+	b := src.Bounds()
+	side := b.Dx() * 51 / 100
+	left := b.Min.X + (b.Dx()-side)/2
+	top := b.Min.Y + b.Dy()*30/100
 	crop := image.Rect(left, top, left+side, top+side)
 	out := image.NewNRGBA(image.Rect(0, 0, side, side))
 	draw.Draw(out, out.Bounds(), src, crop.Min, draw.Src)

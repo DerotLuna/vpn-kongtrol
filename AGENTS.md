@@ -271,8 +271,10 @@ Only the app icon has a plate.
 Favicons, native tray icons and plateless ICO frames use the same primary color logo,
 never a thresholded mask. macOS uses a regular image, not `SetTemplateIcon`. State badges
 keep a transparent gap and stay off the light face; never recolor the logo to indicate state.
-The landing favicon has a tighter transparent frame and the landing header/footer use
-larger marks (ADR-0142); browser chrome determines the favicon's displayed size.
+The landing favicon alone uses the owner-approved original face crop, generated at
+16/32/64px (ADR-0147); never apply that crop to native, tray or dashboard icons.
+Browser chrome determines its displayed size. The landing header keeps the full
+symbol beside Kongtrol and beta; the footer keeps its larger full mark.
 Installer wizard side/header artwork uses the guardian at its original aspect ratio;
 application and tray icons keep the primary head.
 Supplied illustrations remain raster; Astro serves AVIF/WebP/PNG. The guardian
@@ -298,7 +300,8 @@ Provider labels and the native compatibility disclosure work without JavaScript
 (ADR-0146).
 
 <!-- feature:landing_navigation -->
-The landing header contains only logo, contextual download, GitHub and language;
+The landing header contains the complete symbol, Kongtrol and beta, contextual
+download, secondary GitHub and a destination-language link (ADR-0147);
 it hides on downward scroll and returns on upward scroll or keyboard focus.
 Every page shares the bottom Home/Guide/Privacy/Security/Terms links in the
 original slim numbered tmux style, with its solid active window and clock.

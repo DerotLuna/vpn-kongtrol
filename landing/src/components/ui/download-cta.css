@@ -7,14 +7,11 @@
 .nav-gh {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-width: 44px; height: 44px; padding: 0 12px; flex-shrink: 0;
-  color: var(--text-muted); background: var(--surface);
-  border: 1px solid var(--border); border-radius: var(--radius);
-  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+  min-width: 44px; height: 44px; padding: 0 10px; flex-shrink: 0;
+  color: var(--text-muted); border-radius: var(--radius); font-size: .875rem; font-weight: 500;
+  transition: color 0.15s, background-color 0.15s;
 }
-/* the box matches the theme/lang switchers; the hit region reaches 44×44 */
-.nav-gh::before { content: ''; position: absolute; inset: -3px; }
-.nav-gh:hover { color: var(--signal); background: var(--signal-soft); border-color: var(--signal-line); text-decoration: none; }
+.nav-gh:hover { color: var(--text); background: var(--surface); text-decoration: none; }
 .nav-stars { font: 500 .75rem var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ── Header: download button, revealed once the hero's own one scrolls away ──
@@ -35,19 +32,18 @@
 
 .nav-dl {
   display: inline-flex; align-items: center; gap: 8px;
-  min-height: 38px; padding: 0 14px;
+  min-width: 44px; min-height: 44px; padding: 0 16px;
   background: var(--signal-fill); color: var(--on-signal);
-  font-family: var(--font-mono); font-weight: 600;
-  font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase;
+  font-weight: 600; font-size: .875rem;
   border-radius: var(--radius); position: relative;
-  transition: background-color 0.16s, box-shadow 0.16s;
+  transition: background-color 0.16s;
 }
-.nav-dl::before { content: ''; position: absolute; inset: -3px; }
-.nav-dl:hover { background: var(--signal-hi); text-decoration: none; box-shadow: 0 6px 20px -4px var(--signal-glow); }
+.nav-dl:hover { background: var(--signal-hi); text-decoration: none; }
 
 /* phones: icon only, the label stays for screen readers */
 @media (max-width: 520px) {
-  .nav-dl { width: 38px; padding: 0; justify-content: center; }
+  .nav-dl { width: 44px; padding: 0; justify-content: center; }
+  .nav-gh { width: 44px; padding: 0; }
   .nav-dl-label {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
     overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
@@ -92,11 +88,10 @@
 .stc-compact { position: relative; display: inline-flex; }
 .stc-icon-btn {
   position: relative; display: inline-grid; place-items: center;
-  width: 38px; height: 38px; padding: 0; cursor: pointer;
+  width: 44px; height: 44px; padding: 0; cursor: pointer;
   background: var(--signal-fill); color: var(--on-signal);
   border: none; border-radius: var(--radius);
 }
-.stc-icon-btn::before { content: ''; position: absolute; inset: -3px; }
 .stc-icon-btn:hover { background: var(--signal-hi); }
 .stc-bubble {
   position: absolute; top: calc(100% + 10px); right: 0; z-index: 5;

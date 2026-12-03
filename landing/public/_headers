@@ -32,6 +32,8 @@
 # ETag — a new logo reaches everyone within 24 h. HTML keeps the default.
 /logo*
   Cache-Control: public, max-age=86400
+/favicon-face-*.png
+  Cache-Control: public, max-age=86400
 /apple-touch-icon.png
   Cache-Control: public, max-age=86400
 /og-1200x630*.jpg

@@ -23,7 +23,9 @@ const FILES = {
   'logo-kong.png': 'logo-kong.png',
   'logo-kong-on-dark.png': 'logo-kong-on-dark.png',
   'logo-kong-32.png': 'logo-kong-32.png',
-  'favicon-64.png': 'favicon-64.png',
+  'favicon-face-16.png': 'favicon-face-16.png',
+  'favicon-face-32.png': 'favicon-face-32.png',
+  'favicon-face-64.png': 'favicon-face-64.png',
   // App icon plate (ADR-0052): iOS home screen, no transparency.
   'app-icon-180.png': 'apple-touch-icon.png',
   'og-1200x630.jpg': 'og-1200x630.jpg',
@@ -40,7 +42,7 @@ try {
 }
 
 await mkdir(pub, { recursive: true })
-for (const name of ['logo.svg', 'logo-kong.svg', 'logo-kong-on-dark.svg', 'logo-kong-solid.svg', 'favicon.svg']) {
+for (const name of ['logo.svg', 'logo-kong.svg', 'logo-kong-on-dark.svg', 'logo-kong-solid.svg', 'favicon.svg', 'favicon-64.png']) {
   await rm(resolve(pub, name), { force: true })
 }
 for (const [from, to] of Object.entries(FILES)) {

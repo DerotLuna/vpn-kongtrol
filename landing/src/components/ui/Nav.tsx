@@ -91,7 +91,8 @@ export default function Nav({ page, lang }: Props) {
     <div className="nav-inner">
       <a href={page === 'home' ? '#motd' : pathFor('home', lang)} className="nav-logo">
         <img className="logo-mark" src={`${import.meta.env.BASE_URL}logo-kong-on-dark.png`}
-          alt="Kongtrol" width={64} height={64} />
+          alt="" width={56} height={56} />
+        <span className="nav-brand">Kongtrol<span className="nav-beta">beta</span></span>
       </a>
       <div className="nav-right">
         <span className={`nav-dl-slot${page === 'home' && ownCtaInView ? ' is-hidden' : ''}`}>
@@ -103,11 +104,13 @@ export default function Nav({ page, lang }: Props) {
         </span>
         <a href={GITHUB_REPO} className="nav-gh" target="_blank" rel="noreferrer" aria-label={githubLabel} title={githubLabel}>
           <GitHubIcon size={18} />
+          <span className="nav-gh-name">GitHub</span>
           {__GITHUB_STARS__ !== null && <span className="nav-stars" aria-hidden="true">☆ {__GITHUB_STARS__.toLocaleString(lang)}</span>}
         </a>
         <a className="nav-lang-toggle" href={pathFor(page, nextLang)} hrefLang={nextLang}
           onClick={toggleLanguage} aria-label={languageLabel} title={languageLabel}>
-          {lang.toUpperCase()}<span aria-hidden="true">↗</span>
+          <span className="nav-lang-name" lang={nextLang}>{nextLang === 'en' ? 'English' : 'Español'}</span>
+          <span className="nav-lang-short" aria-hidden="true">{nextLang.toUpperCase()}</span>
         </a>
       </div>
     </div>

@@ -28,7 +28,10 @@ pick is stored (`kglang`) and wins; switching keeps the section being read and c
 (cross-document View Transitions where supported).
 
 <!-- feature:landing_navigation -->
-The minimal header holds the logo, contextual download action, GitHub and language.
+The header holds the complete symbol beside Kongtrol and beta, one filled contextual
+download, secondary GitHub and a destination-language link ("English"/"Español",
+EN/ES on phones). All actions have real 44px targets; the name and beta stay visible
+on phones (ADR-0147).
 It hides when scrolling down and returns on upward scroll or keyboard focus.
 All pages share the bottom Home/Guide/Privacy/Security/Terms links in the original
 32px tmux strip: session label, numbered windows, solid jade active state, "armed",
@@ -51,9 +54,10 @@ grading preserves the source's perceived lightness and glow gradients (ADR-0139)
 The generated banner is cropped to a clean rectangle with no white rim; any rounded
 container is a CSS treatment. Responsive exports stop at the cropped source width,
 and OG JPEGs use a higher-quality encoding, not an invented high-resolution source.
-AVIF/WebP illustration exports use quality 90. The favicon uses a 64px primary color
-logo with less transparent padding; the attach-demo tray keeps the color logo
-(ADR-0140/0142). Browser chrome determines the favicon's displayed size.
+AVIF/WebP illustration exports use quality 90. The landing favicon alone uses the
+owner-approved crop of the original face at 16/32/64px, without tracing or a plate
+(ADR-0147); the attach-demo tray and all product icons keep the full color logo.
+Browser chrome determines the favicon's displayed size.
 
 The footer's `kongtrol version` line shows the latest stable release, resolved at build time
 (`scripts/latest-release.ts`: `KONGTROL_RELEASE`, else the GitHub Releases API, else the newest stable git
@@ -159,8 +163,9 @@ stubs to kongtrol.app, deployed by `.github/workflows/landing.yml`.
 ## Brand motion
 
 The guardian is on a light section and breathes with attached connection pulses.
-The download lead overlays the banner, which fades into petroleum before the
-light alternatives and help. GSAP loops the connections and binary digits;
+The download lead shares petroleum with technical details. Its natural-proportion
+banner fades in and out without a contrasting seam, before the light alternatives
+and help (ADR-0147). GSAP loops the connections and binary digits;
 the attach demo loops with Kong appearing after the illustrated connection.
 A lazy Three.js field adds decorative routes without addresses or visitor data.
 One localized icon next to "armed" in the bottom bar stops motion and Lenis and saves

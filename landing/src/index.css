@@ -185,23 +185,23 @@ code, pre, .mono { font-family: var(--font-mono); font-size: 0.88em; }
   width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 24px;
 }
 
-.nav-logo { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+.nav-logo { display: flex; align-items: center; gap: 10px; min-height: 44px; flex-shrink: 0; color: var(--text); text-decoration: none; }
 .nav-logo:hover { text-decoration: none; }
-.nav-logo img {
-  width: 64px; height: 64px;
-  transition: transform 0.4s cubic-bezier(.2,.8,.2,1), filter 0.3s;
-}
-.nav-logo:hover img { transform: rotate(-8deg) scale(1.06); }
-.nav-right { display: flex; align-items: center; justify-self: end; gap: 18px; }
+.nav-logo img { width: 56px; height: 56px; }
+.nav-brand { display: flex; align-items: center; gap: 9px; font-size: 24px; font-weight: 650; letter-spacing: -.04em; line-height: 1.1; }
+.nav-beta { padding: 3px 5px; border: 1px solid var(--border-2); border-radius: 4px;
+  color: var(--text-muted); font: 500 10px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.nav-right { display: flex; align-items: center; justify-self: end; gap: 8px; }
 
 .nav-lang-toggle {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-width: 48px; min-height: 44px; padding: 0 8px;
-  color: var(--text); font: 500 .75rem var(--font-mono);
-  border: 1px solid var(--border); border-radius: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  color: var(--text-muted); font-size: .875rem; font-weight: 500;
+  border-radius: var(--radius);
 }
 .nav-lang-toggle { text-decoration: none; }
 .nav-lang-toggle:hover { color: var(--signal); background: var(--signal-soft); }
+.nav-lang-short { display: none; }
 
 /* ── Hero ───────────────────────────────────────────────────────────────────── */
 /* SIGNATURE — Kong contour rings + radar sweep behind the hero */
@@ -740,14 +740,22 @@ body:has(.tmux-bar) { --tmux-h: calc(34px + env(safe-area-inset-bottom, 0px)); }
     font-family: var(--font-mono); font-size: var(--text-min); letter-spacing: 0.1em;
     text-transform: uppercase; color: var(--text-dim); white-space: nowrap;
   }
-  .nav-logo img { width: 56px; height: 56px; }
+  .nav-logo img { width: 48px; height: 48px; }
+  .nav-brand { font-size: 22px; }
 }
 
 /* header math doesn't fit under ~520px: the download button collapses to
    icon-only there (src/components/ui/download-cta.css) */
 @media (max-width: 520px) {
-  .nav-inner { gap: 10px; padding: 0 16px; }
-  .nav-right { gap: 10px; }
+  .nav-inner { gap: 8px; padding: 0 12px; }
+  .nav-logo { gap: 6px; }
+  .nav-logo img { width: 42px; height: 42px; }
+  .nav-brand { align-items: flex-start; flex-direction: column; gap: 4px; font-size: 20px; }
+  .nav-beta { padding: 2px 4px; font-size: 8px; }
+  .nav-right { gap: 2px; }
+  .nav-lang-toggle { padding: 0; font-size: .75rem; }
+  .nav-lang-name, .nav-gh-name, .nav-stars { display: none; }
+  .nav-lang-short { display: inline; }
 }
 
 /* ── SectionJumpMenu — custom listbox replacing the mobile "jump to

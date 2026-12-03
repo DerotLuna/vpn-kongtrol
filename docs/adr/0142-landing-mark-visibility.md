@@ -1,6 +1,6 @@
 # ADR-0142: Larger landing marks and compact favicon
 
-Status: Accepted · Date: 2026-12-02 · Decision-makers: project maintainer (owner)
+Status: Partially superseded by ADR-0147 (header lockup and favicon); footer and attach-demo mark retained · Date: 2026-12-02 · Decision-makers: project maintainer (owner)
 
 ## Context and decision
 
