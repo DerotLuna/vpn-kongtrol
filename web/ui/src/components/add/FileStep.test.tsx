@@ -1,4 +1,4 @@
-// Kongtrol UI tests — "Importar un archivo de VPN": found original, folder pick, missing-files layout (ADR-0112), abort on close, "Guardar" (ADR-0115), automatic check (ADR-0118) · v1.2.0 · 2026-11-25
+// Kongtrol UI tests — "Importar un archivo de VPN": found original, folder pick, missing-files layout (ADR-0112), abort on close, "Guardar" (ADR-0115), automatic check (ADR-0118), package folders through the browser input and the camera deep link (ADR-0151/0152) · v1.3.0 · 2026-12-27
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -257,5 +257,107 @@ describe('B: the native pick ends with the sheet', () => {
     expect(screen.queryByRole('dialog', { name: 'Import a VPN file' })).toBeNull()
     // No new error (an abort is a cancel, not "Kongtrol is not answering").
     expect(screen.queryAllByRole('alert').length).toBeLessThanOrEqual(alerts)
+  })
+})
+
+/** The sheet without a file chosen yet, with routes for the container upload. */
+async function openSheet(extra: Routes) {
+  window.history.replaceState(null, '', '/?add=file')
+  const fetchMock = stubFetch({
+    'GET /api/v1/preferences': () => json({ language: 'en', theme: '' }),
+    'GET /api/v1/version': () => json({ version: 'v0.8.0' }),
+    'GET /api/v1/helper/status': () => json(helperReady),
+    'GET /api/v1/tunnels': () => json([]),
+    'GET /api/v1/groups': () => json([]),
+    'GET /api/v1/policies': () => json([]),
+    'GET /api/v1/vpns': () => json([work]),
+    'GET /api/v1/vpns/detect': () => json([]),
+    'GET /api/v1/setup': () => json({ setup_mode: false, needs_setup: false, restart_pending: false, config_path: '' }),
+    ...extra,
+  })
+  render(<App />)
+  const sheet = await screen.findByRole('dialog', { name: 'Import a VPN file' })
+  await within(sheet).findByRole('button', { name: 'Choose file' })
+  return { sheet, fetchMock }
+}
+
+/** The folder input is the third file input (after "Choose file" and the certificates one). */
+const folderInputOf = (sheet: HTMLElement) => sheet.querySelectorAll<HTMLInputElement>('input[type="file"]')[2]!
+
+const withPath = (file: File, path: string) => {
+  Object.defineProperty(file, 'webkitRelativePath', { value: path })
+  return file
+}
+
+describe('B: package folders through the browser input (ADR-0151/0152)', () => {
+  it('a .tblk picked with the folder input uploads the package: name + relative paths, then the review', async () => {
+    let upload: { name: string; paths: unknown } | null = null
+    const { sheet } = await openSheet({
+      'POST /api/v1/vpns/import/container': (init) => {
+        const form = init?.body as FormData
+        upload = { name: String(form.get('package_name')), paths: JSON.parse(String(form.get('paths'))) }
+        return json({ session_id: 's9', note: false, candidates: [{ id: 'x', path: 'config.ovpn', name: 'config', type: 'openvpn', size: 10 }] })
+      },
+      'POST /api/v1/vpns/import/container/check': () =>
+        json({ status: 'checked', note: false, results: [{ id: 'x', path: 'config.ovpn', name: 'config', type: 'openvpn', exists: false, included: [], missing: [], needs_credentials: false, ok: true }] }),
+    })
+    await userEvent.upload(folderInputOf(sheet), [
+      withPath(new File(['client\nremote a 1\n'], 'config.ovpn'), 'office.tblk/config.ovpn'),
+      withPath(new File(['CA'], 'ca.crt'), 'office.tblk/ca.crt'),
+    ])
+    expect(await within(sheet).findByText(/The package contains 1 profiles/)).toBeInTheDocument()
+    expect(await within(sheet).findByText('Ready: OpenVPN. You can save it now.')).toBeInTheDocument()
+    expect(upload).toEqual({ name: 'office.tblk', paths: ['office.tblk/config.ovpn', 'office.tblk/ca.crt'] })
+  })
+
+  it('a .visc folder over the transport ceiling fails fast and uploads nothing', async () => {
+    let uploads = 0
+    const { sheet } = await openSheet({
+      'POST /api/v1/vpns/import/container': () => {
+        uploads++
+        return json({ session_id: 's9', note: false, candidates: [] })
+      },
+    })
+    const big = withPath(new File(['x'], 'huge.conf'), 'bundle.visc/huge.conf')
+    Object.defineProperty(big, 'size', { value: 5 * 1024 * 1024 })
+    await userEvent.upload(folderInputOf(sheet), [big])
+    expect(await within(sheet).findByText('The folder “bundle.visc” weighs more than 4 MB: too much to review here.')).toBeInTheDocument()
+    expect(uploads).toBe(0)
+  })
+})
+
+describe('B: the camera opens from the deep link (?add=file&source=qr-camera)', () => {
+  const base = {
+    'GET /api/v1/preferences': () => json({ language: 'en', theme: '' }),
+    'GET /api/v1/version': () => json({ version: 'v0.8.0' }),
+    'GET /api/v1/helper/status': () => json(helperReady),
+    'GET /api/v1/tunnels': () => json([]),
+    'GET /api/v1/groups': () => json([]),
+    'GET /api/v1/policies': () => json([]),
+    'GET /api/v1/vpns': () => json([work]),
+    'GET /api/v1/vpns/detect': () => json([]),
+    'GET /api/v1/setup': () => json({ setup_mode: false, needs_setup: false, restart_pending: false, config_path: '' }),
+  }
+  const HINT = 'The camera turns on only when you press “Use camera”. Video is processed on this computer and never recorded.'
+
+  it('source=qr-camera shows the camera section at once', async () => {
+    window.history.replaceState(null, '', '/?add=file&source=qr-camera')
+    stubFetch(base)
+    render(<App />)
+    const sheet = await screen.findByRole('dialog', { name: 'Import a VPN file' })
+    expect(await within(sheet).findByText(HINT)).toBeInTheDocument()
+    // The step's toggle and the camera's own start button.
+    expect(within(sheet).getAllByRole('button', { name: 'Use camera' })).toHaveLength(2)
+  })
+
+  it('without source=qr-camera the camera stays off until "Use camera"', async () => {
+    window.history.replaceState(null, '', '/?add=file')
+    stubFetch(base)
+    render(<App />)
+    const sheet = await screen.findByRole('dialog', { name: 'Import a VPN file' })
+    await within(sheet).findByRole('button', { name: 'Choose file' })
+    expect(within(sheet).queryByText(HINT)).not.toBeInTheDocument()
+    // Only the step's toggle: the camera itself is not mounted.
+    expect(within(sheet).getAllByRole('button', { name: 'Use camera' })).toHaveLength(1)
   })
 })

@@ -409,9 +409,14 @@ func importStatus(err error) int {
 		return http.StatusInternalServerError
 	}
 	switch ve.Key {
-	case "api.err.import_exists", "api.err.import_not_file":
+	case "api.err.import_exists", "api.err.import_not_file", "api.err.import_qr_busy", "api.err.import_container_busy":
 		return http.StatusConflict
-	case "api.err.import_too_big", profileimport.ErrKeyTooManyFiles:
+	case "api.err.import_session_expired":
+		return http.StatusGone
+	case "api.err.import_too_big", profileimport.ErrKeyTooManyFiles,
+		"api.err.import_archive_too_big", "api.err.import_archive_entries", "api.err.import_archive_candidates",
+		"api.err.import_selection_too_big", "api.err.import_package_too_big", "api.err.import_package_entries",
+		"api.err.import_package_candidates", "api.err.import_qr_image_size", "api.err.import_qr_dimensions", "api.err.import_qr_text":
 		return http.StatusRequestEntityTooLarge
 	case config.ErrKeyFileRootOnly, ErrKeyElevatedReadFailed:
 		return http.StatusForbidden

@@ -2,7 +2,7 @@
 
 # Local API reference
 
-Version 1.19 · 2026-11-25
+Version 1.21 · 2026-12-29
 
 <!-- feature:api -->
 The daemon's local API (IPC on this machine only — nothing leaves the host). The tray, the CLI and
@@ -144,11 +144,58 @@ GET  /api/v1/vpns/import/pick                # {"available":bool}: the daemon ca
 POST /api/v1/vpns/import/pick                # opens it (one at a time, up to 10 min, no config lock) → {"path","name","type","content_base64"}
                                              #   for the .ovpn/.conf picked (read like a "path" import; the panel then imports with "path"),
                                              #   or {"cancelled":true}; 503 api.err.picker_unavailable (use the browser's input), 409 api.err.picker_busy.
-                                             #   Audited as config.profile.import_pick (never the path or content)
+                                             #   Audited as config.profile.import_pick (never the path or content).
+                                             #   A .zip / .tblk / .visc pick answers {"path","name","container":true} and a .png/.jpg/.jpeg pick
+                                             #   answers {"path","name","qr":true}: the panel then starts the container / QR flow below.
 POST /api/v1/vpns/import/pick-folder         # the same dialog in folder mode ("Elegir la carpeta donde están", ADR-0112) → {"path","name"}
                                              #   or {"cancelled":true}; only a clean local real folder (else 400 api.err.import_protected_path);
                                              #   nothing in it is read here (the panel imports again with "ref_dir"); 503/409 as above.
                                              #   Audited as config.profile.import_pick_folder (never the path)
+POST /api/v1/vpns/import/container           # preview a provider ZIP, a Tunnelblick .tblk or a Viscosity .visc and choose profiles (ADR-0150/0151/0152;
+                                             #   see "Container and QR imports" below). Body: {"path":"<abs>"} for a natively picked file/folder
+                                             #   (read with your own rights, no helper; not a local absolute path → 400 api.err.import_protected_path;
+                                             #   not a .zip/.tblk/.visc/.visz → 400 api.err.import_container_type; .visz → 400 api.err.import_visz);
+                                             #   the raw ZIP bytes with Content-Type application/zip | application/octet-stream (≤ 128 MiB, else 413
+                                             #   api.err.import_archive_too_big); or multipart/form-data for a browser folder ("package_name",
+                                             #   "paths" = JSON array of relative paths, one "files" part per path; any field order, "package_name"
+                                             #   and "paths" at most once; ≤ 1,024 files and ≤ 1,026 parts, more is 413 api.err.import_package_entries; the ceiling
+                                             #   counts every byte of the request: 20 MiB for a .tblk, 4 MiB once "package_name" says .visc — 413
+                                             #   api.err.import_package_too_big). Any other content type → 415. Browser paths are strict: only
+                                             #   canonical relative slash paths (./x, backslashes, absolute, .. → 400 api.err.import_package_path);
+                                             #   duplicates or case-only differences → 400 api.err.import_archive_duplicate. → 200
+                                             #   {"session_id","candidates":[{id,path,name,type,size}],"note"}; 409 api.err.import_container_busy
+                                             #   (another container operation running, or two sessions already). Enumeration only: nothing is
+                                             #   extracted or executed.
+POST /api/v1/vpns/import/container/check     # {"session_id","select":[id or path],"names":{id:name}} → 200 {"status":"checked","results":[…],"note"};
+                                             #   one result per selected profile {ok,id,path,name,type,file,exists,included,missing,needs_credentials,
+                                             #   error,error_key,hint}; writes nothing (no "changed" frame); 410 api.err.import_session_expired,
+                                             #   409 api.err.import_container_busy; a taken file name is "exists":true on an ok result. A package
+                                             #   reference over 256 KiB → api.err.import_ref_too_big; one Kongtrol may not open (link, junction,
+                                             #   device, non-regular) → api.err.import_ref_unreadable; a missing one → api.err.import_missing_files.
+POST /api/v1/vpns/import/container/save      # the same body + "overwrite" → 200 {"status":"imported","results":[…],"note"}; any validation failure
+                                             #   (including a taken name while overwrite is false) blocks the whole save and writes nothing: a row
+                                             #   that passed the review but was not stored because another one failed answers
+                                             #   api.err.import_batch_blocked (ok means stored). The session is kept then, so the selection can
+                                             #   be fixed and retried; an unexpected disk failure can leave earlier items stored (the commit is
+                                             #   not atomic: the per-item results say which) and discards the session then; 400 with the same
+                                             #   shape when nothing was stored. Audited as config.profile.import; one "changed" frame after the
+                                             #   batch.
+DELETE /api/v1/vpns/import/container/{id}    # {"status":"cancelled"} — only the calling client's session; audited as config.profile.import_container_cancel
+POST /api/v1/vpns/import/qr                  # a WireGuard QR code, decoded locally (ADR-0153; see "Container and QR imports" below):
+                                             #   {"path","name","check","overwrite"} for a natively picked PNG/JPEG (the path goes through
+                                             #   profileimport.ReadQRImage, the same reader the CLI uses: regular file, no links, identity checked,
+                                             #   ≤ 10 MiB; not a local absolute path → 400 api.err.import_protected_path, not a .png/.jpg/.jpeg name
+                                             #   → 400 api.err.import_qr_format, missing / a folder / a link → 400 api.err.import_qr_unreadable),
+                                             #   or the raw image bytes with ?name=…&check=true&overwrite=true. Too big: 413
+                                             #   api.err.import_qr_image_size (over 10 MiB encoded), 413 api.err.import_qr_dimensions (over
+                                             #   20,000,000 pixels or a side over 16,384 px), 413 api.err.import_qr_text (decoded text over
+                                             #   16 KiB); one decode at a time (409 api.err.import_qr_busy). Zero QR codes → 400
+                                             #   api.err.import_qr_none; no valid WireGuard payload → 400 api.err.import_qr_invalid; several
+                                             #   distinct valid payloads → 400 api.err.import_qr_multiple (it never picks one); more than
+                                             #   40 finder-like patterns → 400 api.err.import_qr_too_many, answered before any
+                                             #   search starts (gozxing's finders grow with the cube of them). "check" → 200
+                                             #   {"status":"checked","type","file","exists",…}; save → 201, stored as an ordinary 0600 .conf.
+                                             #   Audited as config.profile.import_qr (SECURITY) / config.profile.import_qr_check (INFO, check)
 PUT  /api/v1/vpns/{name}/killswitch          # {"override": "inherit"|"on"|"off"}
 GET/PUT /api/v1/vpns/{name}/default-egress    # PUT {"enabled":bool}, 409 while connected/connecting
                                              # Both return {enabled,compatible,reason?}, see ADR-0085
@@ -267,3 +314,50 @@ never written to disk or logs and never sent off the machine; only this authenti
 serves it. Turn it off with `recent_connections_enabled: false` in `/api/v1/settings` or
 `kongtrol config recent-connections off`. The dashboard asks for every entry and pages, searches and
 filters them itself (ADR-0106); `kongtrol traffic recent --search/--via` filters the same way.
+
+<!-- feature:profile_import -->
+**Container and QR imports (ADR-0150, ADR-0151, ADR-0152, ADR-0153).** A provider ZIP, a Tunnelblick
+`.tblk` package or a Viscosity `.visc` folder is previewed as a list of candidates (`.conf`/`.ovpn`
+for a ZIP, always OpenVPN for folders) and you select 1–100 of them; only the selected entries are
+inflated and validated with the same importer as a single file (`profileimport.Import`); nothing is
+ever extracted to disk and no package script, binary, `Info.plist` or Viscosity preference is
+executed or stored (their presence adds the package-level `note`). A `.visz` is refused
+(`api.err.import_visz`). Limits (constants in `internal/profileimport/container.go` and `qr.go`):
+archive ≤ 128 MiB and ≤ 65,536 entries (directories included), ≤ 32,768 `.conf`/`.ovpn` candidates,
+relative paths ≤ 1,024 bytes and 16 components; selection ≤ 16 MiB actually read across the
+selected configurations and the files they reference; per profile the existing 512 KiB
+configuration and ≤ 8 referenced files of 256 KiB each (512 KiB together). Folders: ≤ 1,024
+visited entries, depth 16, ≤ 64 `.tblk` candidates with one
+nested `.tblk` level (installed `Contents/Resources` layouts are recognized), and a `.visc` must
+contain exactly one root `config.conf`. ZIPs accept only Store and Deflate: encrypted entries,
+unsupported methods, malformed ZIP64, nested archives and unsafe/duplicate/case-colliding paths are
+refused; OpenVPN references resolve only inside the candidate's own directory.
+
+Container sessions live in the daemon's memory only (so raw archive storage is capped at
+2 × 128 MiB): the session ID is 128 bits of `crypto/rand`, bound to the authenticated client (the
+browser session cookie or the native token), expires after 10 minutes of inactivity, at most two
+sessions exist at a time and one enumeration/inflation/check/save runs at a time (the others get
+the translated busy answer). A new upload from the same client replaces its previous session;
+sessions are discarded on cancel, daemon stop and a save that stored something (a save that
+stored nothing keeps it for a corrected selection). A session belongs to its uploading client:
+another authenticated client gets the same `api.err.import_session_expired` (410) as an unknown
+or expired ID, and only an expired session is ever removed by that answer. Session IDs and
+archive bytes are never logged or audited.
+
+The QR endpoints decode entirely on this machine: a PNG/JPEG (other signatures, including SVG and
+WebP, are refused) goes through the Go decoder (`makiuchi-d/gozxing`), and the dashboard camera
+decodes frames in the browser with `zxing-wasm`, whose WASM is served from the daemon's own origin
+(`/assets/zxing_reader.wasm`, `application/wasm`; the library's default CDN lookup is overridden
+with `locateFile` and would be a new outbound call, so it is forbidden). Camera frames never leave
+the browser — only the decoded text reaches the loopback API. The camera needs `wasm-unsafe-eval`
+in the page CSP (`script-src 'self' 'wasm-unsafe-eval'`; no `unsafe-eval`, no `unsafe-inline`).
+The Go decoder cannot be interrupted and its work does not depend on the picture's size but on
+how many same-size finder patterns it holds (both gozxing finders weigh every group of three:
+324 patterns took half a minute from a 3.5 KB PNG), so the daemon counts them first with
+gozxing's own tests and refuses more than 40 (`api.err.import_qr_too_many`) before the search
+starts; one code has three.
+`kongtrol profile import <archivo>` takes the same sources: `.zip`/`.tblk`/`.visc` with
+`--list`/`--search`/repeatable `--select` (one candidate is selected implicitly; several need
+explicit selection; `--name` only with one), an image decodes and follows the single-profile path,
+and `--camera` opens the authenticated dashboard Add sheet at `?add=file&source=qr-camera` (no
+native camera stack; scripts and headless machines use image files).

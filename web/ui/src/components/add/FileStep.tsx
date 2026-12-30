@@ -1,4 +1,4 @@
-// Kongtrol UI — B: "Importar un archivo de VPN" · v1.5.0 · 2026-11-25
+// Kongtrol UI — B: "Importar un archivo de VPN" · v1.6.0 · 2026-12-27
 //
 // The type comes from the extension and, for a .conf, from its content
 // (profileimport.TypeForContent, ADR-0080: OpenVPN GUI uses .conf), the name
@@ -41,10 +41,15 @@ import { describeError } from '../../api/errors'
 import { usePreferences } from '../../app/preferences-context'
 import {
   useCheckProfileFile,
+  useCheckQR,
   useImportProfileFile,
+  useImportQR,
   usePickAvailable,
   usePickImportFolder,
   usePickProfileFile,
+  useUploadContainer,
+  type ContainerUpload,
+  type ContainerUploadResult,
   type ImportCheckResult,
   type ImportRequest,
   type VPNProfile,
@@ -64,6 +69,9 @@ import { MAX_EXTRA_BYTES, MAX_EXTRA_FILES, MAX_IMPORT_BYTES, fromBase64, importN
 import { useSaveAndActivate, type SaveIntent } from './activate'
 import { isValidName, ovpnNeedsCredentials, profileNameFromFile, typeForContent, typeForFile } from './model'
 import { ActivateFooter, ErrorBanner, ProfileDownField } from './parts'
+import { ContainerStep } from './ContainerStep'
+import { QRCamera } from './QRCamera'
+import { MAX_PACKAGE_ENTRIES, droppedPackage, packageMaxMB } from './folders'
 
 interface Props {
   profiles: readonly VPNProfile[]
@@ -87,6 +95,8 @@ interface Chosen {
   needsCreds: boolean
   /** Real path from the OS's own dialog: the daemon reads the files it names from its folder. */
   path?: string | undefined
+  /** QR images stay encoded; the Go decoder returns only ordinary check metadata. */
+  qr?: { image?: File; path?: string } | undefined
 }
 
 /** A certificate or key added by hand (sent as `files`). */
@@ -129,7 +139,10 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
   const names = useMemo(() => profiles.map((p) => p.name), [profiles])
   const input = useRef<HTMLInputElement>(null)
   const extraInput = useRef<HTMLInputElement>(null)
+  const folderInput = useRef<HTMLInputElement>(null)
   const [chosen, setChosen] = useState<Chosen | null>(null)
+  const [container, setContainer] = useState<ContainerUploadResult | null>(null)
+  const [showCamera, setShowCamera] = useState(() => new URLSearchParams(window.location.search).get('source') === 'qr-camera')
   const chosenId = useRef<number | null>(null)
   const [extras, setExtras] = useState<Extra[]>([])
   const [missing, setMissing] = useState<string[]>([])
@@ -148,6 +161,9 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
   const [noPicker, setNoPicker] = useState(false)
   const importFile = useImportProfileFile()
   const checkFile = useCheckProfileFile()
+  const importQR = useImportQR()
+  const checkQR = useCheckQR()
+  const uploadContainer = useUploadContainer()
   const [check, setCheck] = useState<Check | null>(null)
   /** The check in flight: a newer one aborts it, and so does leaving the step. */
   const checking = useRef<AbortController | null>(null)
@@ -171,7 +187,7 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
   }
   const nativePicker = pickAvailable.data === true && !noPicker
 
-  useEffect(() => onDirty(chosen !== null), [chosen, onDirty])
+  useEffect(() => onDirty(chosen !== null || container !== null), [chosen, container, onDirty])
 
   /** The import body for a choice (the check sends the same, plus `check`). */
   const bodyFor = (c: Chosen, as: string, files: Extra[], dir: string | undefined, overwrite: boolean): ImportRequest => {
@@ -183,6 +199,23 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
     return body
   }
 
+  const openContainer = async (upload: ContainerUpload) => {
+    checking.current?.abort()
+    const controller = new AbortController()
+    checking.current = controller
+    setChosen(null)
+    setStored(null)
+    setRefusal(null)
+    setFileError(null)
+    setContainer(null)
+    try {
+      const result = await uploadContainer.mutateAsync({ upload, signal: controller.signal })
+      setContainer(result)
+    } catch (err) {
+      if (!isAbort(err)) setFileError(describeError(err, t))
+    }
+  }
+
   /** The automatic check (ADR-0118): the daemon evaluates everything and stores nothing. */
   const runCheck = async (c: Chosen, files: Extra[], dir: string | undefined, profileName: string) => {
     checking.current?.abort()
@@ -192,7 +225,9 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
     setRefusal(null)
     setCheck({ for: c.id, state: 'running' })
     try {
-      const result = await checkFile.mutateAsync({ body: bodyFor(c, importName(profileName, c.fileName), files, dir, false), signal: ctl.signal })
+      const result = c.qr
+        ? await checkQR.mutateAsync({ body: { image: c.qr.image, path: c.qr.path, name: profileName }, signal: ctl.signal })
+        : await checkFile.mutateAsync({ body: bodyFor(c, importName(profileName, c.fileName), files, dir, false), signal: ctl.signal })
       if (seq !== checkSeq.current) return
       setMissing([])
       setCheck({ for: c.id, state: 'ok', result })
@@ -209,6 +244,8 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
     chosenId.current = next.id
     setRefusal(null)
     setStored(null)
+    setContainer(null)
+    setShowCamera(false)
     setMissing([])
     setRefDir(undefined)
     setFileError(null)
@@ -250,6 +287,43 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
 
   /** Files dropped or picked in the browser: the first .conf / .ovpn is the VPN file, the rest its certificates. */
   const take = async (files: File[]) => {
+    const directory = files.filter((file) => (file.webkitRelativePath ?? '').includes('/'))
+    if (directory.length > 0) {
+      const root = directory[0]?.webkitRelativePath.split('/')[0] ?? ''
+      if (/\.(tblk|visc)$/i.test(root)) {
+        // Fast-fail guards, the same ceilings the daemon enforces (ADR-0151/0152).
+        if (directory.length > MAX_PACKAGE_ENTRIES) {
+          setFileError({ message: t('add.file.packageEntries'), fix: t('add.file.packageEntries.fix') })
+          return
+        }
+        const maxMB = packageMaxMB(root)
+        const total = directory.reduce((sum, file) => sum + file.size, 0)
+        if (maxMB !== null && total > maxMB * 1024 * 1024) {
+          setFileError({ message: t('add.file.packageTooBig', { name: root, max: maxMB }), fix: t('add.file.packageTooBig.fix', { name: root }) })
+          return
+        }
+        await openContainer({ packageName: root, files: directory.map((file) => ({ path: file.webkitRelativePath, file })) })
+      } else setFileError({ message: t('add.file.wrongExt', { file: root }), fix: t('add.file.wrongExt.fix') })
+      return
+    }
+    const archive = files.find((file) => /\.zip$/i.test(file.name))
+    if (archive) {
+      await openContainer({ archive })
+      return
+    }
+    if (files.some((file) => /\.visz$/i.test(file.name))) {
+      setFileError({ message: t('add.file.visz'), fix: t('add.file.visz.fix') })
+      return
+    }
+    const qr = files.find((file) => /\.(png|jpe?g)$/i.test(file.name))
+    if (qr) {
+      if (qr.size > 10 * 1024 * 1024) {
+        setFileError({ message: t('add.file.qrTooBig'), fix: t('add.file.qrTooBig.fix') })
+        return
+      }
+      select({ fileName: qr.name, type: 'wireguard', content: '', needsCreds: false, qr: { image: qr } }, [])
+      return
+    }
     const file = files.find((f) => typeForFile(f.name))
     const others = files.filter((f) => f !== file)
     if (!file) {
@@ -314,6 +388,15 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
     try {
       const res = await pickFile.mutateAsync(pickSignal())
       if (res.cancelled) return
+      if ('container' in res && res.container) {
+        await openContainer({ path: res.path })
+        return
+      }
+      if ('qr' in res && res.qr) {
+        select({ fileName: res.name, type: 'wireguard', content: '', needsCreds: false, qr: { path: res.path } }, [])
+        return
+      }
+      if (!('content_base64' in res)) return
       const text = new TextDecoder().decode(fromBase64(res.content_base64))
       const type = typeForContent(res.name, text) ?? res.type
       select({ fileName: res.name, type, content: res.content_base64, needsCreds: type === 'openvpn' && ovpnNeedsCredentials(text), path: res.path }, [])
@@ -349,9 +432,24 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
     }
   }
 
+  const choosePackage = async () => {
+    if (!nativePicker) {
+      folderInput.current?.click()
+      return
+    }
+    try {
+      const res = await pickFolder.mutateAsync(pickSignal())
+      if (!res.cancelled) await openContainer({ path: res.path })
+    } catch (err) {
+      if (isAbort(err)) return
+      if (err instanceof ApiError && err.key === PICKER_UNAVAILABLE) setNoPicker(true)
+      setFileError(describeError(err, t))
+    }
+  }
+
   const submit = async (e?: Pick<FormEvent, 'preventDefault'>, overwrite = false, files: Extra[] = extras, dir: string | undefined = refDir) => {
     e?.preventDefault()
-    if (act.busy || importFile.isPending) return
+    if (act.busy || importFile.isPending || importQR.isPending) return
     // Enter in a field submits too: only after the latest check passed.
     if (chosen && !checkPassed) return
     setTried(true)
@@ -364,7 +462,7 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
     if (problem) return
     setRefusal(null)
     const n = name.trim()
-    const as = importName(n, chosen.fileName)
+    const as = chosen.qr ? n : importName(n, chosen.fileName)
     // A stored copy belongs to this choice and name only: a newer file never reuses it.
     const reuse = stored?.for === chosen.id && stored.as === as ? stored : null
     let path = reuse?.path ?? ''
@@ -372,7 +470,9 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
     if (!path) {
       const body = bodyFor(chosen, as, files, dir, overwrite)
       try {
-        const res = await importFile.mutateAsync(body)
+        const res = chosen.qr
+          ? await importQR.mutateAsync({ image: chosen.qr.image, path: chosen.qr.path, name: n, overwrite })
+          : await importFile.mutateAsync(body)
         // Another file was chosen while this one was being stored: drop this answer.
         if (chosenId.current !== chosen.id) return
         path = res.path
@@ -412,7 +512,7 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
   const found = checkOk?.found_in ?? (chosen && stored?.for === chosen.id ? stored.found : undefined)
   // A name already taken, for the name the check used (the user may have changed it since).
   const taken =
-    chosen && checkOk?.exists && checkOk.file.replace(/\.[^.]*$/, '') === importName(name.trim(), chosen.fileName) ? checkOk.file : null
+    chosen && checkOk?.exists && checkOk.file.replace(/\.[^.]*$/, '') === (chosen.qr ? name.trim() : importName(name.trim(), chosen.fileName)) ? checkOk.file : null
   const blocked = !chosen
     ? t('add.file.chooseFirst')
     : checkRunning || !current
@@ -420,6 +520,10 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
       : checkPassed
         ? null
         : t('add.file.fixFirst')
+
+  if (container) {
+    return <ContainerStep upload={container} profiles={profiles} onBack={onBack} onChange={() => setContainer(null)} onDone={onDone} onDirty={onDirty} />
+  }
 
   return (
     <form
@@ -438,14 +542,21 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
         onDrop={(e) => {
           e.preventDefault()
           dropZone.reset()
-          void take([...e.dataTransfer.files])
+          void droppedPackage(e.dataTransfer, t).then(async (folder) => {
+            if (!folder) return take([...e.dataTransfer.files])
+            if (!/\.(tblk|visc)$/i.test(folder.packageName)) {
+              setFileError({ message: t('add.file.wrongExt', { file: folder.packageName }), fix: t('add.file.wrongExt.fix') })
+              return
+            }
+            await openContainer(folder)
+          }).catch((err: unknown) => setFileError(describeError(err, t)))
         }}
       >
         <input
           ref={input}
           type="file"
           multiple
-          accept=".conf,.ovpn,.crt,.pem,.key,.cer,.p12"
+          accept=".conf,.ovpn,.crt,.pem,.key,.cer,.p12,.zip,.visz,.png,.jpg,.jpeg"
           className="k-add-drop__input"
           tabIndex={-1}
           aria-hidden="true"
@@ -460,6 +571,16 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
           aria-hidden="true"
           onChange={(e) => fromInput(e.target)}
         />
+        <input
+          ref={folderInput}
+          type="file"
+          multiple
+          {...{ webkitdirectory: '' }}
+          className="k-add-drop__input"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => fromInput(e.target)}
+        />
         <Button
           variant={chosen ? 'outlined' : 'tonal'}
           icon={<UploadIcon />}
@@ -469,6 +590,11 @@ export function FileStep({ profiles, incoming, note, onBack, onDone, onDirty }: 
         >
           {chosen ? t('add.file.change') : t('add.file.choose')}
         </Button>
+        <div className="k-add-file__sources">
+          <Button variant="outlined" size="sm" onClick={() => void choosePackage()} loading={uploadContainer.isPending}>{t('add.file.choosePackage')}</Button>
+          <Button variant="outlined" size="sm" onClick={() => setShowCamera((value) => !value)}>{t('add.camera.use')}</Button>
+        </div>
+        {showCamera && <QRCamera onDecoded={(text) => select({ fileName: 'wireguard-qr.conf', type: 'wireguard', content: toBase64(new TextEncoder().encode(text)), needsCreds: false }, [])} />}
         <p className="k-add__muted k-add__small">
           {pickFile.isPending
             ? t('add.file.picking')

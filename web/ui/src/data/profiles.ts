@@ -175,13 +175,66 @@ export interface ImportResult {
   found_in?: string
 }
 
+export interface ContainerCandidate {
+  id: string
+  path: string
+  name: string
+  type: 'wireguard' | 'openvpn'
+  size: number
+}
+
+export interface ContainerBatchItem {
+  id: string
+  path: string
+  name: string
+  type: 'wireguard' | 'openvpn'
+  stored_path?: string
+  file?: string
+  exists: boolean
+  overwritten?: boolean
+  included: string[]
+  missing: string[]
+  needs_credentials: boolean
+  provider?: string
+  ok: boolean
+  error?: string
+  error_key?: string
+  hint?: string
+}
+
+export interface ContainerUploadResult {
+  session_id: string
+  candidates: ContainerCandidate[]
+  note: boolean
+}
+
+export interface ContainerBatchResult {
+  status: 'checked' | 'imported'
+  results: ContainerBatchItem[]
+  note: boolean
+}
+
+export interface ContainerSelection {
+  session_id: string
+  select: string[]
+  names: Record<string, string>
+  overwrite?: boolean
+}
+
+export type ContainerUpload =
+  | { archive: Blob }
+  | { path: string }
+  | { packageName: string; files: { path: string; file: File }[] }
+
 /** POST /api/v1/vpns/import/pick-folder answer: the folder picked, or cancelled (ADR-0112). */
 export type PickFolderResult = { cancelled: true } | { cancelled?: false; path: string; name: string }
 
 /** POST /api/v1/vpns/import/pick answer: the file picked in the OS's own dialog, or cancelled (ADR-0105). */
 export type PickResult =
   | { cancelled: true }
-  | { cancelled?: false; path: string; name: string; type: 'wireguard' | 'openvpn'; content_base64: string }
+  | { cancelled?: false; path: string; name: string; type: 'wireguard' | 'openvpn'; content_base64: string; container?: false; qr?: false }
+  | { cancelled?: false; path: string; name: string; container: true }
+  | { cancelled?: false; path: string; name: string; qr: true }
 
 /** internal/api/handlers_setup.go `SetupStatus`. */
 export interface SetupStatus {
@@ -235,6 +288,35 @@ export const profilesApi = {
   /** The same import, stored nowhere (ADR-0118): the answer says what saving would do. */
   checkFile: (body: ImportRequest, signal?: AbortSignal) =>
     http.post<ImportCheckResult>('/api/v1/vpns/import', { ...body, check: true }, signal ? { signal } : {}),
+  checkQR: (body: { image?: Blob | undefined; path?: string | undefined; name: string }, signal?: AbortSignal) => {
+    const query = `?check=true&name=${encodeURIComponent(body.name)}`
+    return body.image
+      ? http.postRaw<ImportCheckResult>(`/api/v1/vpns/import/qr${query}`, body.image, 'application/octet-stream', signal ? { signal } : {})
+      : http.post<ImportCheckResult>(`/api/v1/vpns/import/qr`, { path: body.path, name: body.name, check: true }, signal ? { signal } : {})
+  },
+  importQR: (body: { image?: Blob | undefined; path?: string | undefined; name: string; overwrite?: boolean }) => {
+    const query = `?name=${encodeURIComponent(body.name)}${body.overwrite ? '&overwrite=true' : ''}`
+    return body.image
+      ? http.postRaw<ImportResult>(`/api/v1/vpns/import/qr${query}`, body.image, 'application/octet-stream')
+      : http.post<ImportResult>('/api/v1/vpns/import/qr', body)
+  },
+  uploadContainer: (upload: ContainerUpload, signal?: AbortSignal) => {
+    if ('archive' in upload) {
+      return http.postRaw<ContainerUploadResult>('/api/v1/vpns/import/container', upload.archive, 'application/zip', signal ? { signal } : {})
+    }
+    if ('path' in upload) {
+      return http.post<ContainerUploadResult>('/api/v1/vpns/import/container', { path: upload.path }, signal ? { signal } : {})
+    }
+    const form = new FormData()
+    form.set('package_name', upload.packageName)
+    form.set('paths', JSON.stringify(upload.files.map((entry) => entry.path)))
+    for (const entry of upload.files) form.append('files', entry.file)
+    return http.postRaw<ContainerUploadResult>('/api/v1/vpns/import/container', form, undefined, signal ? { signal } : {})
+  },
+  checkContainer: (body: ContainerSelection, signal?: AbortSignal) =>
+    http.post<ContainerBatchResult>('/api/v1/vpns/import/container/check', body, signal ? { signal } : {}),
+  saveContainer: (body: ContainerSelection) => http.post<ContainerBatchResult>('/api/v1/vpns/import/container/save', body),
+  cancelContainer: (id: string) => http.delete<unknown>(`/api/v1/vpns/import/container/${encodeURIComponent(id)}`),
   /** Whether the daemon can open the OS's own "Open file" dialog; an older daemon (404) cannot. */
   pickAvailable: () =>
     http.get<{ available: boolean }>('/api/v1/vpns/import/pick').then(
@@ -430,6 +512,32 @@ export function useCheckProfileFile() {
   return useMutation<ImportCheckResult, unknown, { body: ImportRequest; signal: AbortSignal }>({
     mutationFn: ({ body, signal }) => profilesApi.checkFile(body, signal),
   })
+}
+
+export function useImportQR() {
+  return useMutation<ImportResult, unknown, Parameters<typeof profilesApi.importQR>[0]>({ mutationFn: profilesApi.importQR })
+}
+
+export function useCheckQR() {
+  return useMutation<ImportCheckResult, unknown, { body: Parameters<typeof profilesApi.checkQR>[0]; signal: AbortSignal }>({
+    mutationFn: ({ body, signal }) => profilesApi.checkQR(body, signal),
+  })
+}
+
+export function useUploadContainer() {
+  return useMutation<ContainerUploadResult, unknown, { upload: ContainerUpload; signal: AbortSignal }>({
+    mutationFn: ({ upload, signal }) => profilesApi.uploadContainer(upload, signal),
+  })
+}
+
+export function useCheckContainer() {
+  return useMutation<ContainerBatchResult, unknown, { body: ContainerSelection; signal: AbortSignal }>({
+    mutationFn: ({ body, signal }) => profilesApi.checkContainer(body, signal),
+  })
+}
+
+export function useSaveContainer() {
+  return useMutation<ContainerBatchResult, unknown, ContainerSelection>({ mutationFn: profilesApi.saveContainer })
 }
 
 /** "Elegir archivo" opens the OS's own dialog when the daemon can (ADR-0105); else the browser's input. */

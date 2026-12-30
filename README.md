@@ -1,4 +1,4 @@
-<!-- README version 2.7.0 · 2026-12-02.
+<!-- README version 2.8.0 · 2026-12-30.
      Theme-aware logo: GitHub supports <picture> with prefers-color-scheme sources
      (docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github#adding-an-image-to-suit-your-visitors). -->
 <!-- feature:brand_identity -->
@@ -234,9 +234,14 @@ Step-by-step guide: [kongtrol.app/en/guide](https://kongtrol.app/en/guide)
   It works at once, no restart. Edited a connected profile? It keeps its old settings until you
   reconnect it: the panel offers "Guardar y reconectar", `kongtrol reload` asks; other profiles are never
   touched.
-<!-- feature:add_sheet -->
+<!-- feature:add_sheet feature:profile_import -->
 - New profile in the panel ("＋ Agregar"): "Guardar y activar" saves it and connects it; "Guardar"
   only saves it, like `kongtrol profile add` (connect it later with `kongtrol up <name>`).
+- Profiles you already have: import a `.conf`/`.ovpn`, several at once from a provider ZIP, a
+  Tunnelblick `.tblk` or a Viscosity `.visc`, or a WireGuard QR code. In the terminal,
+  `kongtrol profile import <file>` (`--list` and `--select` choose from an archive); in the panel,
+  "＋ Agregar" takes files, folders and QR images, and reads a QR with the camera. Everything is
+  reviewed before anything is saved.
 <!-- feature:app_routing -->
 In a compatible direct WireGuard profile on Linux, turn on **Executable egress** and add
 app-only rules with full executable paths. Destination policies keep their priority

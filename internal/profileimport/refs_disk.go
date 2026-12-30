@@ -51,6 +51,9 @@ func refPath(dir, p string) (full string, inside, ok bool) {
 // absolute path or a "../" that leaves Dir only when Disk is set, with
 // readOutside. Anything else → errRefMissing (the user can add it).
 func (r *Refs) readDisk(p, base string) ([]byte, error) {
+	if r.readRef != nil {
+		return r.readRef(p, base)
+	}
 	full, inside, ok := refPath(r.Dir, p)
 	switch {
 	case !ok:

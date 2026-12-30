@@ -65,7 +65,13 @@ func runFlags(t *testing.T, cmd *cobra.Command, flags map[string]string, args ..
 		}
 	}
 	defer cmd.Flags().VisitAll(func(f *pflag.Flag) {
-		_ = f.Value.Set(f.DefValue)
+		// A list flag (stringArray, stringSlice) appends on Set: its default
+		// "[]" would be kept as one literal item. Replace empties it.
+		if slice, ok := f.Value.(pflag.SliceValue); ok {
+			_ = slice.Replace(nil)
+		} else {
+			_ = f.Value.Set(f.DefValue)
+		}
 		f.Changed = false
 	})
 	return captureStdout(t, func() error {

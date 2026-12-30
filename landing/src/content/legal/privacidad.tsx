@@ -87,8 +87,11 @@ const es: LegalDocContent = {
         nadie:</>],
       list: [
         <><IC c="kongtrol.yaml" />: tus perfiles VPN, grupos, reglas y ajustes. Nunca guarda contraseñas.</>,
-        <><IC c="configs/" />: los archivos <IC c=".conf" /> y <IC c=".ovpn" /> que importas. Pueden contener
-          claves de tu VPN.</>,
+        <><IC c="configs/" />: los archivos <IC c=".conf" /> y <IC c=".ovpn" /> que importas — de un archivo suelto,
+          de un <IC c=".zip" /> de tu proveedor o de una carpeta Tunnelblick <IC c=".tblk" /> o Viscosity <IC c=".visc" />.
+          Pueden contener claves de tu VPN.</>,
+        <>La cámara del panel (para leer un QR de WireGuard) se usa solo cuando la pides y dentro del navegador:
+          los fotogramas nunca salen de tu equipo ni se guardan; del QR solo el texto decodificado llega a Kongtrol.</>,
         <><IC c="preferences.json" />: ajustes de este equipo (idioma, favoritos, puerto del panel).</>,
         <>Registro de auditoría (<IC c="audit-AAAA-MM-DD.log" />): qué se conectó y qué cambió en la seguridad. Un
           archivo por día, firmado para notar si alguien lo cambia. Por defecto se guardan 30 días y como máximo 500 MB; lo más viejo se borra solo.</>,
@@ -214,8 +217,11 @@ const en: LegalDocContent = {
         anyone:</>],
       list: [
         <><IC c="kongtrol.yaml" />: your VPN profiles, groups, rules and settings. It never holds passwords.</>,
-        <><IC c="configs/" />: the <IC c=".conf" /> and <IC c=".ovpn" /> files you import. They can contain
-          your VPN keys.</>,
+        <><IC c="configs/" />: the <IC c=".conf" /> and <IC c=".ovpn" /> files you import — from a single file,
+          from your provider's <IC c=".zip" />, or from a Tunnelblick <IC c=".tblk" /> or Viscosity <IC c=".visc" /> folder.
+          They can contain your VPN keys.</>,
+        <>The dashboard's camera (to read a WireGuard QR) is used only when you ask for it and stays inside the
+          browser: frames never leave your computer and are never stored; only the decoded QR text reaches Kongtrol.</>,
         <><IC c="preferences.json" />: this computer's settings (language, favorites, dashboard port).</>,
         <>Audit log (<IC c="audit-YYYY-MM-DD.log" />): what connected and what changed in security. One file per
           day, signed so tampering shows. By default 30 days are kept, at most 500 MB; the oldest is deleted on its own.</>,

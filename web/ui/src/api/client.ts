@@ -126,6 +126,13 @@ export const http = {
   /** `signal` aborts the request; the daemon's request context is cancelled with it. */
   post: <T>(path: string, payload?: unknown, opts: { signal?: AbortSignal } = {}) =>
     request<T>(path, opts.signal ? { ...withJSON('POST', payload), signal: opts.signal } : withJSON('POST', payload)),
+  postRaw: <T>(path: string, body: BodyInit, contentType?: string, opts: { signal?: AbortSignal } = {}) =>
+    request<T>(path, {
+      method: 'POST',
+      body,
+      ...(contentType ? { headers: { 'Content-Type': contentType } } : {}),
+      ...(opts.signal ? { signal: opts.signal } : {}),
+    }),
   put: <T>(path: string, payload: unknown) => request<T>(path, withJSON('PUT', payload)),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
 }

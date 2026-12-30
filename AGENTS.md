@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Version 1.39 · 2026-12-02
+Version 1.40 · 2026-12-29
 
 Guidance for coding agents (any vendor) working in this repository. `CLAUDE.md` only imports this file.
 
@@ -529,7 +529,9 @@ with opened directories anchored by `os.Root` and the Unix final component opene
 still missing is `api.err.import_missing_files` with `missing` (panel: "Agregar <name>"; CLI: extra
 arguments, `kongtrol profile import <file> [certificates…]`). "Elegir archivo" in the Add sheet opens
 the OS's own dialog through the daemon (`POST /api/v1/vpns/import/pick`, `internal/filepicker` =
-`github.com/ncruces/zenity`, no cgo; `GET` says if available, else the browser's `multiple` input); on
+`github.com/ncruces/zenity`, no cgo; `GET` says if available, else the browser's `multiple` input;
+a `.zip`/`.tblk`/`.visc`/`.visz` pick answers `"container":true` and a `.png`/`.jpg`/`.jpeg` pick
+`"qr":true`, starting those flows instead); on
 Windows the dialog is raised in z-order because a background process cannot take the foreground. Drop
 zones use `useDropZone` (depth counter). ADR-0112: a dropped `.ovpn` (no path; the panel sends
 `file_name`) with missing files is matched to its identical original (`profileimport.Locator`: same
@@ -549,6 +551,54 @@ A new mutating route needs an audit action in `internal/api/audit_requests.go` (
 otherwise): who / what / result, never the body (ADR-0064). The audit log keeps
 `retention_days` (unset = 30) within `max_total_mb` (unset = 500), cleaned at start, per new file
 and every midnight; inventory in `docs/SECURITY.md` "Audit log".
+
+<!-- feature:profile_import -->
+**Containers and QR (ADR-0150–0153).** `profile import` also accepts a provider `.zip`, a Tunnelblick
+`.tblk`, a Viscosity `.visc` folder (`.visz` refused, `api.err.import_visz`) and a WireGuard QR
+PNG/JPEG. One scanner per format (`internal/profileimport/zip.go`, `folder.go`, `open.go`) enumerates
+candidates — ZIP: Store/Deflate only, canonical unrooted paths, no duplicate/case collisions, no
+nested archives, ≤ 128 MiB / 65,536 entries / 32,768 candidates, path ≤ 1,024 bytes and 16
+components; folders: OpenVPN forced for every candidate, ≤ 1,024 entries / depth 16, ≤ 64 `.tblk`
+candidates with one nested level (installed `Contents/Resources` recognized), a `.visc` needs exactly
+one root `config.conf`, and scripts, binaries, `Info.plist` and Viscosity preferences are inert —
+their presence only raises the package-level `note` (never executed, never stored). A browser folder
+upload (multipart) is capped at 20 MiB counting every byte of the request, tightened to 4 MiB once
+`package_name` says `.visc`; other content types on the container route are 415. Selection
+(1–100 profiles, ≤ 16 MiB actually read) runs through the ONE validator, `profileimport.Import` —
+container code never implements protocol rules; nothing is extracted to disk. Sessions live in
+`internal/api/handlers_vpn_container.go`: memory only, 128-bit `crypto/rand` ID bound to the
+authenticated client, 10 min TTL (its own timer drops an idle session, with no request needed), at
+most 2 sessions and 1 operation at a time (translated busy
+answer), a new upload replaces the same client's session, discarded on cancel/daemon stop and on a
+save that stored something (a refused save keeps it for a corrected retry; another client's
+session answers `api.err.import_session_expired` without being deleted); IDs and
+bytes are never logged or audited. The save validates everything first: any failed row (or a taken
+name without `overwrite`) blocks the whole save, a row that passed but was not stored carries
+`api.err.import_batch_blocked` (ok means stored), nothing is written and the API answers 400 when
+nothing was stored — it then reports per item; only a disk failure while writing can leave earlier
+items stored (the commit is NOT atomic). The save is audited as `config.profile.import` and emits
+one `changed` frame; checks emit none. Same-named candidates are told apart by their folder
+(`udp/server.conf` → `udp-server`), then `-2`, `-3`. QR (`handlers_vpn_qr.go`,
+`profileimport/qr.go`, `makiuchi-d/gozxing`): PNG/JPEG only, ≤ 10 MiB / 20,000,000 px / 16,384 px
+side, decoded text ≤ 16 KiB, one decode at a time (409 `api.err.import_qr_busy`); a missing or
+unreadable image is `api.err.import_qr_unreadable` (400) and a wrong extension
+`api.err.import_qr_format` (400); zero / no-valid-WireGuard / several-distinct-valid payloads are
+separate refusals (`import_qr_none|invalid|multiple` — never picks one); more than 40 finder-like
+patterns is `import_qr_too_many` (400), counted with gozxing's own row test before any search:
+the decoder cannot be interrupted and both of its finders weigh every group of three patterns,
+so 324 of them held a core for half a minute from a 3.5 KB PNG (measured; in the research
+note); `"check": true` is audited
+as `config.profile.import_qr_check` and never writes. The camera decodes in the
+browser (`zxing-wasm`, reader WASM served same-origin at `/assets/zxing_reader.wasm` with
+`application/wasm` via `locateFile`; the library's jsDelivr default is forbidden) and only the
+decoded text reaches the loopback API; frames never leave the browser. This is the only CSP
+exception: `script-src 'self' 'wasm-unsafe-eval'` — never `unsafe-eval` or `unsafe-inline`. CLI:
+`--list` (rows `path\tname\ttype\tsize` + the next step; `--json` answers the candidates),
+`--search` (a search that leaves one candidate takes it; none is its own refusal),
+repeatable `--select` (a relative path or a candidate id; one candidate implicit, several
+explicit — with several and none the command lists up to 20 rows and says how to choose —
+`--name` only with one), `--check`, `--create`, `--overwrite`; `--camera` opens the Add sheet at
+`?add=file&source=qr-camera` (no native camera stack; scripts use image files).
 <!-- feature:policies -->
 Policy create/delete and profile create live in `internal/configedit` (`AddPolicy`, `RemovePolicy`,
 `AddVPNProfile`/`SaveVPNProfile`, `Save` = Validate + policy engine + atomic write), shared by the

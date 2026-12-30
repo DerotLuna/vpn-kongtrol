@@ -1,4 +1,4 @@
-# Change-impact map — version 1.21 · 2026-12-02
+# Change-impact map — version 1.24 · 2026-12-30
 #
 # For every feature: the code that implements it (globs, ** = any depth)
 # and the surfaces that describe it to users. A surface is "path" (the
@@ -503,15 +503,22 @@ features:
     code:
       - internal/profileimport/**
       - internal/api/handlers_vpn_import.go
+      - internal/api/handlers_vpn_container.go
+      - internal/api/handlers_vpn_qr.go
       - internal/api/handlers_vpn_pick.go
       - internal/filepicker/**
       - cmd/kongtrol/cmd_profile.go
       - cmd/kongtrol/cmd_profile_add.go
+      - cmd/kongtrol/cmd_profile_container.go
+      - cmd/kongtrol/cmd_profile_qr.go
       - cmd/kongtrol/protected_read*.go
       - internal/config/files.go
       - web/ui/src/components/profiles/ImportFile.tsx
       - web/ui/src/components/profiles/importModel.ts
       - web/ui/src/components/add/FileStep.tsx
+      - web/ui/src/components/add/ContainerStep.tsx
+      - web/ui/src/components/add/QRCamera.tsx
+      - web/ui/src/components/add/folders.ts
       - web/ui/src/components/add/parts.tsx
       - web/ui/src/data/profiles.ts
       - web/ui/src/components/profiles/dropZone.ts
@@ -519,10 +526,15 @@ features:
       - AGENTS.md#profile_import
       - docs/SETUP.md#profile_import
       - docs/SECURITY.md
+      - NOTICE
       - landing/src/content/guide.es.tsx#profile_import
       - landing/src/content/guide.en.tsx#profile_import
       - docs/API.md#api
       - docs/adr/0118-check-the-file-before-saving.md
+      - docs/adr/0150-preview-and-select-provider-zip-archives.md
+      - docs/adr/0151-import-tunnelblick-tblk-packages.md
+      - docs/adr/0152-import-viscosity-visc-folders.md
+      - docs/adr/0153-local-wireguard-qr-image-and-camera-import.md
 
   config:
     code:

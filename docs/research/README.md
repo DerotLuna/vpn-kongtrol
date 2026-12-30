@@ -2,7 +2,7 @@
 
 # Research notes
 
-Version 1.28.0 · 2026-12-02
+Version 1.29.0 · 2026-12-27
 
 Every investigation behind a Kongtrol decision is recorded here with its sources, so a decision
 can be re-checked later. Decisions themselves are ADRs in [`docs/adr/`](../adr/README.md).
@@ -13,6 +13,10 @@ reasoned but unverified.
 
 | Note | Topic | Used by |
 |---|---|---|
+| [Provider ZIP import](2026-12-27-provider-zip-import.md) | Real provider archive sizes, bounded preview/selection, path traversal and decompression safety | [ADR-0150](../adr/0150-preview-and-select-provider-zip-archives.md) |
+| [Tunnelblick `.tblk` import](2026-12-27-tunnelblick-tblk-import.md) | Flat/installed/nested package layouts, path-aware OpenVPN references and inert scripts/preferences | [ADR-0151](../adr/0151-import-tunnelblick-tblk-packages.md) |
+| [Viscosity `.visc` import](2026-12-27-viscosity-visc-import.md) | `config.conf` bundle contract, local references, `.visz` distinction and unprivileged reading | [ADR-0152](../adr/0152-import-viscosity-visc-folders.md) |
+| [WireGuard QR import](2026-12-27-wireguard-qr-import.md) | Local image/camera decoding, decoder choices, CSP, camera cleanup and secret handling | [ADR-0153](../adr/0153-local-wireguard-qr-image-and-camera-import.md) |
 | [Petroleum/jade direction](2026-12-02-petroleum-jade-brand.md) | Approved primary face and palette evaluation | ADR-0134 |
 | [Astro, formats and motion](2026-12-02-astro-brand-motion.md) | Static islands, accessible color roles, responsive pictures and progressive motion | ADR-0135/0136/0137 |
 | [Raster fidelity and social cards](2026-12-02-raster-fidelity-and-social-cards.md) | Rejected vectorizations, honest formats and localized network-banner sharing | ADR-0138 |

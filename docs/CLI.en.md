@@ -4,7 +4,7 @@
 
 # CLI reference
 
-Version 1.31 · 2026-11-26
+Version 1.33 · 2026-12-27
 
 Every `kongtrol` command, in the same groups and order as `kongtrol --help`. Every command has its own help with examples: `kongtrol <command> --help`. Español: [CLI.md](CLI.md). First time: [SETUP.md](SETUP.md).
 
@@ -548,28 +548,32 @@ kongtrol profile import office.conf --create
 
 ### `kongtrol profile import`
 
-Checks the file with the same rules as the dashboard (no scripts or commands) and saves it in ~/.kongtrol/configs/ for your user only. If an .ovpn names other files (ca ca.crt, tls-auth ta.key…), it looks for them in the same folder (or at the full path it names, when that is a PEM certificate or key) and saves them inside the profile; pass one that lives in another folder after the file. It does not replace a file with the same name unless you pass --overwrite. With --create it also creates the profile that uses it (name: the file's, or --name). Next: kongtrol up <name>.
+Checks with the same rules as the dashboard (no scripts or commands) and saves in ~/.kongtrol/configs/ for your user only. A <file.conf|.ovpn>: if it names other files (ca ca.crt, tls-auth ta.key…), it looks for them in the same folder (or at the full path it names, when that is a PEM certificate or key) and saves them inside the profile; pass one that lives in another folder after the file. A provider <file.zip>, a Tunnelblick <file.tblk> or a Viscosity <file.visc> folder: see its configurations with --list, filter with --search and choose with --select which ones to import (the other app's scripts and settings are not migrated). A <file.png|.jpg> image with the WireGuard QR is decoded on your computer; --camera opens the dashboard to read the QR with the browser's camera. It does not replace a file with the same name unless you pass --overwrite; --check reviews without saving anything; with --create it also creates the profile that uses the file (name: the file's, or --name, only when you select one). Next: kongtrol up <name>.
 
 ```text
-kongtrol profile import <file.conf|file.ovpn> [certificates…] [flags]
+kongtrol profile import <file.conf|.ovpn|.zip|.tblk|.visc|.png|.jpg> [certificates…] | --camera [flags]
 ```
 
 **Flags**
 
 | Flags | Description |
 |---|---|
+| `--camera` | open the dashboard to read a WireGuard QR code with the camera |
 | `--check` | only check the file (and its certificates) and say what an import would do; saves nothing |
 | `--create` | also create the VPN profile that uses the file |
+| `--list` | list configurations in a ZIP, .tblk or .visc without importing them |
 | `--name string` | name of the saved file, without extension (default: the file's own) |
 | `--overwrite` | replace a file imported earlier with the same name |
+| `--search string` | filter the list by path or name |
+| `--select stringArray` | select a relative path (repeat the option for several profiles) |
 | `-y, --yes` | with --create, restart Kongtrol without asking to use the new profile |
 
 **Examples**
 
 ```bash
-kongtrol profile import ~/Downloads/office.conf --create
-kongtrol profile import provider.ovpn --name home
-kongtrol profile import office.ovpn ~/certs/ca.crt ~/certs/ta.key
+kongtrol profile import nordvpn.zip --list
+kongtrol profile import nordvpn.zip --search "us" --select "us1.conf" --create
+kongtrol profile import office.visc --check
 ```
 
 ### `kongtrol profile add`

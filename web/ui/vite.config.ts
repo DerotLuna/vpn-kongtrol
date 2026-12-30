@@ -5,7 +5,7 @@
 // Go binary and internal/api serves at / (ADR-0043).
 // Dev:   `pnpm dev` (or `make ui-dev`) serves http://127.0.0.1:5173/ and
 //        proxies /api (REST + WebSocket) to the running daemon.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import optimizeLocales from '@react-aria/optimize-locales-plugin'
 import react from '@vitejs/plugin-react'
@@ -44,6 +44,14 @@ export default defineConfig({
   base: '/',
   plugins: [
     react(),
+    {
+      name: 'kongtrol-local-zxing-reader',
+      apply: 'build',
+      closeBundle() {
+        mkdirSync(`${outDir}/assets`, { recursive: true })
+        copyFileSync(fileURLToPath(new URL('./node_modules/zxing-wasm/dist/reader/zxing_reader.wasm', import.meta.url)), `${outDir}/assets/zxing_reader.wasm`)
+      },
+    },
     keepDistMarker(),
     // React Aria ships its built-in strings (calendar announcements,
     // "Remove", …) for ~34 locales; the panel speaks only Spanish and

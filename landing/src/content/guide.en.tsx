@@ -130,6 +130,8 @@ export default function guideEN(os: OS): GuideContent {
       ways: [
         <><strong>A VPN you already use</strong> (NordVPN, Proton, FortiClient…): pick the app and give it a name, for example <IC c="office" />.</>,
         <><strong>A <IC c=".conf" /> or <IC c=".ovpn" /> file</strong>: import it with <strong>Choose file</strong>, or drop it on the panel. If it comes with separate certificates (<IC c="ca.crt" />…), Kongtrol takes them from the same folder or from the path the file names; if you dropped it, Kongtrol looks for the original in your usual folders (OpenVPN, Downloads, Desktop, Documents). It checks the file as soon as you choose it and tells you right away whether it is ready or what is missing, before you save. If certificates are missing, it names them: choose the folder they are in, or add them one by one. When you save, it keeps a protected copy.</>,
+        <><strong>Several at once</strong>: your provider's <IC c=".zip" />, a Tunnelblick <IC c=".tblk" /> folder or a Viscosity <IC c=".visc" /> folder is previewed before anything is saved: you see the list of configurations it carries, filter it and choose which ones to import. The other app's scripts and its own settings are not migrated — Kongtrol applies its own DNS and kill switch settings —, and the compressed <IC c=".visz" /> format cannot be imported yet.</>,
+        <><strong>A WireGuard QR code</strong>: import a <IC c=".png" /> or <IC c=".jpg" /> image — the QR is decoded on your computer — or press <strong>Use camera</strong> in the panel: the browser asks for permission, and the frames never leave your computer.</>,
         <><strong>Username and password</strong>: they go to the system keychain, never to a text file.</>,
         <><strong>Save and activate</strong> saves it and connects it; <strong>Save</strong> only saves it, so you connect it whenever you want.</>,
       ],
@@ -144,10 +146,12 @@ export default function guideEN(os: OS): GuideContent {
         <>Kongtrol saves your changes to <IC c="~/.kongtrol/kongtrol.yaml" /> and offers to install the helper if needed.</>,
       ],
       cliMore: <>If you already have profiles, <IC c="kongtrol init" /> shows a menu: add a profile, update credentials,
-        rules, security or save. For scripts: <IC c="kongtrol profile add" /> and <IC c="kongtrol profile import" />.
+        rules, security or save. For scripts: <IC c="kongtrol profile add" /> and <IC c="kongtrol profile import" /> —
+        it also picks profiles from a <IC c=".zip" /> or a <IC c=".tblk" /> or <IC c=".visc" /> folder (<IC c="--list" />, <IC c="--select" />) and imports the QR from an image.
         The language follows your system; change it with <IC c="kongtrol config lang es" />.</>,
       code: `$ kongtrol init
-$ kongtrol profile import ~/Downloads/proton-us.conf`,
+$ kongtrol profile import ~/Downloads/proton-us.conf
+$ kongtrol profile import nordvpn.zip --list`,
       forti: <><strong>FortiClient: host and tunnel name?</strong> In FortiClient, <strong>Remote Access</strong> tab:
         the connection name is the tunnel; the pencil (edit) shows <strong>Remote Gateway</strong>, which is the host.</>,
     },

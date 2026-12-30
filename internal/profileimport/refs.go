@@ -54,7 +54,8 @@ type Refs struct {
 	Disk bool
 	// Locate finds the original of a dropped file (no Dir) when references
 	// are missing (ADR-0112); nil = no search.
-	Locate *Locator
+	Locate  *Locator
+	readRef func(reference, base string) ([]byte, error)
 }
 
 // Translated refusals about referenced files (ADR-0105).

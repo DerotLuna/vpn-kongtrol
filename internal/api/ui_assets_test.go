@@ -161,7 +161,7 @@ func TestServer_UIRouteSetsNoCredentials(t *testing.T) {
 			t.Fatalf("%s: cookies = %+v, want none", p, cookies)
 		}
 		csp := rec.Header().Get("Content-Security-Policy")
-		if !strings.Contains(csp, "script-src 'self';") || strings.Contains(csp, "unsafe-inline") {
+		if !strings.Contains(csp, "script-src 'self' 'wasm-unsafe-eval';") || strings.Contains(csp, "unsafe-inline") || strings.Contains(csp, " 'unsafe-eval'") {
 			t.Errorf("%s: CSP = %q", p, csp)
 		}
 	}

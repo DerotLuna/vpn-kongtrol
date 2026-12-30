@@ -11,6 +11,7 @@ import (
 	"github.com/vpn-kongtrol/kongtrol/internal/config"
 	"github.com/vpn-kongtrol/kongtrol/internal/filepicker"
 	"github.com/vpn-kongtrol/kongtrol/internal/i18n"
+	"github.com/vpn-kongtrol/kongtrol/internal/profileimport"
 )
 
 // importPickPath opens the OS's own "Open file" dialog (ADR-0105).
@@ -71,7 +72,7 @@ func (s *Server) handleImportPick(w http.ResponseWriter, r *http.Request) {
 	path, err := s.filePicker().Pick(ctx, filepicker.Options{
 		Title:      i18n.T(lang, "picker.title"),
 		FilterName: i18n.T(lang, "picker.filter"),
-		Patterns:   []string{"*.ovpn", "*.conf"},
+		Patterns:   []string{"*.ovpn", "*.conf", "*.zip", "*.png", "*.jpg", "*.jpeg"},
 	})
 	switch {
 	case errors.Is(err, filepicker.ErrCanceled), err != nil && ctx.Err() != nil:
@@ -82,6 +83,14 @@ func (s *Server) handleImportPick(w http.ResponseWriter, r *http.Request) {
 		return
 	case err != nil:
 		writeLocalizedError(w, r, http.StatusServiceUnavailable, &config.ValidationError{Key: "api.err.picker_unavailable"})
+		return
+	}
+	if profileimport.IsContainerPath(path) {
+		writeJSON(w, http.StatusOK, map[string]any{"path": path, "name": filepath.Base(path), "container": true})
+		return
+	}
+	if profileimport.IsQRImagePath(path) {
+		writeJSON(w, http.StatusOK, map[string]any{"path": path, "name": filepath.Base(path), "qr": true})
 		return
 	}
 	req := importReq{Path: path}

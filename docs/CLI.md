@@ -4,7 +4,7 @@
 
 # Referencia de la CLI
 
-Versión 2.32 · 2026-11-26
+Versión 2.34 · 2026-12-27
 
 Todos los comandos de `kongtrol`, en los mismos grupos y orden que `kongtrol --help`. Cada comando trae su ayuda con ejemplos: `kongtrol <comando> --help`. English: [CLI.en.md](CLI.en.md). Primera vez: [SETUP.md](SETUP.md).
 
@@ -548,28 +548,32 @@ kongtrol profile import oficina.conf --create
 
 ### `kongtrol profile import`
 
-Revisa el archivo con las mismas reglas que el panel (sin scripts ni comandos) y lo guarda en ~/.kongtrol/configs/ solo para tu usuario. Si un .ovpn nombra otros archivos (ca ca.crt, tls-auth ta.key…), los busca en su misma carpeta (o en la ruta completa que escriba, si es un certificado o una clave PEM) y los guarda dentro del perfil; uno que esté en otra carpeta se pasa después del archivo. No reemplaza un archivo con el mismo nombre salvo con --overwrite. Con --create también crea el perfil que lo usa (nombre: el del archivo, o --name). Después: kongtrol up <nombre>.
+Revisa con las mismas reglas que el panel (sin scripts ni comandos) y guarda en ~/.kongtrol/configs/ solo para tu usuario. Un <archivo.conf|.ovpn>: si nombra otros archivos (ca ca.crt, tls-auth ta.key…), los busca en su misma carpeta (o en la ruta que escriba, si es un certificado o una clave PEM) y los guarda dentro del perfil; uno que esté en otra carpeta se pasa después del archivo. Un <archivo.zip> de tu proveedor o una carpeta <archivo.tblk> (Tunnelblick) o <archivo.visc> (Viscosity): ve sus configuraciones con --list, filtra con --search y elige con --select qué importar (los scripts y los ajustes del otro programa no se migran). Una imagen <archivo.png|.jpg> con el QR de WireGuard se decodifica en tu equipo; --camera abre el panel para leer el QR con la cámara del navegador. No reemplaza un archivo con el mismo nombre salvo con --overwrite; --check revisa sin guardar nada; con --create también crea el perfil que usa el archivo (nombre: el del archivo, o --name, solo cuando seleccionas uno). Después: kongtrol up <nombre>.
 
 ```text
-kongtrol profile import <archivo.conf|archivo.ovpn> [certificados…] [opciones]
+kongtrol profile import <archivo.conf|.ovpn|.zip|.tblk|.visc|.png|.jpg> [certificados…] | --camera [opciones]
 ```
 
 **Opciones**
 
 | Opciones | Descripción |
 |---|---|
+| `--camera` | abre el panel para leer un QR de WireGuard con la cámara |
 | `--check` | solo revisa el archivo (y sus certificados) y dice qué haría la importación; no guarda nada |
 | `--create` | crea también el perfil VPN que usa el archivo |
+| `--list` | lista las configuraciones de un ZIP, .tblk o .visc sin importarlas |
 | `--name string` | nombre del archivo guardado, sin extensión (por defecto, el del archivo) |
 | `--overwrite` | reemplaza un archivo importado antes con el mismo nombre |
+| `--search string` | filtra la lista por ruta o nombre |
+| `--select stringArray` | selecciona una ruta relativa (repite la opción para varios perfiles) |
 | `-y, --yes` | con --create, reinicia Kongtrol sin preguntar para usar el perfil nuevo |
 
 **Ejemplos**
 
 ```bash
-kongtrol profile import ~/Descargas/oficina.conf --create
-kongtrol profile import proveedor.ovpn --name casa
-kongtrol profile import oficina.ovpn ~/certs/ca.crt ~/certs/ta.key
+kongtrol profile import nordvpn.zip --list
+kongtrol profile import nordvpn.zip --search "us" --select "us1.conf" --create
+kongtrol profile import oficina.visc --check
 ```
 
 ### `kongtrol profile add`

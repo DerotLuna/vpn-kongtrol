@@ -1,6 +1,6 @@
 # Guía de configuración — Kongtrol
 
-Versión 1.23 · 2026-12-02
+Versión 1.24 · 2026-12-29
 
 Esta guía te lleva desde cero hasta gestionar tus perfiles VPN con Kongtrol.
 
@@ -264,6 +264,40 @@ archivos que ejecutan comandos (`PostUp`/`PreUp` en WireGuard; `up`, `down`, `pl
 (`<ca>…</ca>`). Nunca reemplaza un archivo con el mismo nombre sin confirmarlo. Si el archivo es de tu cuenta de
 Proton, al importarlo te avisa que no lo conectes mientras la app de Proton esté conectada (ver
 «Archivo de Proton junto a la app de Proton», ADR-0103).
+
+<!-- feature:profile_import -->
+### Importar varios perfiles a la vez: ZIP, .tblk, .visc o un QR
+
+Si tu proveedor te dio un ZIP con muchas configuraciones, o un paquete de Tunnelblick (`.tblk`) o
+Viscosity (`.visc`), no hace falta descomprimir nada: Kongtrol te muestra lo que hay dentro y tú
+eliges qué importar (ADR-0150, ADR-0151, ADR-0152).
+
+- **Panel:** **＋ Agregar → Importar un archivo de VPN** y elige el ZIP o arrastra la carpeta
+  `.tblk` / `.visc`. Verás la lista de configuraciones con un buscador; marca las que quieras
+  (hasta 100), corrige el nombre de cada una y revisa qué quedó bien antes de guardar. Los scripts
+  y ajustes del otro programa (Tunnelblick o Viscosity) nunca se ejecutan ni se copian; si el
+  paquete trae, te avisa con una nota de que se omitieron.
+- **Terminal:** `kongtrol profile import nordvpn.zip --list` muestra la lista; `--search <texto>`
+  la filtra y `--select <ruta>` (repetible) elige. Una sola configuración se importa sola; con
+  varias, tú eliges. `--check` revisa sin guardar y `--create` crea los perfiles.
+- **Un ZIP** acepta hasta 128 MiB y 32,768 configuraciones; solo compresión normal (sin cifrar).
+  Los nombres repetidos se distinguen por su carpeta (`udp/server.conf` → `udp-server`,
+  `tcp/server.conf` → `tcp-server`). Una carpeta `.tblk` admite un paquete anidado; un `.visc`
+  debe traer un único `config.conf` en su raíz. El formato `.visz` (tar.gz de Viscosity) todavía
+  no se puede importar.
+- **La importación va en bloque:** se revisa toda la selección y se guarda solo si todo pasó. Si
+  algo falla, no se guarda nada y la selección queda abierta para corregir y reintentar (los
+  perfiles que pasaron te lo dicen: «no se importó porque otro no pasó la revisión»).
+- **QR de WireGuard:** elige una imagen PNG o JPEG del código y se decodifica en tu equipo (nada
+  sale de él): `kongtrol profile import codigo.png`, o **＋ Agregar** en el panel. Si la imagen
+  trae varias configuraciones distintas, se pide una que traiga solo una. Si la imagen tiene
+  muchos códigos o dibujos que parecen un QR (un cartel o una hoja llenos de ellos), Kongtrol la
+  rechaza enseguida en lugar de quedarse pensando: usa una donde se vea solo el tuyo, de cerca o
+  recortada. En el panel también
+  puedes usar la cámara (**Usar cámara**): el navegador la lee localmente y solo el texto del QR
+  llega a Kongtrol. Algunos códigos no se leen: si en la imagen aparece muy
+  girado, de lado (en escorzo) o tapado, o si está con los colores invertidos y
+  lo importas como archivo. Usa una imagen completa, de frente y nítida.
 
 **Archivos que solo puede leer el administrador (Linux, p. ej. `/etc/wireguard/wg0.conf`).**
 Kongtrol corre con tu usuario y no puede leerlos ahí. No hace falta moverlos a mano:

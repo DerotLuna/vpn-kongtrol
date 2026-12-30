@@ -2,7 +2,7 @@
 
 # Security architecture
 
-Version 2.18.0 · 2026-11-25
+Version 2.20.0 · 2026-12-29
 
 Technical companion to the [security policy](../SECURITY.md) (how to report a vulnerability,
 supported versions, scope). This page describes how Kongtrol protects the machine it runs on and
@@ -52,8 +52,10 @@ contents — API requests are logged at the equivalent of Kubernetes' `Metadata`
 | Kill switch state change (off / armed / active and what it blocks) and failure to apply the block | **Added** | `security.killswitch.state`, `security.killswitch.error` | SECURITY when blocking, else INFO / ERROR |
 | Kill switch, DNS guard, public IP lookup, per-profile kill switch toggled | **Added** | `security.killswitch.set`, `security.dnsguard.set`, `security.publicip.set`, `security.profile_killswitch.set` | SECURITY |
 | Public IP checked on demand | **Added** | `security.publicip.check` | INFO |
-| Profile create / update (incl. rename) / delete / import of a `.conf`/`.ovpn` (incl. the elevated read of a root-only file) | **Added** (name and result; never the file or the password) | `config.profile.create`, `.update`, `.delete`, `.import` | SECURITY |
+| Profile create / update (incl. rename) / delete / import of a `.conf`/`.ovpn` (incl. the elevated read of a root-only file; also the batch save of the profiles selected from a ZIP/`.tblk`/`.visc`, one entry per request) | **Added** (name and result; never the file, the archive/package bytes or the password) | `config.profile.create`, `.update`, `.delete`, `.import` | SECURITY |
 | Import check (the file step's automatic check, `"check": true`: nothing stored, ADR-0118) | **Added** (result only; never the file) | `config.profile.import_check` | INFO |
+| Container import: archive/package upload + preview, selection check, cancel (ADR-0150–0152) | **Added** (who and result; never the archive bytes, the candidate paths or their contents) | `config.profile.import_container`, `.import_container_check`, `.import_container_cancel` | INFO |
+| QR import / QR check (decoded locally, ADR-0153) | **Added** (result; never the image bytes or the decoded text) | `config.profile.import_qr`, `config.profile.import_qr_check` | SECURITY / INFO |
 | Policy, group and scheduler rule create / update / delete; policy reload | **Added** | `config.policy.*`, `config.group.*`, `config.schedule.*` | INFO |
 | Settings saved (incl. audit log, kill switch mode, public IP endpoints) | **Added** | `config.settings.update` | SECURITY |
 | Preferences, update notice on/off | **Added** | `config.preferences.update`, `config.update_check.set` | INFO |
@@ -495,6 +497,84 @@ exactly what an import of the same request reads, with every restriction above (
 junctions, size caps, PEM only outside the folder, never through the helper or the permission
 prompt: `elevate` is ignored), stores nothing, answers only names, type and the folder where
 certificates were found, and is audited as `config.profile.import_check` without the body.
+
+<!-- feature:profile_import -->
+## Archive, package and QR imports (ADR-0150–0153)
+
+A provider ZIP, a Tunnelblick `.tblk` package or a Viscosity `.visc` folder is a set of
+attacker-controlled names and bytes even when the user chose the file. The boundaries
+(`internal/profileimport/container.go`, `zip.go`, `folder.go`, `open.go`, `qr.go`):
+
+- **Nothing is extracted and nothing is executed.** Selected configuration bytes are read in memory
+  and passed to the same importer as a single file (`profileimport.Import`); no archive entry or
+  package file is ever written to disk as-is, and package scripts, binaries, `Info.plist` and
+  Viscosity preferences are never run, stored or applied — their presence only raises one
+  package-level note (paths/counts, never contents). OpenVPN `script`/`plugin`/hook directives
+  inside a candidate are still refused by the helper's own sanitizer, so a candidate is validated
+  exactly like an ordinary `.ovpn` (folders force OpenVPN validation, including `.conf` files).
+- **Paths are hostile input.** Every entry must be a canonical, unrooted, slash-separated relative
+  path: no `..`, absolute/drive/UNC forms, backslashes, NUL, invalid UTF-8, duplicate or
+  case-colliding lookup paths, symlink or other non-regular modes. ZIP accepts only Store and
+  Deflate; encrypted entries, unsupported methods, malformed ZIP64 and nested `.zip` entries are
+  refused. OpenVPN references resolve only inside the candidate's own directory of the archive or
+  package (path-aware lookup, so two sibling `ca.crt` files cannot be mixed); `Refs.Disk`, the
+  dropped-file `Locator` and outside-folder PEM reads are disabled for candidates.
+- **Disk folders are read anchored, as the user.** The `.tblk`/`.visc` root must be a real
+  user-readable directory; traversal and reference reads go through `os.Root`/`openat` +
+  `O_NOFOLLOW` with regular-file checks and before/after `os.SameFile` identity checks (links,
+  junctions, reparse points, devices are refused). A package is never sent through the root-only
+  protected-file helper or any elevation: an unreadable one gets a "make a user-readable copy"
+  hint. A `.visz` (tar.gz) is refused outright (`api.err.import_visz`).
+- **Every read is bounded.** Declared ZIP sizes are hints only: each selected entry is read through
+  a limit+1 reader to EOF (CRC observed) under the byte budget. Ceilings: archive 128 MiB;
+  65,536 entries including directories; 32,768 `.conf`/`.ovpn` candidates; relative path ≤ 1,024
+  bytes and 16 components; selection of 1–100 profiles and 16 MiB actually read across the selected
+  configurations and the files they reference; per profile the existing 512 KiB configuration and 8 referenced files of 256 KiB each
+  (512 KiB aggregate). Folders: 1,024 visited entries, depth 16, at most 64 `.tblk` candidates with
+  one nested `.tblk` level; a `.visc` must hold exactly one root `config.conf` (another letter case
+  or a second one is refused). Browser folder uploads are capped while the body is read, counting
+  every byte of the request including boundaries, part headers and the path list: 20 MiB for a
+  `.tblk`, tightened to 4 MiB once the package name says `.visc` (a client that sends the name last
+  is still capped at 20 MiB and refused once its name is known); at most 1,024 files and 1,026
+  parts. The daemon — not the browser — re-validates every supplied relative path (canonical,
+  relative, slash-separated; duplicates and case-only differences are refused).
+- **Sessions are small, short and bound to their owner.** The archive/package lives in the daemon's
+  memory only (raw archive storage capped at 2 × 128 MiB), under an ID of 128 bits of
+  `crypto/rand` bound to the authenticated client (browser session cookie or native token),
+  expiring after 10 minutes of inactivity; at most two sessions exist and one
+  enumeration/inflation/check/save runs at a time (the rest get the translated busy answer). A new
+  upload from the same client replaces its previous session; cancel, daemon stop and a save that
+  stored something discard it (a refused save — nothing stored — keeps the session so the selection
+  can be fixed and retried; a session is only removed by its own owner's requests or by expiry).
+  Session IDs and archive bytes are never logged or audited; errors name paths,
+  never contents.
+- **QR decoding is local.** Only PNG/JPEG images are accepted, read through one shared reader for
+  the CLI and the API (`profileimport.ReadQRImage`: regular file, no links, identity checked before
+  and after opening, ≤ 10 MiB encoded; 20,000,000 pixels and no side over 16,384 px, checked via
+  `image.DecodeConfig` before decoding), the decoded text is
+  capped at 16 KiB and validated like any WireGuard `.conf`; one decode runs at a time (409
+  `api.err.import_qr_busy`); several distinct valid payloads are refused
+  (`api.err.import_qr_multiple`), never silently resolved. The Go decoder cannot be interrupted
+  and its cost follows the number of same-size finder patterns, not the picture's size: both
+  gozxing finders weigh every group of three, and 324 patterns held one core for half a minute
+  from a 3.5 KB PNG (measured). The daemon therefore counts them first with gozxing's own row
+  test and cross checks and refuses more than 40 before any search starts
+  (`api.err.import_qr_too_many`; one code has three). No input image, decoded text cache or QR
+  metadata is retained after the request, and decoded excerpts never appear in errors, logs, audit
+  or events.
+- **The camera stays in the browser.** It starts only after an explicit user action, and frames are
+  decoded in the page with `zxing-wasm` — no frame is recorded, persisted or uploaded; only the
+  winning decoded text reaches the loopback API, where it is validated again. Every media track is
+  stopped on success, cancel, timeout, sheet close and unmount. The decoder WASM is served from the
+  daemon's own origin (`/assets/zxing_reader.wasm`, `application/wasm`) via a `locateFile`
+  override: the library's default jsDelivr lookup — which would be a new outbound call from the
+  browser — is forbidden and never happens. This is why the page CSP adds `script-src
+  'wasm-unsafe-eval'` alongside `'self'`: no `unsafe-eval`, no `unsafe-inline`, no CDN.
+
+Audited: `config.profile.import_container` / `.import_container_check` / `.import_container_cancel`
+(INFO), `config.profile.import_qr` (SECURITY) and `config.profile.import_qr_check` (INFO); the
+container save is `config.profile.import` (SECURITY) and emits one `changed` notification after the
+batch — see the audit table above for what is and is not recorded.
 
 Repository protections: CodeQL (GitHub default setup) on every push and pull request, Renovate for dependency updates, secret scanning
 with push protection (enabled 2026-11-20).

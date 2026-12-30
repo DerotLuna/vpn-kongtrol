@@ -3,3 +3,14 @@ Copyright 2026 Rubén Luna
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 https://kongtrol.app · https://github.com/DerotLuna/vpn-kongtrol
+
+Third-party dependencies:
+
+- github.com/makiuchi-d/gozxing v0.1.1 (QR decoding in Go, internal/profileimport) — MIT,
+  Copyright (c) 2018 Daisuke MAKIUCHI (MakKi; makki_d). Its LICENSE also retains the original ZXing Java
+  code it ports: Apache License 2.0, Copyright 2007-2018 ZXing authors.
+- zxing-wasm 3.1.9 (QR decoding in the dashboard camera, web/ui) — MIT, Copyright (c) 2023
+  Ze-Zheng Wu (verified in web/ui/node_modules/zxing-wasm/LICENSE and its package.json "license"
+  field). The bundled zxing_reader.wasm embeds ZXing-C++ WebAssembly, whose upstream licenses are
+  documented as Apache-2.0/BSD-3-Clause/MIT in the zxing-wasm repository (recorded in
+  docs/research/2026-12-27-wireguard-qr-import.md).

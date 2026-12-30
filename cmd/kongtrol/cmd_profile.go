@@ -26,20 +26,37 @@ var (
 	profileImportExtra []string
 	// profileImportCheck: --check runs the whole import and saves nothing
 	// (the panel's automatic check, ADR-0118).
-	profileImportCheck bool
+	profileImportCheck  bool
+	profileImportCamera bool
 )
 
 // profile import: the CLI side of the dashboard's "Importar archivo"
 // (POST /api/v1/vpns/import). Same checks and storage
 // (internal/profileimport): the file is validated like the privileged
 // helper does and stored 0600 in ~/.kongtrol/configs/. It needs no
-// kongtrol.yaml and no running daemon.
+// kongtrol.yaml and no running daemon. A provider ZIP, a .tblk and a .visc
+// (cmd_profile_container.go) and a WireGuard QR image (cmd_profile_qr.go)
+// end in the same checks and the same folder.
 var profileImportCmd = &cobra.Command{
-	Use:         "import <file> [certificates...]",
-	Args:        cobra.RangeArgs(1, 1+profileimport.MaxExtraFiles),
+	Use: "import <file> [certificates...]",
+	Args: func(cmd *cobra.Command, args []string) error {
+		if profileImportCamera {
+			return cobra.NoArgs(cmd, args)
+		}
+		return cobra.RangeArgs(1, 1+profileimport.MaxExtraFiles)(cmd, args)
+	},
 	Annotations: map[string]string{annotationPrefsOnly: "true"},
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if profileImportCamera {
+			return openCameraImport()
+		}
 		profileImportExtra = args[1:]
+		if profileimport.IsContainerPath(args[0]) {
+			return runContainerImport(cmd.Context(), args[0])
+		}
+		if err := containerFlagError(cmd); err != nil {
+			return err
+		}
 		if profileImportCheck {
 			// --check wins over --create and --overwrite: nothing is written.
 			return checkProfileImport(args[0], profileImportName)
@@ -69,9 +86,13 @@ var profileImportCmd = &cobra.Command{
 // runProfileImport reads file and imports it under name (default: the
 // file name without its extension); the type comes from the extension and,
 // for a .conf, from its content (OpenVPN GUI's .conf files, ADR-0080).
-// A file only root can read (e.g. /etc/wireguard/wg0.conf) is read with
-// one permission prompt after asking (importRootOnly, ADR-0058).
+// A QR image is decoded here and imports the configuration it carries
+// (ADR-0153). A file only root can read (e.g. /etc/wireguard/wg0.conf) is
+// read with one permission prompt after asking (importRootOnly, ADR-0058).
 func runProfileImport(file, name string, overwrite bool) (profileimport.Result, error) {
+	if profileimport.IsQRImagePath(file) {
+		return runQRImageImport(file, name, overwrite)
+	}
 	typ := profileimport.TypeForFile(file)
 	if typ == "" {
 		return profileimport.Result{}, fmt.Errorf("%s", cf("cli.profile.import.ext", filepath.Base(file)))
@@ -209,6 +230,7 @@ func init() {
 	profileImportCmd.Flags().StringVar(&profileImportName, "name", "", ct("cli.profile.import.flag.name"))
 	profileImportCmd.Flags().BoolVar(&profileImportOverwrite, "overwrite", false, ct("cli.profile.import.flag.overwrite"))
 	profileImportCmd.Flags().BoolVar(&profileImportCheck, "check", false, ct("cli.profile.import.flag.check"))
+	profileImportCmd.Flags().BoolVar(&profileImportCamera, "camera", false, ct("cli.profile.import.flag.camera"))
 	profileCmd.AddCommand(profileImportCmd)
 	rootCmd.AddCommand(profileCmd)
 }

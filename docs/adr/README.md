@@ -2,7 +2,7 @@
 
 # Architecture Decision Records
 
-Version 1.39.0 · 2026-12-02
+Version 1.40.0 · 2026-12-27
 
 Every product or architecture decision in Kongtrol is recorded here as an ADR, using the
 [MADR 4.0.0](https://adr.github.io/madr/) template (why MADR: [ADR-0001](0001-record-decisions-with-madr.md),
@@ -13,6 +13,10 @@ decision live in [`docs/research/`](../research/README.md).
 
 | ADR | Title | Status | Date |
 |---|---|---|---|
+| [0150](0150-preview-and-select-provider-zip-archives.md) | Preview and select profiles from provider ZIP archives | Proposed | 2026-12-27 |
+| [0151](0151-import-tunnelblick-tblk-packages.md) | Import Tunnelblick `.tblk` packages as inert OpenVPN candidates | Proposed | 2026-12-27 |
+| [0152](0152-import-viscosity-visc-folders.md) | Import one OpenVPN profile from a Viscosity `.visc` folder | Proposed | 2026-12-27 |
+| [0153](0153-local-wireguard-qr-image-and-camera-import.md) | Decode WireGuard QR images locally and use the browser for camera capture | Proposed | 2026-12-27 |
 | [0134](0134-petroleum-jade-brand-direction.md) | Petroleum/jade direction and one primary Kong | Accepted direction; implemented by 0135 | 2026-12-02 |
 | [0135](0135-petroleum-jade-brand-implementation.md) | Same-face variants and shared accessible petroleum/jade roles | Partially superseded by 0138 (full-color formats/social cards) and 0140 (compact icons) | 2026-12-02 |
 | [0136](0136-astro-static-landing-and-seo.md) | Astro static landing, islands and SEO/browser checks | Accepted | 2026-12-02 |

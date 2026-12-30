@@ -6,6 +6,7 @@ import (
 	"crypto/subtle"
 	"errors"
 	"fmt"
+	"mime"
 	"net"
 	"net/http"
 	"net/url"
@@ -19,6 +20,7 @@ import (
 	"github.com/vpn-kongtrol/kongtrol/internal/config"
 	"github.com/vpn-kongtrol/kongtrol/internal/monitor"
 	"github.com/vpn-kongtrol/kongtrol/internal/policy"
+	"github.com/vpn-kongtrol/kongtrol/internal/profileimport"
 	"github.com/vpn-kongtrol/kongtrol/internal/routing"
 	"github.com/vpn-kongtrol/kongtrol/internal/security"
 	"github.com/vpn-kongtrol/kongtrol/internal/update"
@@ -81,7 +83,8 @@ type Server struct {
 	blockedList func() []string
 	// importDir is where POST /api/v1/vpns/import stores files
 	// ("" = ~/.kongtrol/configs; SetImportDir).
-	importDir string
+	importDir        string
+	importContainers containerSessions
 	// readProtected reads a root-only profile file with one OS permission
 	// prompt (SetProtectedReader; nil = not offered on this OS).
 	readProtected func(ctx context.Context, path string) ([]byte, error)
@@ -194,6 +197,11 @@ func (s *Server) Start() error {
 	mux.HandleFunc("GET /api/v1/connections/recent", s.handleRecentConnections)
 	mux.HandleFunc("POST /api/v1/vpns", s.handleCreateVPN)
 	mux.HandleFunc("POST /api/v1/vpns/import", s.handleImportVPNFile)
+	mux.HandleFunc("POST "+qrImportPath, s.handleImportQR)
+	mux.HandleFunc("POST "+containerUploadPath, s.handleImportContainerUpload)
+	mux.HandleFunc("POST "+containerCheckPath, s.handleImportContainerCheck)
+	mux.HandleFunc("POST "+containerSavePath, s.handleImportContainerSave)
+	mux.HandleFunc("DELETE /api/v1/vpns/import/container/{id}", s.handleImportContainerCancel)
 	mux.HandleFunc("GET /api/v1/vpns/import/pick", s.handleImportPickAvailable)
 	mux.HandleFunc("POST /api/v1/vpns/import/pick", s.handleImportPick)
 	mux.HandleFunc("POST /api/v1/vpns/import/pick-folder", s.handleImportPickFolder)
@@ -341,19 +349,44 @@ func (s *Server) secureHandler(next http.Handler) http.Handler {
 			defer s.configMu.Unlock()
 		}
 		if isMutation(r.Method) && r.ContentLength != 0 {
-			contentType := r.Header.Get("Content-Type")
-			if !strings.HasPrefix(strings.ToLower(contentType), "application/json") {
+			limit, ok := uploadLimit(r)
+			if !ok {
 				http.Error(w, "content type must be application/json", http.StatusUnsupportedMediaType)
 				return
-			}
-			limit := int64(1 << 20)
-			if r.URL.Path == importPath {
-				limit = importBodyLimit
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)
 		}
 		s.serveAnnounced(next, w, r)
 	})
+}
+
+// uploadLimit is the body ceiling secureHandler gives a mutation. JSON keeps
+// the route's own (importPath: importBodyLimit; any other: 1 MiB). The two
+// import uploads that are not JSON have theirs: raw ZIP bytes 128 MiB, a QR
+// image 10 MiB, and a multipart folder upload 20 MiB of body, metadata
+// included (ADR-0151, ADR-0152). That last one is the most a .tblk may
+// weigh; the handler tightens it to 4 MiB once the package name says .visc.
+// ok is false for a content type the route does not take.
+func uploadLimit(r *http.Request) (int64, bool) {
+	if strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "application/json") {
+		if r.URL.Path == importPath {
+			return importBodyLimit, true
+		}
+		return 1 << 20, true
+	}
+	contentType, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	switch r.URL.Path {
+	case containerUploadPath:
+		switch contentType {
+		case "application/zip", "application/octet-stream":
+			return profileimport.MaxArchiveSize + 1, true
+		case "multipart/form-data":
+			return profileimport.MaxPackageUpload, true
+		}
+	case qrImportPath:
+		return profileimport.MaxQRImageSize + 1, true
+	}
+	return 0, false
 }
 
 // checkWSOrigin is the WebSocket upgrader's origin check (secureHandler
@@ -375,7 +408,7 @@ func (s *Server) contentSecurityPolicy(host string) string {
 	if s.validHost(host) {
 		connect += " ws://" + host
 	}
-	return "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src " +
+	return "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src " +
 		connect + "; frame-ancestors 'none'"
 }
 
@@ -452,7 +485,7 @@ func isConfigMutation(path string) bool {
 	// the config lock. Neither may the import, which can wait on one
 	// (elevated read): it locks only to store the file.
 	if strings.HasPrefix(path, "/api/v1/tunnels/") || strings.HasPrefix(path, "/api/v1/helper/") ||
-		path == sessionPath || path == sessionNoncePath || path == wsTicketPath ||
+		strings.HasPrefix(path, "/api/v1/vpns/import/container") || path == qrImportPath || path == sessionPath || path == sessionNoncePath || path == wsTicketPath ||
 		path == importPath || path == importPickPath || path == importPickFolderPath || path == "/api/v1/shutdown" {
 		return false
 	}

@@ -3,7 +3,10 @@
 // runs one (privops.ValidateWireGuardConfig / SanitizeOpenVPNConfig). It is
 // the one implementation behind POST /api/v1/vpns/import (dashboard) and
 // `kongtrol profile import` (CLI), so both accept and refuse the same files
-// with the same translated errors (ADR-0042).
+// with the same translated errors (ADR-0042). A provider ZIP, a Tunnelblick
+// .tblk, a Viscosity .visc (zip.go, folder.go, container.go) and a WireGuard
+// QR image (qr.go) only choose what goes through Import, one configuration
+// at a time: nothing is stored that did not pass it (ADR-0150 to ADR-0153).
 //
 // Rules: the name is a plain file name (no separators, no hidden or Windows
 // device names); the file lands in ~/.kongtrol/configs/<name>.conf|.ovpn
@@ -254,7 +257,7 @@ func Import(dir string, req Request) (Result, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return Result{}, fmt.Errorf("%w: %w", ErrStore, err)
 	}
-	overwritten, err := store(path, content, req.Overwrite)
+	overwritten, err := storeFile(path, content, req.Overwrite)
 	switch {
 	case errors.Is(err, fs.ErrExist):
 		return Result{}, &config.ValidationError{Key: "api.err.import_exists", Args: []any{name + ext}}
@@ -368,6 +371,10 @@ func reason(err error) error {
 }
 
 var errNotRegular = errors.New("not a regular file")
+
+// storeFile is the write of a stored profile (a variable so a test can fail
+// one item of a batch on any OS: the commit is not atomic, ADR-0150).
+var storeFile = store
 
 // store writes content to path with 0600. Without overwrite it creates the
 // file exclusively (O_EXCL: never replaces, even in a race); with overwrite

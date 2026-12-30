@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "payloads": {
+    "wg-main": "[Interface]\nPrivateKey = aaaa\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = bbbb\nAllowedIPs = 10.0.0.0/24\nEndpoint = vpn.example.com:51820\n",
+    "wg-alt": "[Interface]\nPrivateKey = cccc\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = bbbb\nAllowedIPs = 10.0.0.0/24\nEndpoint = vpn.example.com:51820\n",
+    "wg-short": "[Interface]\nPrivateKey = eeee\nAddress = 10.6.0.2/32\n\n[Peer]\nPublicKey = ffff\nAllowedIPs = 10.6.0.0/24\n",
+    "wg-long": "[Interface]\nPrivateKey = aaaa\nAddress = 10.0.0.2/32\nDNS = 10.9.0.1\nMTU = 1380\nListenPort = 51820\n\n[Peer]\nPublicKey = bbbb\nAllowedIPs = 10.0.0.0/24\nEndpoint = vpn.example.com:51820\n",
+    "receipt": "PEDIDO 4211 - TOTAL 12,50 EUR - GRACIAS"
+  },
+  "cases": [
+    {
+      "file": "scale-08.png",
+      "payload": "wg-main",
+      "transform": "version 7 at 8 px per module, quiet zone 4 modules",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "scale-04.png",
+      "payload": "wg-main",
+      "transform": "version 7 at 4 px per module",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "scale-03.png",
+      "payload": "wg-main",
+      "transform": "version 7 at 3 px per module",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "scale-02.png",
+      "payload": "wg-main",
+      "transform": "version 7 at 2 px per module",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "scale-01.png",
+      "payload": "wg-main",
+      "transform": "version 7 at 1 px per module",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "version-small.png",
+      "payload": "wg-short",
+      "transform": "version 5 symbol (smallest that holds the payload), 6 px per module",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "version-large.png",
+      "payload": "wg-long",
+      "transform": "version 9 symbol with a longer payload, 6 px per module",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "ecc-l-within.png",
+      "payload": "wg-short",
+      "transform": "version 10, level L, 14x14-module white block at module (10,10)",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "ecc-l-beyond.png",
+      "payload": "wg-short",
+      "transform": "version 10, level L, 24x24-module white block (beyond what L corrects)",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "none", "valid_config": false } }
+    },
+    {
+      "file": "ecc-m-within.png",
+      "payload": "wg-short",
+      "transform": "version 10, level M, 12x12-module white block at module (10,10)",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "ecc-m-beyond.png",
+      "payload": "wg-short",
+      "transform": "version 10, level M, 26x26-module white block (beyond what M corrects)",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "none", "valid_config": false } }
+    },
+    {
+      "file": "ecc-q-within.png",
+      "payload": "wg-short",
+      "transform": "version 10, level Q, 10x10-module white block at module (10,10)",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "ecc-q-beyond.png",
+      "payload": "wg-short",
+      "transform": "version 10, level Q, 24x24-module white block (beyond what Q corrects)",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "none", "valid_config": false } }
+    },
+    {
+      "file": "ecc-h-within.png",
+      "payload": "wg-short",
+      "transform": "version 10, level H, 8x8-module white block at module (10,10)",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "ecc-h-beyond.png",
+      "payload": "wg-short",
+      "transform": "version 10, level H, 28x28-module white block (a 26x26 one still decodes: H corrects a remarkable amount)",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "none", "valid_config": false } }
+    },
+    {
+      "file": "rotate-90.png",
+      "payload": "wg-main",
+      "transform": "turned 90 degrees",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "rotate-17.png",
+      "payload": "wg-main",
+      "transform": "turned 17 degrees (both decoders read these synthetic pictures only up to about 13 degrees)",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "none", "valid_config": false } }
+    },
+    {
+      "file": "perspective.png",
+      "payload": "wg-main",
+      "transform": "laid onto a quadrilateral through a homography (code photographed at an angle); neither decoder recovers it",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "none", "valid_config": false } }
+    },
+    {
+      "file": "blur.png",
+      "payload": "wg-main",
+      "transform": "three box-blur passes, radius 2 (8 px per module)",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "soft-focus.png",
+      "payload": "wg-main",
+      "transform": "blur radius 2 plus tonal range squeezed into [40, 215] (a photo out of focus)",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "contrast.png",
+      "payload": "wg-main",
+      "transform": "washed-out print: ink #505050 on paper #b0b0b0",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "inverted.png",
+      "payload": "wg-main",
+      "transform": "inverted: white modules on black",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "scratch.png",
+      "payload": "wg-main",
+      "transform": "2-module-high black line over data modules 26-27, columns 6-38 (clear of every function pattern)",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "occluded.png",
+      "payload": "wg-main",
+      "transform": "solid black block over the bottom-left finder pattern",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "none", "valid_config": false } }
+    },
+    {
+      "file": "dots.png",
+      "payload": "wg-main",
+      "transform": "dark modules drawn as round dots (dot style); neither decoder reads it",
+      "expect": { "go": { "outcome": "none", "valid_config": false }, "wasm": { "outcome": "none", "valid_config": false } }
+    },
+    {
+      "file": "jpeg-60.jpg",
+      "payload": "wg-main",
+      "transform": "JPEG re-encode, quality 60",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "sheet-identical.png",
+      "payload": "wg-main",
+      "transform": "the same code twice in one picture (deduplicated to one)",
+      "expect": { "go": { "outcome": "decoded", "valid_config": true }, "wasm": { "outcome": "decoded", "valid_config": true } }
+    },
+    {
+      "file": "sheet-distinct.png",
+      "payload": "wg-main",
+      "transform": "two distinct valid configurations in one picture (wg-main + wg-alt)",
+      "expect": { "go": { "outcome": "multiple", "valid_config": true }, "wasm": { "outcome": "multiple", "valid_config": true } }
+    },
+    {
+      "file": "receipt.png",
+      "payload": "receipt",
+      "transform": "plain text, not a WireGuard configuration",
+      "expect": { "go": { "outcome": "decoded", "valid_config": false }, "wasm": { "outcome": "decoded", "valid_config": false } }
+    }
+  ]
+}
